@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Added
+
+- Unauthorized AI Offensive-Security Tooling Not Present (Linux): one walk of all local filesystems (network and pseudo filesystems and container layer stores pruned) for file and directory names of ARTEX, Strix, PentAGI, HexStrike AI, PentestGPT, CyberStrikeAI and Hermes Agent with its godmode jailbreak scripts, plus the Docker/Podman image indexes. No git, environment or compose files are read. The scan must finish without errors (`LEA_RULE_scan_complete`); unreadable directories report *Could not check*. Daily, risk high.
+- Unauthorized AI Offensive-Security Tool Processes Not Running (Linux): full command lines of all processes (`ps -e -ww -o pid=,user=,args=`), including processes in containers, matched by script, install path or package name of the same tools; searches with find, grep, vi and similar and the filesystem rule's own scan are ignored. PID 1 must be visible. Hourly, risk high.
+
 ## v1.4.0 - 2026-11-27
 
 785 rules, distributed as a signed LEA rule pack.

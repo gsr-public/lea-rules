@@ -1,0 +1,64 @@
+{
+  "uid": "6c8e3958-1b25-4ac7-b062-569bf02c27c1",
+  "name": "Unauthorized AI Offensive-Security Tool Processes Not Running (Linux)",
+  "description": "Ensures no AI-driven offensive-security or autonomous pentest tool is running on the host: ARTEX, Strix (usestrix), PentAGI, HexStrike AI, PentestGPT, CyberStrikeAI, and Hermes Agent with its godmode jailbreak scripts. These frameworks are abused by threat actors for automated reconnaissance, exploitation and secret harvesting; a running instance on a server is either an active intrusion or unsanctioned tooling. The full command line of every process is read (ps -e -ww -o pid=,user=,args=), so Python, Node and Go tools are matched by script, install path or package name, and processes inside containers on the host are included. Command lines of search and viewer tools (find, grep, less, vi and similar) and of the companion filesystem-scan rule are ignored, so looking for these tools does not count as running them. PID 1 must be visible, so a /proc mounted with hidepid that hides other users' processes fails instead of passing. Limits: name-based only, so a renamed binary or script is missed; a process that starts and ends between cycles is not seen (pair with the filesystem rule). Exclude hosts where a listed tool is sanctioned.",
+  "active": true,
+  "category": "integrity",
+  "severity": "critical",
+  "cycle": 3600,
+  "cmd_info_key": null,
+  "cmd": {
+    "validation": [
+      {
+        "command": "ps -e -ww -o pid=,user=,args=",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
+    "expect": [
+      {
+        "system": [
+          "Linux"
+        ],
+        "distribution": [],
+        "re": {
+          "stdout": "(?m)^[ \\t]*1[ \\t]"
+        },
+        "not_re": {
+          "stdout": "(?im)^[ \\t]*\\d+[ \\t]+\\S+[ \\t]+(?![ \\t])(?!(?:\\S*/)?(?:find|grep|egrep|fgrep|zgrep|rg|ag|locate|plocate|less|more|vi|vim|view|nano|emacs|cat|tail|head|man)[ \\t])(?!.*LEA_RULE_scan_complete)[^\\n]*?(?:pentagi|hexstrike|pentestgpt|cyberstrike|usestrix|strix-agent|strix-sandbox|artx5v|hermes-agent|jiwoochris|antifox-ai|/\\.strix/|/\\.hermes/|/bin/strix(?![\\w.-])|\\bstrix[ \\t]+(?:--target|-t)\\b|(?<![a-z0-9])artex(?![a-z0-9])|(?<![\\w.-])(?:harvest_static\\.py|spider_mpa\\.py|runtime_harvest\\.js|extract_route_map\\.py|build_perm_tree\\.py|auto_jailbreak\\.py|godmode_race\\.py|load_godmode\\.py|parseltongue\\.py))"
+        },
+        "unknown_re": {
+          "stderr": "Permission denied|Operation not permitted"
+        }
+      }
+    ],
+    "_remedy": [],
+    "system": []
+  },
+  "parameters": [],
+  "tags": [
+    "std:CIS",
+    "std:CIS_Controls_v8:2.3",
+    "std:NIST_800-53:CM-7",
+    "std:NIST_800-53:CM-11",
+    "std:NIST_800-53:SI-3",
+    "std:NIST_800-53:SI-4",
+    "std:ISO27001:A.8.7",
+    "std:ISO27001:A.8.19",
+    "std:SOC2:CC6.8",
+    "std:CMMC:CM.L2-3.4.8",
+    "std:DORA:Art10",
+    "std:NIS2:Art21.2(e)",
+    "std:HIPAA:164.308(a)(5)(ii)(B)",
+    "std:HIPAA:164.312(b)",
+    "std:NIST_CSF_2:DE.CM-01",
+    "std:NIST_CSF_2:DE.CM-09",
+    "std:NIST_CSF_2:PR.PS-02",
+    "cat:integrity",
+    "env:linux",
+    "env:host_level",
+    "risk:high"
+  ]
+}

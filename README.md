@@ -1,6 +1,6 @@
 # LEA Open Rules
 
-An open library of 785 host security and compliance checks for Linux, macOS and Windows, in the rule format used by the LEA Platform.
+An open library of 787 host security and compliance checks for Linux, macOS and Windows, in the rule format used by the LEA Platform.
 
 - Website: https://gsr-lea.com
 - Repository: https://github.com/gsr-public/lea-rules
@@ -140,13 +140,13 @@ Rules by platform folder:
 
 | Platform | Rules |
 |---|---|
-| linux | 360 |
+| linux | 362 |
 | macos | 78 |
 | windows | 299 |
 | multi | 48 |
-| **Total** | **785** |
+| **Total** | **787** |
 
-Rules that run on each operating system (multi-platform rules counted once per system): Linux 407, macOS 121, Windows 311.
+Rules that run on each operating system (multi-platform rules counted once per system): Linux 409, macOS 121, Windows 311.
 
 Rules by category:
 
@@ -158,30 +158,30 @@ Rules by category:
 | authentication | 6 | 6 | 27 | 10 | 49 |
 | container_security | 15 | 0 | 0 | 0 | 15 |
 | identity_management | 16 | 5 | 3 | 0 | 24 |
-| integrity | 8 | 7 | 39 | 3 | 57 |
+| integrity | 10 | 7 | 39 | 3 | 59 |
 | inventory | 0 | 0 | 0 | 1 | 1 |
 | kernel_security | 50 | 1 | 6 | 0 | 57 |
 | metadata | 0 | 0 | 0 | 2 | 2 |
 | network_security | 89 | 22 | 54 | 8 | 173 |
 | password_policy | 17 | 5 | 7 | 4 | 33 |
 | system_hardening | 77 | 13 | 45 | 3 | 138 |
-| **Total** | **360** | **78** | **299** | **48** | **785** |
+| **Total** | **362** | **78** | **299** | **48** | **787** |
 
 Rules by framework (a rule is counted once per framework, however many controls it maps to):
 
 | Framework | Tag prefix | Rules | Distinct controls |
 |---|---|---|---|
-| CIS Controls v8 | `std:CIS_Controls_v8:` | 701 | 35 safeguards |
-| CIS (product report tag) | `std:CIS` | 701 | - |
-| NIST SP 800-53 Rev. 5 | `std:NIST_800-53:` | 782 | 46 |
-| ISO/IEC 27001:2022 Annex A | `std:ISO27001:` | 780 | 22 (2022 IDs) |
-| SOC 2 | `std:SOC2:` | 772 | 10 |
-| CMMC 2.0 Level 2 | `std:CMMC:` | 768 | 39 |
+| CIS Controls v8 | `std:CIS_Controls_v8:` | 703 | 35 safeguards |
+| CIS (product report tag) | `std:CIS` | 703 | - |
+| NIST SP 800-53 Rev. 5 | `std:NIST_800-53:` | 784 | 46 |
+| ISO/IEC 27001:2022 Annex A | `std:ISO27001:` | 782 | 22 (2022 IDs) |
+| SOC 2 | `std:SOC2:` | 774 | 10 |
+| CMMC 2.0 Level 2 | `std:CMMC:` | 770 | 39 |
 | PCI DSS 4.0 | `std:PCI_DSS_4:` | 734 | 39 |
-| NIS2 Art. 21(2) | `std:NIS2:` | 762 | 7 |
-| DORA | `std:DORA:` | 765 | 2 |
-| HIPAA Security Rule | `std:HIPAA:` | 772 | 16 |
-| NIST CSF 2.0 | `std:NIST_CSF_2:` | 776 | 16 |
+| NIS2 Art. 21(2) | `std:NIS2:` | 764 | 7 |
+| DORA | `std:DORA:` | 767 | 2 |
+| HIPAA Security Rule | `std:HIPAA:` | 774 | 16 |
+| NIST CSF 2.0 | `std:NIST_CSF_2:` | 778 | 16 |
 | ASD Essential Eight | `std:ASD_E8:` | 60 | 6 |
 | Post-quantum readiness | `std:NIST_PQC:` | 31 | - |
 
