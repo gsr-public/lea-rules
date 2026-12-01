@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.5.1 - 2026-12-01
+
+791 rules, distributed as a signed LEA rule pack.
+
+### Fixed
+
+- Unauthorized AI Offensive-Security Tooling Not Present (Linux): with a non-root agent (the LEA default) every run reported *Could not check*, because find always hit other users' home directories. Directories the agent account cannot read or enter are now skipped and listed as `LEA_RULE_skipped` lines; a skipped directory whose own name matches a tool still fails. A pass now means no traces in the part of the filesystem the agent can read (other users' homes, `/root` and the Docker image index are not covered as non-root). `LEA_RULE_scan_complete` is printed when find finishes, so files vanishing during the walk no longer fail the scan; a killed or timed-out scan still fails.
+
 ## v1.5.0 - 2026-12-01
 
 791 rules, distributed as a signed LEA rule pack.
