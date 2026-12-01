@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## v1.5.0 - 2026-12-01
+
+791 rules, distributed as a signed LEA rule pack.
 
 ### Added
 
