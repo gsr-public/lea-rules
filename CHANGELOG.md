@@ -6,6 +6,14 @@
 
 - Unauthorized AI Offensive-Security Tooling Not Present (Linux): one walk of all local filesystems (network and pseudo filesystems and container layer stores pruned) for file and directory names of ARTEX, Strix, PentAGI, HexStrike AI, PentestGPT, CyberStrikeAI and Hermes Agent with its godmode jailbreak scripts, plus the Docker/Podman image indexes. No git, environment or compose files are read. The scan must finish without errors (`LEA_RULE_scan_complete`); unreadable directories report *Could not check*. Daily, risk high.
 - Unauthorized AI Offensive-Security Tool Processes Not Running (Linux): full command lines of all processes (`ps -e -ww -o pid=,user=,args=`), including processes in containers, matched by script, install path or package name of the same tools; searches with find, grep, vi and similar and the filesystem rule's own scan are ignored. PID 1 must be visible. Hourly, risk high.
+- KVM AMD Nested Virtualization Disabled (CVE-2026-99312): `/sys/module/kvm_amd/parameters/nested` must be `0`. Covers the KVM nested SVM use-after-free that lets root in a guest VM read and write host memory on AMD hosts (CVSS 8.8, guest-to-host escape demonstrated; fixed in 7.3.5, 6.18.64, 6.12.118). kvm_amd enables nested virtualization by default; Intel hosts and hosts without kvm_amd pass with `LEA_RULE_no_service`. Risk high.
+- Rejetto HFS Version Fixes CVE-2026-61500 (Linux, macOS, Windows): no HFS 3 before 3.2.1 (forgeable admin session cookie leading to code execution, CISA KEV 30 November 2026, used against Check Point management servers). Reads the version from the process name of running HFS (`HFS <version>`) and from the `version:` line of HFS `config.yaml` files (active configuration of running processes and `~/.hfs`). Only that line is read, because the file also holds account password verifiers. Unreadable files and process directories report *Could not check*. Risk high.
+- Movable Type Version Fixes CVE-2026-125615: installations below `/var/www`, `/srv`, `/opt`, `/usr/lib/cgi-bin` or `/home/*/public_html` must run 9.3.2, 9.0.12, 8.8.8 or later, or have `mt-wizard.cgi` deleted (OS command injection in the installation wizard, Six Apart advisory of 1 December 2026). Version from the `$VERSION` line of `lib/MT.pm`. Risk high.
+- TYPO3 Core Version Fixes CVE-2026-125160: classic and Composer installations must run 13.4.40, 14.3.12 or later, or the ELTS releases 10.4.63, 11.5.57 or 12.4.52 (TYPO3-CORE-SA-2026-029, Form Framework upload path disclosure leading to XSS, actively exploited, CISA KEV 30 November 2026). Risk medium.
+
+### Fixed
+
+- MAPPINGS.md lists the PHP2Shell, PHP CVE-2026-109618/109619 and vhost rules, which carry framework tags but were missing from the generated table.
 
 ## v1.4.0 - 2026-11-27
 
