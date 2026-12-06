@@ -27,7 +27,8 @@
         },
         "unknown_re": {
           "stderr": "Permission denied|Operation not permitted"
-        }
+        },
+        "label": "/var/tmp not a separate mount"
       }
     ],
     "_remedy": [],

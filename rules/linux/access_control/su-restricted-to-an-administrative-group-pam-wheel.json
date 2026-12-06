@@ -27,7 +27,8 @@
         },
         "unknown_re": {
           "stderr": "Permission denied|Operation not permitted"
-        }
+        },
+        "label": "su not restricted to an admin group"
       }
     ],
     "_remedy": [],

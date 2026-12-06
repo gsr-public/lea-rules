@@ -27,7 +27,8 @@
         },
         "unknown_re": {
           "stderr": "Permission denied|Operation not permitted|No such file or directory"
-        }
+        },
+        "label": "Martian packets not logged (default)"
       }
     ],
     "_remedy": [

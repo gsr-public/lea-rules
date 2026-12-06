@@ -28,7 +28,8 @@
         "system": [
           "Linux"
         ],
-        "distribution": []
+        "distribution": [],
+        "label": "PHP fatal error backtraces enabled"
       }
     ],
     "_remedy": [

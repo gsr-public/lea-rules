@@ -27,7 +27,8 @@
         },
         "unknown_re": {
           "stderr": "(?i)Access is denied|Access to the path .* is denied|Requested registry access is not allowed|UnauthorizedAccess|PermissionDenied"
-        }
+        },
+        "label": "Secure channel sign or seal not required"
       },
       {
         "system": [
@@ -39,7 +40,8 @@
         },
         "unknown_re": {
           "stderr": "(?i)Access is denied|Access to the path .* is denied|Requested registry access is not allowed|UnauthorizedAccess|PermissionDenied"
-        }
+        },
+        "label": "Secure channel sealing disabled"
       },
       {
         "system": [
@@ -51,7 +53,8 @@
         },
         "unknown_re": {
           "stderr": "(?i)Access is denied|Access to the path .* is denied|Requested registry access is not allowed|UnauthorizedAccess|PermissionDenied"
-        }
+        },
+        "label": "Secure channel signing disabled"
       },
       {
         "system": [
@@ -63,7 +66,8 @@
         },
         "unknown_re": {
           "stderr": "(?i)Access is denied|Access to the path .* is denied|Requested registry access is not allowed|UnauthorizedAccess|PermissionDenied"
-        }
+        },
+        "label": "Secure channel strong key not required"
       }
     ],
     "_remedy": [],

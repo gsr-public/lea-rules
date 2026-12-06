@@ -27,7 +27,8 @@
         },
         "unknown_re": {
           "stderr": "Permission denied|Operation not permitted"
-        }
+        },
+        "label": "Journald limited to tiny log retention"
       }
     ],
     "_remedy": [],

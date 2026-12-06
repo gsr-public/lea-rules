@@ -33,7 +33,8 @@
         },
         "unknown_re": {
           "stderr": "Permission denied|Operation not permitted"
-        }
+        },
+        "label": "UFW forward policy not deny"
       }
     ],
     "_remedy": [],

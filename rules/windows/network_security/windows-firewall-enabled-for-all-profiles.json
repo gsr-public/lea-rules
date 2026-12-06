@@ -30,7 +30,8 @@
         },
         "unknown_re": {
           "stderr": "(?i)Access is denied|Access to the path .* is denied|Requested registry access is not allowed|UnauthorizedAccess|PermissionDenied"
-        }
+        },
+        "label": "Domain profile firewall off"
       },
       {
         "system": [
@@ -42,7 +43,8 @@
         },
         "unknown_re": {
           "stderr": "(?i)Access is denied|Access to the path .* is denied|Requested registry access is not allowed|UnauthorizedAccess|PermissionDenied"
-        }
+        },
+        "label": "Private profile firewall off"
       },
       {
         "system": [
@@ -54,7 +56,8 @@
         },
         "unknown_re": {
           "stderr": "(?i)Access is denied|Access to the path .* is denied|Requested registry access is not allowed|UnauthorizedAccess|PermissionDenied"
-        }
+        },
+        "label": "Public profile firewall off"
       }
     ],
     "_remedy": [],

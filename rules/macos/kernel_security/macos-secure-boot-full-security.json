@@ -27,7 +27,8 @@
         },
         "unknown_re": {
           "stderr": "Permission denied|Operation not permitted"
-        }
+        },
+        "label": "macOS secure boot not full security"
       }
     ],
     "_remedy": [],

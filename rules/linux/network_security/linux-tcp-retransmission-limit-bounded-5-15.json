@@ -30,7 +30,8 @@
         },
         "unknown_re": {
           "stderr": "Permission denied|Operation not permitted|No such file or directory"
-        }
+        },
+        "label": "TCP retransmission limit out of range"
       }
     ],
     "_remedy": [

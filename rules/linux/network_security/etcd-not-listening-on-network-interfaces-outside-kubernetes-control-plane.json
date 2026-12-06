@@ -30,7 +30,8 @@
         },
         "unknown_re": {
           "stderr": "Permission denied|Operation not permitted"
-        }
+        },
+        "label": "etcd listening outside the control plane"
       }
     ],
     "_remedy": [],

@@ -30,7 +30,8 @@
         },
         "unknown_re": {
           "stderr": "Permission denied|Operation not permitted|No such file or directory"
-        }
+        },
+        "label": "TCP SYN backlog below 2000"
       }
     ],
     "_remedy": [

@@ -30,7 +30,8 @@
         },
         "unknown_re": {
           "stderr": "Permission denied|Operation not permitted|System has not been booted with systemd|Failed to connect to bus"
-        }
+        },
+        "label": "System clock not synchronized"
       }
     ],
     "_remedy": [],

@@ -29,7 +29,8 @@
         },
         "unknown_re": {
           "stderr": "Permission denied|Operation not permitted"
-        }
+        },
+        "label": "Offensive AI tooling on disk"
       },
       {
         "system": [
@@ -41,7 +42,8 @@
         },
         "unknown_re": {
           "stderr": "Permission denied|Operation not permitted"
-        }
+        },
+        "label": "Filesystem scan incomplete"
       }
     ],
     "_remedy": [],

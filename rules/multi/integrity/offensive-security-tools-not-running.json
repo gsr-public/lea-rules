@@ -47,7 +47,8 @@
         },
         "unknown_re": {
           "stderr": "Permission denied|Operation not permitted"
-        }
+        },
+        "label": "Offensive security tool running"
       },
       {
         "system": [
@@ -62,7 +63,8 @@
         },
         "unknown_re": {
           "stderr": "Permission denied|Operation not permitted"
-        }
+        },
+        "label": "Offensive security tool running"
       },
       {
         "system": [
@@ -77,7 +79,8 @@
         },
         "unknown_re": {
           "stderr": "(?i)Access is denied|Access to the path .* is denied|Requested registry access is not allowed|UnauthorizedAccess|PermissionDenied"
-        }
+        },
+        "label": "Offensive security tool running"
       }
     ],
     "_remedy": [],

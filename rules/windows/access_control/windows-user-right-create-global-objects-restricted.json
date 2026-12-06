@@ -30,7 +30,8 @@
         },
         "unknown_re": {
           "stderr": "(?i)Access is denied|Access to the path .* is denied|Requested registry access is not allowed|UnauthorizedAccess|PermissionDenied"
-        }
+        },
+        "label": "Create global objects right over-granted"
       }
     ],
     "_remedy": [],

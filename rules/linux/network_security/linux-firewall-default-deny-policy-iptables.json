@@ -30,7 +30,8 @@
         },
         "unknown_re": {
           "stderr": "Permission denied|Operation not permitted"
-        }
+        },
+        "label": "iptables INPUT policy not deny"
       },
       {
         "system": [
@@ -42,7 +43,8 @@
         },
         "unknown_re": {
           "stderr": "Permission denied|Operation not permitted"
-        }
+        },
+        "label": "iptables FORWARD policy not deny"
       }
     ],
     "_remedy": [],

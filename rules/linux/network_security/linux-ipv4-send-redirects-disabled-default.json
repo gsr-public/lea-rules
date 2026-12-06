@@ -27,7 +27,8 @@
         },
         "unknown_re": {
           "stderr": "Permission denied|Operation not permitted|No such file or directory"
-        }
+        },
+        "label": "IPv4 send redirects enabled (default)"
       }
     ],
     "_remedy": [

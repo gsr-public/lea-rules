@@ -1,7 +1,7 @@
 {
   "uid": "a1f4570f-ef09-4e4c-b0fd-fc5c1c5572dd",
   "name": "MAC Address",
-  "description": "Collects one or more non-trivial MAC addresses from active network interfaces for inventory and correlation.",
+  "description": "Collects one or more non-trivial MAC addresses from active network interfaces for inventory and correlation; all-zero addresses (00:00:00:00:00:00, e.g. loopback) are left out.",
   "active": true,
   "builtin": true,
   "category": "metadata",
@@ -19,21 +19,21 @@
   "cmd": {
     "validation": [
       {
-        "command": "cat /sys/class/net/*/address",
+        "command": "grep -hvix '00:00:00:00:00:00' /sys/class/net/*/address",
         "system": [
           "Linux"
         ],
         "distribution": []
       },
       {
-        "command": "ifconfig en0",
+        "command": "ifconfig en0 | grep -v 'ether 00:00:00:00:00:00'",
         "system": [
           "Darwin"
         ],
         "distribution": []
       },
       {
-        "command": "getmac",
+        "command": "getmac | findstr /v \"00-00-00-00-00-00\"",
         "system": [
           "Windows"
         ],
@@ -51,7 +51,8 @@
         },
         "unknown_re": {
           "stderr": "Permission denied|Operation not permitted"
-        }
+        },
+        "label": "No MAC address"
       },
       {
         "system": [
@@ -59,11 +60,12 @@
         ],
         "distribution": [],
         "re": {
-          "stdout": "(?mi)\\bether\\s+[0-9a-f]{2}(?::[0-9a-f]{2}){5}\\b"
+          "stdout": "(?mi)\\bether\\s+(?!00(?::00){5}\\b)[0-9a-f]{2}(?::[0-9a-f]{2}){5}\\b"
         },
         "unknown_re": {
           "stderr": "Permission denied|Operation not permitted"
-        }
+        },
+        "label": "No MAC address"
       },
       {
         "system": [
@@ -71,11 +73,12 @@
         ],
         "distribution": [],
         "re": {
-          "stdout": "(?mi)[0-9A-F]{2}(?:-[0-9A-F]{2}){5}"
+          "stdout": "(?mi)\\b(?!00(?:-00){5}\\b)[0-9A-F]{2}(?:-[0-9A-F]{2}){5}\\b"
         },
         "unknown_re": {
           "stderr": "(?i)Access is denied|Access to the path .* is denied|Requested registry access is not allowed|UnauthorizedAccess|PermissionDenied"
-        }
+        },
+        "label": "No MAC address"
       }
     ],
     "_remedy": [],

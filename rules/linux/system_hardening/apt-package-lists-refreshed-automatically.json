@@ -33,7 +33,8 @@
         },
         "unknown_re": {
           "stderr": "Permission denied|Operation not permitted"
-        }
+        },
+        "label": "APT package lists not refreshed automatically"
       }
     ],
     "_remedy": [],

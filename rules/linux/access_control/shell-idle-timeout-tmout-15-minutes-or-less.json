@@ -27,7 +27,8 @@
         },
         "unknown_re": {
           "stderr": "Permission denied|Operation not permitted"
-        }
+        },
+        "label": "TMOUT missing or over 15 minutes"
       },
       {
         "system": [
@@ -39,7 +40,8 @@
         },
         "unknown_re": {
           "stderr": "Permission denied|Operation not permitted"
-        }
+        },
+        "label": "TMOUT not read-only"
       }
     ],
     "_remedy": [],

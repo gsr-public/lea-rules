@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Optional `schedule` field in `schema/rule.schema.json`: a rule can run at set times (days and `HH:MM`) in each host's local time instead of every `cycle` seconds, with a fallback timezone, a missed-time choice (`run` or `skip`, optionally `max_age_hours`) and an on-time window. Documented in README ("Rules that run at set times"), CONTRIBUTING and AGENTS/CLAUDE. Needs a LEA Platform release after 2.2.1; earlier releases ignore the field. No rule uses it yet.
+- Optional `cmd_info_attr` field in `schema/rule.schema.json` (`owner`, `contact`, `criticality` or `label:<name>`, only with a `cmd_info_key`): the rule's output also sets that host attribute. Documented in README, CONTRIBUTING and AGENTS/CLAUDE. Needs a LEA Platform release after 2.2.1; earlier releases ignore the field. No rule uses it yet.
+- Optional `label` on expect blocks in `schema/rule.schema.json` (1 to 120 characters): a short name for the issue the block finds, which LEA shows next to every line the block found, in the console and in exports; a block without one is shown with the rule name. Documented in CONTRIBUTING.
+
+### Changed
+
+- Every rule's expect blocks now carry a `label` (913 labels across the library). Same uids, new rule versions; commands, patterns and outcomes are unchanged apart from the MAC Address fix below.
+- MAC Address (`mac_addr` metadata): all-zero addresses (`00:00:00:00:00:00`, such as the Linux loopback) are left out of the collected output on Linux, macOS and Windows, and the macOS and Windows checks no longer pass on an all-zero address alone (Linux already ignored it). Same uid, new rule version.
+
 ## v1.5.1 - 2026-12-01
 
 791 rules, distributed as a signed LEA rule pack.

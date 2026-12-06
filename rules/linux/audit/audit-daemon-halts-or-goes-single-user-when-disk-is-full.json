@@ -27,7 +27,8 @@
         },
         "unknown_re": {
           "stderr": "Permission denied|Operation not permitted"
-        }
+        },
+        "label": "Audit disk_full_action not halt or single"
       },
       {
         "system": [
@@ -39,7 +40,8 @@
         },
         "unknown_re": {
           "stderr": "Permission denied|Operation not permitted"
-        }
+        },
+        "label": "Audit disk_error_action not set"
       }
     ],
     "_remedy": [],

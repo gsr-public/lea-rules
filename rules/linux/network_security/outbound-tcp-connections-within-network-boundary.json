@@ -29,7 +29,8 @@
         "distribution": [],
         "unknown_re": {
           "stderr": "Permission denied|Operation not permitted"
-        }
+        },
+        "label": "Outbound connection outside the network boundary"
       }
     ],
     "_remedy": [],

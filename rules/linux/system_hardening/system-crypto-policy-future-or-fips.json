@@ -48,7 +48,8 @@
         },
         "unknown_re": {
           "stderr": "Permission denied|Operation not permitted"
-        }
+        },
+        "label": "Crypto policy not FUTURE or FIPS"
       }
     ],
     "_remedy": [],

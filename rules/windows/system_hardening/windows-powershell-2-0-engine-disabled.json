@@ -27,7 +27,8 @@
         },
         "unknown_re": {
           "stderr": "(?i)Access is denied|Access to the path .* is denied|Requested registry access is not allowed|UnauthorizedAccess|PermissionDenied|The requested operation requires elevation"
-        }
+        },
+        "label": "PowerShell 2.0 engine enabled"
       }
     ],
     "_remedy": [],

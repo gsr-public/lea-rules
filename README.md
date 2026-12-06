@@ -65,7 +65,9 @@ Platforms are `linux`, `macos`, `windows`, and `multi` for rules that cover more
 | `active` | Whether the rule is scheduled after import. |
 | `category` | Functional group (also used to browse the library in the LEA console). |
 | `cycle` | Seconds between evaluations (3600 by default; 43200 for expensive filesystem scans and signature-age checks). |
+| `schedule` | Optional: run the rule at set times in each host's local time instead of every `cycle` seconds. See [Rules that run at set times](#rules-that-run-at-set-times). No rule in this library uses it yet. |
 | `cmd_info_key` | Key under which LEA stores the output in the host's metadata (`cmd_info`, used by dynamic groups); `null` except for the built-in platform rules. |
+| `cmd_info_attr` | Optional, needs `cmd_info_key`: `owner`, `contact`, `criticality` or `label:<name>`. The first non-empty output line of a check that ends with exit code 0 also becomes that host attribute (owner and contact up to 200 characters, a label value up to 256, criticality only `low`, `medium`, `high` or `critical`), and the attribute is read-only on the host while the rule is active. LEA releases up to 2.2.1 ignore it. No rule in this library uses it yet. |
 | `cmd.validation` | Commands the agent runs. Each block has a `command`, a `system` filter (`Linux`, `Darwin`, `Windows`, compared with the agent's `uname` system) and a `distribution` filter. Linux and macOS commands run through `sh -c`; Windows commands run through PowerShell. When several blocks apply, their outputs are concatenated with newlines. |
 | `cmd.expect` | Server-side checks on the raw output. `re` must match, `not_re` must not match (per stream: `stdout`, `stderr`), `returncode` must equal the exit code, `md5` must equal the stdout hash, and `function` calls a built-in LEA server check. All applicable blocks must pass. `unknown_re` (per stream) marks output that means the check could not run, for example `Permission denied`: the result is recorded as *Could not check*, neither a pass nor a failure. |
 | `cmd._remedy` | Remediation commands that correct the setting, shipped disabled (see [Remediation is disabled by default](#remediation-is-disabled-by-default)). Empty when no safe, idempotent, non-interactive fix exists. |
@@ -80,6 +82,30 @@ Conventions followed by every rule:
 - Rules that only use `not_re` also require some output (`re: \S`), so an empty output fails instead of passing silently.
 - Commands keep their stderr (no `2>/dev/null`, except in the service-presence guard) and every expect block carries `unknown_re`: `Permission denied|Operation not permitted` on Linux and macOS, the PowerShell access-denied messages on Windows. A file the agent cannot read is reported as *Could not check* instead of a failure.
 - Distribution filters use the exact `NAME` value from `/etc/os-release` (for example `Debian GNU/Linux`, `Red Hat Enterprise Linux`, `Rocky Linux`).
+
+## Rules that run at set times
+
+A rule can carry an optional `schedule`, for example to run an expensive scan at night instead of every few hours. With a schedule, LEA runs the rule at the listed times in each host's own local time and does not use `cycle` (keep `cycle` anyway: it is required, and LEA releases up to 2.2.1 ignore `schedule` and run the rule every `cycle` seconds).
+
+```json
+"schedule": {
+  "slots": [{"days": [6], "at": "04:00"}, {"days": "daily", "at": "12:00"}],
+  "fallback_tz": "UTC",
+  "missed": "skip",
+  "max_age_hours": 48,
+  "on_time_minutes": 15
+}
+```
+
+| Key | Meaning |
+|---|---|
+| `slots` | 1 to 20 times. `days` is `"daily"` or a list of weekdays, 0 = Monday to 6 = Sunday; `at` is `HH:MM` (24-hour). Two times at the same moment run once. |
+| `fallback_tz` | Optional IANA zone (default `UTC`) for hosts whose agent does not report its timezone. |
+| `missed` | Optional: `run` (default) runs a missed time at the host's next check-in; `skip` waits for the next time. |
+| `max_age_hours` | Optional, with `skip`: still run when the last result is at least this many hours old (1 to 8760). |
+| `on_time_minutes` | Optional (default 15, 1 to 1440): how long after a set time a check-in still counts as on time. Hosts pick up rules when they check in, so keep it longer than the check-in interval. |
+
+The schedule in a pack is the default for deployments that add the rule. A deployment can change it per rule in the LEA console, and later pack versions never overwrite a deployment's own schedule; a changed schedule makes a new rule version. Use it only when the time of day matters (load, maintenance windows); most rules should keep running every `cycle`.
 
 ## How evaluation works
 

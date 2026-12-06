@@ -27,7 +27,8 @@
         },
         "unknown_re": {
           "stderr": "Permission denied|Operation not permitted"
-        }
+        },
+        "label": "World-writable directory without sticky bit"
       }
     ],
     "_remedy": [],

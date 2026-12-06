@@ -36,7 +36,8 @@
         },
         "unknown_re": {
           "stderr": "Permission denied|Operation not permitted"
-        }
+        },
+        "label": "Reboot pending after package updates"
       }
     ],
     "_remedy": [],
