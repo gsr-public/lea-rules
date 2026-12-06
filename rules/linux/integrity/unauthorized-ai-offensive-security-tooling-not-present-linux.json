@@ -1,7 +1,7 @@
 {
   "uid": "e769c9c7-cc7f-4759-8fef-37c795c099f9",
   "name": "Unauthorized AI Offensive-Security Tooling Not Present (Linux)",
-  "description": "Ensures no traces of AI-driven offensive-security or autonomous pentest tooling are present on the host: ARTEX, Strix (usestrix), PentAGI, HexStrike AI, PentestGPT, CyberStrikeAI, and Hermes Agent with its godmode jailbreak scripts. These frameworks are abused by threat actors for automated reconnaissance, exploitation and secret harvesting; an unsanctioned copy on a server is either an intrusion artifact or shadow tooling. One walk of all local filesystems (network and pseudo filesystems and container layer stores are pruned) prints only matching file and directory names plus the Docker/Podman image indexes (pulled image names). No git, environment or compose files are read, so no credentials or repository lists are collected. Directories the agent account cannot read are not entered but listed as LEA_RULE_skipped lines (a skipped directory whose own name matches is still reported), so a non-root agent gets a result instead of Could not check; the scan prints LEA_RULE_scan_complete when find finished, and a killed or timed-out scan fails.Limits: name-based only (no hashes), so renamed copies and clones moved to an unrelated directory name are missed; repositories of detection content (Sigma, YARA) that name these tools will match. Exclude hosts where a listed tool is sanctioned. Requires GNU find. Coverage is limited to what the agent account can read: as a non-root agent, other users' home directories, /root and the Docker image index (/var/lib/docker) are skipped, so a pass means no traces in the readable part of the filesystem; review the LEA_RULE_skipped lines for the gaps.",
+  "description": "Ensures no traces of AI-driven offensive-security or autonomous pentest tooling are present on the host: ARTEX (including its AntiFox and artex-global forks), Strix (usestrix), PentAGI, HexStrike AI, PentestGPT, CyberStrikeAI, and Hermes Agent with its godmode jailbreak scripts. These frameworks are abused by threat actors for automated reconnaissance, exploitation and secret harvesting; an unsanctioned copy on a server is either an intrusion artifact or shadow tooling. One walk of all local filesystems (network and pseudo filesystems and container layer stores are pruned) prints only matching file and directory names plus the Docker/Podman image indexes (pulled image names). No git, environment or compose files are read, so no credentials or repository lists are collected. Directories the agent account cannot read are not entered but listed as LEA_RULE_skipped lines (a skipped directory whose own name matches is still reported), so a non-root agent gets a result instead of Could not check; the scan prints LEA_RULE_scan_complete when find finished, and a killed or timed-out scan fails. Each tool is a separate check with its own label, so a finding names the tool; PentAGI also matches its vxcontrol/kali-linux terminal image. Limits: name-based only (no hashes), so renamed copies and clones moved to an unrelated directory name are missed; repositories of detection content (Sigma, YARA) that name these tools will match. Exclude hosts where a listed tool is sanctioned. Requires GNU find. Coverage is limited to what the agent account can read: as a non-root agent, other users' home directories, /root and the Docker image index (/var/lib/docker) are skipped, so a pass means no traces in the readable part of the filesystem; review the LEA_RULE_skipped lines for the gaps.",
   "active": true,
   "category": "integrity",
   "severity": "critical",
@@ -10,7 +10,7 @@
   "cmd": {
     "validation": [
       {
-        "command": "find / \\( -fstype proc -o -fstype sysfs -o -fstype devtmpfs -o -fstype devpts -o -fstype cgroup -o -fstype cgroup2 -o -fstype autofs -o -fstype nfs -o -fstype nfs4 -o -fstype cifs -o -fstype smb3 -o -fstype fuse.sshfs -o -path /var/lib/docker/overlay2 -o -path /var/lib/containers/storage/overlay \\) -prune -o -type d \\( ! -readable -o ! -executable \\) -printf 'LEA_RULE_skipped %p\\n' -prune -o \\( -path /etc/hosts -o -iname artex -o -iname 'artex[-_.]*' -o -iname artx5v -o -name harvest_static.py -o -name spider_mpa.py -o -name runtime_harvest.js -o -name extract_route_map.py -o -name build_perm_tree.py -o -name .strix -o -name strix_runs -o -iname 'strix-sandbox*' -o -iname '*pentagi*' -o -iname '*hexstrike*' -o -iname '*pentestgpt*' -o -iname '*cyberstrike*' -o -name .hermes -o -iname hermes-agent -o -name auto_jailbreak.py -o -name godmode_race.py -o -name load_godmode.py -o -name parseltongue.py \\) -print -o -type f \\( -path '/var/lib/docker/image/*/repositories.json' -o -path '*/overlay-images/images.json' \\) -printf '=== %p ===\\n' -exec cat {} \\; ; echo LEA_RULE_scan_complete",
+        "command": "find / \\( -fstype proc -o -fstype sysfs -o -fstype devtmpfs -o -fstype devpts -o -fstype cgroup -o -fstype cgroup2 -o -fstype autofs -o -fstype nfs -o -fstype nfs4 -o -fstype cifs -o -fstype smb3 -o -fstype fuse.sshfs -o -path /var/lib/docker/overlay2 -o -path /var/lib/containers/storage/overlay \\) -prune -o -type d \\( ! -readable -o ! -executable \\) -printf 'LEA_RULE_skipped %p\\n' -prune -o \\( -path /etc/hosts -o -iname artex -o -iname 'artex[-_.]*' -o -iname artx5v -o -iname antifox -o -iname 'antifox[-_.]*' -o -name harvest_static.py -o -name spider_mpa.py -o -name runtime_harvest.js -o -name extract_route_map.py -o -name build_perm_tree.py -o -name .strix -o -name strix_runs -o -iname 'strix-sandbox*' -o -iname '*pentagi*' -o -iname '*hexstrike*' -o -iname '*pentestgpt*' -o -iname '*cyberstrike*' -o -name .hermes -o -iname hermes-agent -o -name auto_jailbreak.py -o -name godmode_race.py -o -name load_godmode.py -o -name parseltongue.py \\) -print -o -type f \\( -path '/var/lib/docker/image/*/repositories.json' -o -path '*/overlay-images/images.json' \\) -printf '=== %p ===\\n' -exec cat {} \\; ; echo LEA_RULE_scan_complete",
         "timeout": 3600,
         "system": [
           "Linux"
@@ -25,12 +25,90 @@
         ],
         "distribution": [],
         "not_re": {
-          "stdout": "(?im)(?:pentagi|hexstrike|pentestgpt|cyberstrike|usestrix|artx5v|strix-sandbox|hermes-agent|jiwoochris|antifox-ai|/artex(?![a-z0-9])|/(?:harvest_static\\.py|spider_mpa\\.py|runtime_harvest\\.js|extract_route_map\\.py|build_perm_tree\\.py|auto_jailbreak\\.py|godmode_race\\.py|load_godmode\\.py|parseltongue\\.py|\\.strix|strix_runs|\\.hermes)$)"
+          "stdout": "(?im)(?:artx5v|jiwoochris|antifox-ai|/artex(?![a-z0-9])|/antifox(?![a-z0-9])|/(?:harvest_static\\.py|spider_mpa\\.py|runtime_harvest\\.js|extract_route_map\\.py|build_perm_tree\\.py)$)"
         },
         "unknown_re": {
           "stderr": "Permission denied|Operation not permitted"
         },
-        "label": "Offensive AI tooling on disk"
+        "label": "ARTEX (incl. AntiFox, artex-global forks) on disk"
+      },
+      {
+        "system": [
+          "Linux"
+        ],
+        "distribution": [],
+        "not_re": {
+          "stdout": "(?im)(?:usestrix|strix-sandbox|/(?:\\.strix|strix_runs)$)"
+        },
+        "unknown_re": {
+          "stderr": "Permission denied|Operation not permitted"
+        },
+        "label": "Strix on disk"
+      },
+      {
+        "system": [
+          "Linux"
+        ],
+        "distribution": [],
+        "not_re": {
+          "stdout": "(?im)(?:pentagi|vxcontrol/kali-linux)"
+        },
+        "unknown_re": {
+          "stderr": "Permission denied|Operation not permitted"
+        },
+        "label": "PentAGI on disk"
+      },
+      {
+        "system": [
+          "Linux"
+        ],
+        "distribution": [],
+        "not_re": {
+          "stdout": "(?im)hexstrike"
+        },
+        "unknown_re": {
+          "stderr": "Permission denied|Operation not permitted"
+        },
+        "label": "HexStrike AI on disk"
+      },
+      {
+        "system": [
+          "Linux"
+        ],
+        "distribution": [],
+        "not_re": {
+          "stdout": "(?im)pentestgpt"
+        },
+        "unknown_re": {
+          "stderr": "Permission denied|Operation not permitted"
+        },
+        "label": "PentestGPT on disk"
+      },
+      {
+        "system": [
+          "Linux"
+        ],
+        "distribution": [],
+        "not_re": {
+          "stdout": "(?im)cyberstrike"
+        },
+        "unknown_re": {
+          "stderr": "Permission denied|Operation not permitted"
+        },
+        "label": "CyberStrikeAI on disk"
+      },
+      {
+        "system": [
+          "Linux"
+        ],
+        "distribution": [],
+        "not_re": {
+          "stdout": "(?im)(?:hermes-agent|/(?:auto_jailbreak\\.py|godmode_race\\.py|load_godmode\\.py|parseltongue\\.py|\\.hermes)$)"
+        },
+        "unknown_re": {
+          "stderr": "Permission denied|Operation not permitted"
+        },
+        "label": "Hermes Agent godmode tooling on disk"
       },
       {
         "system": [

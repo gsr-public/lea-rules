@@ -1,7 +1,7 @@
 {
   "uid": "6c8e3958-1b25-4ac7-b062-569bf02c27c1",
   "name": "Unauthorized AI Offensive-Security Tool Processes Not Running (Linux)",
-  "description": "Ensures no AI-driven offensive-security or autonomous pentest tool is running on the host: ARTEX, Strix (usestrix), PentAGI, HexStrike AI, PentestGPT, CyberStrikeAI, and Hermes Agent with its godmode jailbreak scripts. These frameworks are abused by threat actors for automated reconnaissance, exploitation and secret harvesting; a running instance on a server is either an active intrusion or unsanctioned tooling. The full command line of every process is read (ps -e -ww -o pid=,user=,args=), so Python, Node and Go tools are matched by script, install path or package name, and processes inside containers on the host are included. Command lines of search and viewer tools (find, grep, less, vi and similar) and of the companion filesystem-scan rule are ignored, so looking for these tools does not count as running them. PID 1 must be visible, so a /proc mounted with hidepid that hides other users' processes fails instead of passing. Limits: name-based only, so a renamed binary or script is missed; a process that starts and ends between cycles is not seen (pair with the filesystem rule). Exclude hosts where a listed tool is sanctioned.",
+  "description": "Ensures no AI-driven offensive-security or autonomous pentest tool is running on the host: ARTEX (including its AntiFox and artex-global forks), Strix (usestrix), PentAGI, HexStrike AI, PentestGPT, CyberStrikeAI, and Hermes Agent with its godmode jailbreak scripts. These frameworks are abused by threat actors for automated reconnaissance, exploitation and secret harvesting; a running instance on a server is either an active intrusion or unsanctioned tooling. The full command line of every process is read (ps -e -ww -o pid=,user=,args=), so Python, Node and Go tools are matched by script, install path or package name, and processes inside containers on the host are included. Command lines of search and viewer tools (find, grep, less, vi and similar) and of the companion filesystem-scan rule are ignored, so looking for these tools does not count as running them. PID 1 must be visible, so a /proc mounted with hidepid that hides other users' processes fails instead of passing. Each tool is a separate check with its own label, so a finding names the tool. Limits: name-based only, so a renamed binary or script is missed; a process that starts and ends between cycles is not seen (pair with the filesystem rule). Exclude hosts where a listed tool is sanctioned.",
   "active": true,
   "category": "integrity",
   "severity": "critical",
@@ -26,13 +26,101 @@
         "re": {
           "stdout": "(?m)^[ \\t]*1[ \\t]"
         },
+        "unknown_re": {
+          "stderr": "Permission denied|Operation not permitted"
+        },
+        "label": "Process list incomplete (PID 1 not visible)"
+      },
+      {
+        "system": [
+          "Linux"
+        ],
+        "distribution": [],
         "not_re": {
-          "stdout": "(?im)^[ \\t]*\\d+[ \\t]+\\S+[ \\t]+(?![ \\t])(?!(?:\\S*/)?(?:find|grep|egrep|fgrep|zgrep|rg|ag|locate|plocate|less|more|vi|vim|view|nano|emacs|cat|tail|head|man)[ \\t])(?!.*LEA_RULE_scan_complete)[^\\n]*?(?:pentagi|hexstrike|pentestgpt|cyberstrike|usestrix|strix-agent|strix-sandbox|artx5v|hermes-agent|jiwoochris|antifox-ai|/\\.strix/|/\\.hermes/|/bin/strix(?![\\w.-])|\\bstrix[ \\t]+(?:--target|-t)\\b|(?<![a-z0-9])artex(?![a-z0-9])|(?<![\\w.-])(?:harvest_static\\.py|spider_mpa\\.py|runtime_harvest\\.js|extract_route_map\\.py|build_perm_tree\\.py|auto_jailbreak\\.py|godmode_race\\.py|load_godmode\\.py|parseltongue\\.py))"
+          "stdout": "(?im)^[ \\t]*\\d+[ \\t]+\\S+[ \\t]+(?![ \\t])(?!(?:\\S*/)?(?:find|grep|egrep|fgrep|zgrep|rg|ag|locate|plocate|less|more|vi|vim|view|nano|emacs|cat|tail|head|man)[ \\t])(?!.*LEA_RULE_scan_complete)[^\\n]*?(?:artx5v|jiwoochris|(?<![a-z0-9])artex(?![a-z0-9])|(?<![a-z0-9])antifox(?![a-z0-9])|(?<![\\w.-])(?:harvest_static\\.py|spider_mpa\\.py|runtime_harvest\\.js|extract_route_map\\.py|build_perm_tree\\.py))"
         },
         "unknown_re": {
           "stderr": "Permission denied|Operation not permitted"
         },
-        "label": "Offensive AI tool process running"
+        "label": "ARTEX (incl. AntiFox, artex-global forks) running"
+      },
+      {
+        "system": [
+          "Linux"
+        ],
+        "distribution": [],
+        "not_re": {
+          "stdout": "(?im)^[ \\t]*\\d+[ \\t]+\\S+[ \\t]+(?![ \\t])(?!(?:\\S*/)?(?:find|grep|egrep|fgrep|zgrep|rg|ag|locate|plocate|less|more|vi|vim|view|nano|emacs|cat|tail|head|man)[ \\t])(?!.*LEA_RULE_scan_complete)[^\\n]*?(?:usestrix|strix-agent|strix-sandbox|/\\.strix/|/bin/strix(?![\\w.-])|\\bstrix[ \\t]+(?:--target|-t)\\b)"
+        },
+        "unknown_re": {
+          "stderr": "Permission denied|Operation not permitted"
+        },
+        "label": "Strix running"
+      },
+      {
+        "system": [
+          "Linux"
+        ],
+        "distribution": [],
+        "not_re": {
+          "stdout": "(?im)^[ \\t]*\\d+[ \\t]+\\S+[ \\t]+(?![ \\t])(?!(?:\\S*/)?(?:find|grep|egrep|fgrep|zgrep|rg|ag|locate|plocate|less|more|vi|vim|view|nano|emacs|cat|tail|head|man)[ \\t])(?!.*LEA_RULE_scan_complete)[^\\n]*?pentagi"
+        },
+        "unknown_re": {
+          "stderr": "Permission denied|Operation not permitted"
+        },
+        "label": "PentAGI running"
+      },
+      {
+        "system": [
+          "Linux"
+        ],
+        "distribution": [],
+        "not_re": {
+          "stdout": "(?im)^[ \\t]*\\d+[ \\t]+\\S+[ \\t]+(?![ \\t])(?!(?:\\S*/)?(?:find|grep|egrep|fgrep|zgrep|rg|ag|locate|plocate|less|more|vi|vim|view|nano|emacs|cat|tail|head|man)[ \\t])(?!.*LEA_RULE_scan_complete)[^\\n]*?hexstrike"
+        },
+        "unknown_re": {
+          "stderr": "Permission denied|Operation not permitted"
+        },
+        "label": "HexStrike AI running"
+      },
+      {
+        "system": [
+          "Linux"
+        ],
+        "distribution": [],
+        "not_re": {
+          "stdout": "(?im)^[ \\t]*\\d+[ \\t]+\\S+[ \\t]+(?![ \\t])(?!(?:\\S*/)?(?:find|grep|egrep|fgrep|zgrep|rg|ag|locate|plocate|less|more|vi|vim|view|nano|emacs|cat|tail|head|man)[ \\t])(?!.*LEA_RULE_scan_complete)[^\\n]*?pentestgpt"
+        },
+        "unknown_re": {
+          "stderr": "Permission denied|Operation not permitted"
+        },
+        "label": "PentestGPT running"
+      },
+      {
+        "system": [
+          "Linux"
+        ],
+        "distribution": [],
+        "not_re": {
+          "stdout": "(?im)^[ \\t]*\\d+[ \\t]+\\S+[ \\t]+(?![ \\t])(?!(?:\\S*/)?(?:find|grep|egrep|fgrep|zgrep|rg|ag|locate|plocate|less|more|vi|vim|view|nano|emacs|cat|tail|head|man)[ \\t])(?!.*LEA_RULE_scan_complete)[^\\n]*?cyberstrike"
+        },
+        "unknown_re": {
+          "stderr": "Permission denied|Operation not permitted"
+        },
+        "label": "CyberStrikeAI running"
+      },
+      {
+        "system": [
+          "Linux"
+        ],
+        "distribution": [],
+        "not_re": {
+          "stdout": "(?im)^[ \\t]*\\d+[ \\t]+\\S+[ \\t]+(?![ \\t])(?!(?:\\S*/)?(?:find|grep|egrep|fgrep|zgrep|rg|ag|locate|plocate|less|more|vi|vim|view|nano|emacs|cat|tail|head|man)[ \\t])(?!.*LEA_RULE_scan_complete)[^\\n]*?(?:hermes-agent|/\\.hermes/|(?<![\\w.-])(?:auto_jailbreak\\.py|godmode_race\\.py|load_godmode\\.py|parseltongue\\.py))"
+        },
+        "unknown_re": {
+          "stderr": "Permission denied|Operation not permitted"
+        },
+        "label": "Hermes Agent godmode tooling running"
       }
     ],
     "_remedy": [],
