@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## v1.6.0 - 2026-12-06
+
+791 rules, distributed as a signed LEA rule pack.
 
 ### Added
 
@@ -10,7 +12,7 @@
 
 ### Changed
 
-- Every rule's expect blocks now carry a `label` (913 labels across the library). Same uids, new rule versions; commands, patterns and outcomes are unchanged apart from the MAC Address fix below.
+- Every rule's expect blocks now carry a `label` (926 labels across the library). Same uids, new rule versions; commands, patterns and outcomes are unchanged apart from the two changes below.
 - Unauthorized AI Offensive-Security Tooling Not Present (Linux) and Tool Processes Not Running (Linux): one expect block per tool (ARTEX, Strix, PentAGI, HexStrike AI, PentestGPT, CyberStrikeAI, Hermes Agent godmode) instead of one combined pattern, so a finding names the tool, plus a separate block for an incomplete scan or process list. ARTEX now also covers its AntiFox rebrand (`antifox` binary and directory; the filesystem scan looks for those names), and the filesystem rule matches PentAGI's `vxcontrol/kali-linux` terminal image. Same uids, new rule versions.
 - MAC Address (`mac_addr` metadata): all-zero addresses (`00:00:00:00:00:00`, such as the Linux loopback) are left out of the collected output on Linux, macOS and Windows, and the macOS and Windows checks no longer pass on an all-zero address alone (Linux already ignored it). Same uid, new rule version.
 
