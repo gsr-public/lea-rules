@@ -1,8 +1,8 @@
 # Changelog
 
-## Unreleased
+## v1.7.0 - 2026-12-07
 
-888 rules.
+888 rules, distributed as a signed LEA rule pack.
 
 ### Added
 
