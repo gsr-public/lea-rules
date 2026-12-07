@@ -1,6 +1,6 @@
 # LEA Open Rules
 
-An open library of 791 host security and compliance checks for Linux, macOS and Windows, in the rule format used by the LEA Platform.
+An open library of host security and compliance checks for Linux, macOS and Windows, in the rule format used by the LEA Platform.
 
 - Website: https://gsr-lea.com
 - Repository: https://github.com/gsr-public/lea-rules
@@ -65,9 +65,9 @@ Platforms are `linux`, `macos`, `windows`, and `multi` for rules that cover more
 | `active` | Whether the rule is scheduled after import. |
 | `category` | Functional group (also used to browse the library in the LEA console). |
 | `cycle` | Seconds between evaluations (3600 by default; 43200 for expensive filesystem scans and signature-age checks). |
-| `schedule` | Optional: run the rule at set times in each host's local time instead of every `cycle` seconds. See [Rules that run at set times](#rules-that-run-at-set-times). No rule in this library uses it yet. |
+| `schedule` | Optional: run the rule at set times in each host's local time instead of every `cycle` seconds. See [Rules that run at set times](#rules-that-run-at-set-times). |
 | `cmd_info_key` | Key under which LEA stores the output in the host's metadata (`cmd_info`, used by dynamic groups); `null` except for the built-in platform rules. |
-| `cmd_info_attr` | Optional, needs `cmd_info_key`: `owner`, `contact`, `criticality` or `label:<name>`. The first non-empty output line of a check that ends with exit code 0 also becomes that host attribute (owner and contact up to 200 characters, a label value up to 256, criticality only `low`, `medium`, `high` or `critical`), and the attribute is read-only on the host while the rule is active. LEA releases up to 2.2.1 ignore it. No rule in this library uses it yet. |
+| `cmd_info_attr` | Optional, needs `cmd_info_key`: `owner`, `contact`, `criticality` or `label:<name>`. The first non-empty output line of a check that ends with exit code 0 also becomes that host attribute (owner and contact up to 200 characters, a label value up to 256, criticality only `low`, `medium`, `high` or `critical`), and the attribute is read-only on the host while the rule is active. LEA releases up to 2.2.1 ignore it. |
 | `cmd.validation` | Commands the agent runs. Each block has a `command`, a `system` filter (`Linux`, `Darwin`, `Windows`, compared with the agent's `uname` system) and a `distribution` filter. Linux and macOS commands run through `sh -c`; Windows commands run through PowerShell. When several blocks apply, their outputs are concatenated with newlines. |
 | `cmd.expect` | Server-side checks on the raw output. `re` must match, `not_re` must not match (per stream: `stdout`, `stderr`), `returncode` must equal the exit code, `md5` must equal the stdout hash, and `function` calls a built-in LEA server check. All applicable blocks must pass. `unknown_re` (per stream) marks output that means the check could not run, for example `Permission denied`: the result is recorded as *Could not check*, neither a pass nor a failure. |
 | `cmd._remedy` | Remediation commands that correct the setting, shipped disabled (see [Remediation is disabled by default](#remediation-is-disabled-by-default)). Empty when no safe, idempotent, non-interactive fix exists. |
@@ -160,73 +160,26 @@ A framework is any `<id>` used in `std:<id>` and `std:<id>:<control>` tags. The 
 
 ## Coverage
 
-All counts are computed from the files in `rules/`.
+Rules are grouped by platform folder (`linux`, `macos`, `windows`, `multi`) and by category: `access_control`, `application_security`, `audit`, `authentication`, `container_security`, `identity_management`, `integrity`, `inventory`, `kernel_security`, `metadata`, `network_security`, `password_policy` and `system_hardening` (the list is fixed by `schema/rule.schema.json`).
 
-Rules by platform folder:
+Each framework the rules are mapped to has a report profile in [`frameworks/`](frameworks/) (CIS Controls v8, NIST SP 800-53, ISO/IEC 27001, SOC 2, CMMC, PCI DSS, NIS2, DORA, HIPAA, NIST CSF and others). [MAPPINGS.md](MAPPINGS.md) lists, per framework and control, the rules that carry the tag.
 
-| Platform | Rules |
-|---|---|
-| linux | 365 |
-| macos | 78 |
-| windows | 299 |
-| multi | 49 |
-| **Total** | **791** |
+The rule files are the source of truth for counts. For example, to count rules per platform:
 
-Rules that run on each operating system (multi-platform rules counted once per system): Linux 413, macOS 122, Windows 312.
-
-Rules by category:
-
-| Category | linux | macos | windows | multi | Total |
-|---|---|---|---|---|---|
-| access_control | 23 | 14 | 69 | 15 | 121 |
-| application_security | 7 | 0 | 0 | 1 | 8 |
-| audit | 54 | 5 | 49 | 2 | 110 |
-| authentication | 6 | 6 | 27 | 10 | 49 |
-| container_security | 15 | 0 | 0 | 0 | 15 |
-| identity_management | 16 | 5 | 3 | 0 | 24 |
-| integrity | 10 | 7 | 39 | 3 | 59 |
-| inventory | 0 | 0 | 0 | 1 | 1 |
-| kernel_security | 51 | 1 | 6 | 0 | 58 |
-| metadata | 0 | 0 | 0 | 2 | 2 |
-| network_security | 89 | 22 | 54 | 8 | 173 |
-| password_policy | 17 | 5 | 7 | 4 | 33 |
-| system_hardening | 77 | 13 | 45 | 3 | 138 |
-| **Total** | **365** | **78** | **299** | **49** | **791** |
-
-Rules by framework (a rule is counted once per framework, however many controls it maps to):
-
-| Framework | Tag prefix | Rules | Distinct controls |
-|---|---|---|---|
-| CIS Controls v8 | `std:CIS_Controls_v8:` | 707 | 35 safeguards |
-| CIS (product report tag) | `std:CIS` | 707 | - |
-| NIST SP 800-53 Rev. 5 | `std:NIST_800-53:` | 788 | 46 |
-| ISO/IEC 27001:2022 Annex A | `std:ISO27001:` | 786 | 22 (2022 IDs) |
-| SOC 2 | `std:SOC2:` | 778 | 10 |
-| CMMC 2.0 Level 2 | `std:CMMC:` | 774 | 39 |
-| PCI DSS 4.0 | `std:PCI_DSS_4:` | 738 | 39 |
-| NIS2 Art. 21(2) | `std:NIS2:` | 768 | 7 |
-| DORA | `std:DORA:` | 771 | 2 |
-| HIPAA Security Rule | `std:HIPAA:` | 778 | 16 |
-| NIST CSF 2.0 | `std:NIST_CSF_2:` | 782 | 16 |
-| ASD Essential Eight | `std:ASD_E8:` | 63 | 6 |
-| Post-quantum readiness | `std:NIST_PQC:` | 31 | - |
-
-Other facts: 112 rules include a remedy under `_remedy`; 157 rules are tagged `priv:required`; 1 rule is inactive (deprecated); 3 rules are built-in platform rules (`builtin`).
-
-See [MAPPINGS.md](MAPPINGS.md) for the full control-to-rule mapping.
+```sh
+for d in rules/*/; do printf '%s %s\n' "$(basename "$d")" "$(find "$d" -name '*.json' | wc -l)"; done
+```
 
 ## Post-quantum readiness pack
 
-31 rules, tagged `std:NIST_PQC:`, check the cryptographic baseline that a migration to post-quantum and hybrid key exchange depends on: retiring legacy protocols and weak algorithms (which are exposed to harvest-now-decrypt-later collection), and confirming that the installed software can negotiate hybrid post-quantum key exchange.
+Rules tagged `std:NIST_PQC:` check the cryptographic baseline that a migration to post-quantum and hybrid key exchange depends on: retiring legacy protocols and weak algorithms (which are exposed to harvest-now-decrypt-later collection), and confirming that the installed software can negotiate hybrid post-quantum key exchange. They cover four areas:
 
-| Area | Rules |
-|---|---|
-| Post-quantum capability | OpenSSH Version Supports Post-Quantum Key Exchange; SSH Server Post-Quantum Key Exchange Not Removed; OpenSSL Provides Native ML-KEM (OpenSSL 3.5+); OpenSSL 1.1.1 or 3.x Crypto Baseline |
-| System crypto policy | System Crypto Policy FUTURE or FIPS; System Crypto Policy Not LEGACY; Windows FIPS-Compliant Algorithms Enforced |
-| Protocol baseline | OpenSSL System Minimum Protocol TLS 1.2 or Higher; GnuTLS Legacy Protocols Disabled; Java TLS Legacy Protocols and Weak Algorithms Disabled; Windows Legacy SSL/TLS Server Protocols Not Enabled; Windows TLS 1.0 Server Protocol Disabled; Windows TLS 1.1 Server Protocol Disabled; Windows TLS 1.2 Server Protocol Not Disabled; .NET Framework Strong Cryptography Enabled (64-bit); .NET Framework Strong Cryptography Enabled (32-bit); Windows .NET Framework Uses System Default TLS Versions (32-bit); Windows .NET Framework Uses System Default TLS Versions (64-bit); Windows SSL 2.0 Server Protocol Disabled; Windows SSL 3.0 Client Protocol Disabled; Windows SSL 3.0 Server Protocol Disabled; Windows TLS 1.0 Client Protocol Disabled; Windows TLS 1.1 Client Protocol Disabled |
-| Algorithms and key sizes | SSH Legacy Algorithms Disabled; SSH Host RSA Key At Least 3072 Bits; OpenSSL Default Cipher List Excludes Weak Ciphers; Java JAR Weak Signature Algorithms Disabled; Windows SChannel RC4 Ciphers Not Enabled; Windows SChannel Triple-DES Cipher Disabled; Windows Diffie-Hellman Server Minimum Key Size 2048 Bits; Windows SChannel NULL, DES and RC2 Ciphers Not Enabled |
+- Post-quantum capability: OpenSSH and OpenSSL versions that support post-quantum or hybrid key exchange, and SSH server configurations that do not remove it.
+- System crypto policy: crypto policies and FIPS-compliant algorithm settings.
+- Protocol baseline: legacy SSL/TLS versions disabled in OpenSSL, GnuTLS, Java, Windows SChannel and .NET.
+- Algorithms and key sizes: legacy SSH algorithms, weak ciphers, short RSA and Diffie-Hellman keys, weak signature algorithms.
 
-These rules indicate readiness; they do not test that post-quantum algorithms are negotiated in production traffic.
+These rules indicate readiness; they do not test that post-quantum algorithms are negotiated in production traffic. See the `std:NIST_PQC` section of [MAPPINGS.md](MAPPINGS.md) for the current list.
 
 ## Contributing
 

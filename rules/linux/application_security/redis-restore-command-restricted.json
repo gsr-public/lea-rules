@@ -1,0 +1,62 @@
+{
+  "uid": "c47e2a91-5d3b-4f8e-9a16-0be7d2f4c385",
+  "name": "Redis RESTORE Command Restricted",
+  "description": "Ensures Redis clients cannot run RESTORE or RESTORE-ASKING, the commands that load a client-supplied serialized value into the server. CVE-2026-66373 (Redis before 8.8.0, an incomplete fix for CVE-2026-25243): a crafted RESTORE payload in which one stream pending entry (NACK) is claimed by two consumers causes a double free and remote code execution when both consumers are deleted with XGROUP DELCONSUMER. The Redis default user has no password and may run every command, so any client that can connect counts as authenticated. The upstream fix is Redis 8.8.0 (redis/redis PR 15081, not gated by sanitize-dump-payload); Debian fixed it in DLA-4722-1 (bullseye 5:6.0.16-1+deb11u9, bookworm 5:7.0.15-1~deb12u9), while Ubuntu still lists all releases as needing evaluation, so denying RESTORE is the mitigation that works on every release; it also covers CVE-2026-25243 and other payload-parsing bugs. Patched hosts still fail until RESTORE is restricted. The rule reads /etc/redis/redis.conf, /etc/redis.conf and /etc/redis/users.acl while redis-server runs and passes when both RESTORE and RESTORE-ASKING are disabled with rename-command, or when a 'user default' ACL line exists and every 'user' line either grants nothing that includes RESTORE (+@all, allcommands, +@dangerous, +@keyspace, +@write, +@slow, +restore, +restore-asking) or removes it afterwards (-@all, nocommands, reset, -@dangerous, -@keyspace, -@write, -@slow, or both -restore and -restore-asking). Denying only RESTORE fails, because RESTORE-ASKING runs the same code. Passes with LEA_RULE_no_service when redis-server is not running. Limits: unsaved runtime changes (ACL SETUSER, CONFIG SET), include files, other configuration paths (redis-server@ instances, custom locations), ACL selectors and Redis inside containers are not evaluated; a running redis-server without a readable configuration at these paths fails. To mitigate, append -@dangerous to every ACL user that does not need it, or add rename-command RESTORE \"\" and rename-command RESTORE-ASKING \"\" (this breaks MIGRATE and cluster resharding into the node), then restart Redis; upgrade to Redis 8.8.0 or a fixed distribution package.\nRequired sudo rule: allow user lea to run ONLY this exact command without a password: lea ALL=(root) NOPASSWD: /bin/cat /etc/redis/redis.conf /etc/redis.conf /etc/redis/users.acl",
+  "active": true,
+  "category": "application_security",
+  "cycle": 3600,
+  "cmd_info_key": null,
+  "cmd": {
+    "validation": [
+      {
+        "command": "if cat /proc/*/comm 2>/dev/null | grep -q '^redis-server$'; then cat /etc/redis/redis.conf /etc/redis.conf /etc/redis/users.acl; else echo 'LEA_RULE_no_service'; fi",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
+    "expect": [
+      {
+        "system": [
+          "Linux"
+        ],
+        "distribution": [],
+        "re": {
+          "stdout": "(?smi)^LEA_RULE_no_service$|\\A(?=.*^[ \\t]*rename-command[ \\t]+\"?restore\"?[ \\t]+[^ \\t\\r\\n])(?=.*^[ \\t]*rename-command[ \\t]+\"?restore-asking\"?[ \\t]+[^ \\t\\r\\n])|\\A(?=.*^[ \\t]*user[ \\t]+default(?=[ \\t]))(?!.*^[ \\t]*user[ \\t]+[^ \\t\\r\\n]+(?=[ \\t])(?!(?:(?![^\\n]*[ \\t(](?:\\+@(?:all|dangerous|keyspace|write|slow)|allcommands|\\+restore(?:-asking)?)(?![^ \\t\\r\\n)]))|[^\\n]*?(?![^\\n]*[ \\t(](?:\\+@(?:all|dangerous|keyspace|write|slow)|allcommands|\\+restore(?:-asking)?)(?![^ \\t\\r\\n)]))(?=[^\\n]*[ \\t](?:-@(?:all|dangerous|keyspace|write|slow)|nocommands|reset)(?![^ \\t\\r\\n)])|(?=[^\\n]*[ \\t]-restore(?![^ \\t\\r\\n)]))(?=[^\\n]*[ \\t]-restore-asking(?![^ \\t\\r\\n)]))))))"
+        },
+        "unknown_re": {
+          "stderr": "Permission denied|Operation not permitted"
+        },
+        "label": "Redis RESTORE not restricted"
+      }
+    ],
+    "_remedy": [],
+    "system": []
+  },
+  "parameters": [],
+  "tags": [
+    "std:CIS",
+    "std:CIS_Controls_v8:4.8",
+    "std:CIS_Controls_v8:7.4",
+    "std:NIST_800-53:SI-2",
+    "std:NIST_800-53:CM-7",
+    "std:ISO27001:A.8.8",
+    "std:ISO27001:A.8.9",
+    "std:SOC2:CC7.1",
+    "std:CMMC:SI.L2-3.14.1",
+    "std:CMMC:CM.L2-3.4.7",
+    "std:PCI_DSS_4:6.3.3",
+    "std:PCI_DSS_4:2.2.4",
+    "std:NIS2:Art21.2(e)",
+    "std:DORA:Art9",
+    "std:HIPAA:164.308(a)(1)(ii)(B)",
+    "std:NIST_CSF_2:ID.RA-01",
+    "std:NIST_CSF_2:PR.PS-01",
+    "cat:application_security",
+    "env:linux",
+    "env:host_level",
+    "priv:required",
+    "risk:high"
+  ]
+}

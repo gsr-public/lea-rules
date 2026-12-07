@@ -1,7 +1,7 @@
 {
   "uid": "6d43632a-2462-4a98-90ad-3808f5c622aa",
   "name": "RDS Protocol Module Not Loaded",
-  "description": "Ensures the Reliable Datagram Sockets (RDS) network protocol module is not loaded (checked in the first column of /proc/modules). A driver compiled into the kernel is not detected.\nRequired sudo rule (remedy only): allow user lea to run ONLY this exact command without a password: lea ALL=(root) NOPASSWD: /sbin/modprobe -r rds",
+  "description": "Ensures the Reliable Datagram Sockets (RDS) network protocol module is not loaded (checked in the first column of /proc/modules). A driver compiled into the kernel is not detected. Recent example: CVE-2026-143161 (CVSS 7.8): the RDS atomic ancillary operations (rds_cmsg_atomic) can unpin a page they no longer own after a failed pin, which lets a local unprivileged user free a page still in use (use-after-free, local privilege escalation). An RDS socket opened by any user autoloads the module, so it is loaded only on hosts where RDS was used or deliberately enabled; to mitigate where RDS is not needed (outside Oracle RAC/Exadata and InfiniBand clusters), block autoloading with 'install rds /bin/true' in a file in /etc/modprobe.d, unload the module and install the patched kernel from the vendor errata. Hosts that use RDS fail; exclude them and patch the kernel. This rule does not check the kernel version or the modprobe.d configuration.\nRequired sudo rule (remedy only): allow user lea to run ONLY this exact command without a password: lea ALL=(root) NOPASSWD: /sbin/modprobe -r rds",
   "active": true,
   "category": "network_security",
   "cycle": 3600,

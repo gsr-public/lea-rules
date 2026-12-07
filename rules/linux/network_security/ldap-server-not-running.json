@@ -1,7 +1,7 @@
 {
   "uid": "0295dd5f-7e48-45ba-9492-4c8e3c1eac70",
   "name": "LDAP Server Not Running",
-  "description": "Ensures an OpenLDAP server (slapd); assign only to hosts that are not directory servers is not running (process names read from /proc/*/comm).",
+  "description": "Ensures no LDAP directory server is running: neither OpenLDAP (slapd) nor 389 Directory Server (ns-slapd, also used by Red Hat Directory Server and Identity Management/FreeIPA). Process names are read from /proc/*/comm. Assign only to hosts that are not directory servers. An unneeded LDAP server widens the attack surface; 389 Directory Server for example accepts unauthenticated requests that can exhaust its memory through CVE-2026-119584. On hosts that are directory servers, keep the server updated instead (see the rule 389 Directory Server Version Fixes CVE-2026-119584).",
   "active": true,
   "category": "network_security",
   "cycle": 3600,
@@ -26,7 +26,7 @@
           "stdout": "\\S"
         },
         "not_re": {
-          "stdout": "(?m)^(?:slapd)$"
+          "stdout": "(?m)^(?:slapd|ns-slapd)$"
         },
         "unknown_re": {
           "stderr": "Permission denied|Operation not permitted"

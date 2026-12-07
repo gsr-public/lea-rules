@@ -1,0 +1,56 @@
+{
+  "uid": "7c3e9a41-5d2b-4f86-a1c7-3e8b05d94f62",
+  "name": "macOS AirPlay Receiver Disabled",
+  "description": "Ensures the AirPlay Receiver is disabled by configuration profile (com.apple.applicationaccess allowAirPlayIncomingRequests = false, macOS 13 and later), so the Mac does not accept AirPlay connections or pairing-code attempts from other devices on the network. This is the documented mitigation for CVE-2026-113969 (rapportd: an attacker on the same network may bypass the rate limit on AirPlay pairing code attempts; fixed in macOS Golden Gate 27.2.1, macOS Tahoe 26.7.3 and macOS Sequoia 15.8.3), and it also removes the AirPlay listener as a network attack surface on releases Apple no longer fixes. Reads the effective value of allowAirPlayIncomingRequests in the com.apple.applicationaccess domain (including settings delivered by an MDM configuration profile) through NSUserDefaults; an unset value fails. Limits: a receiver switched off only in System Settings (per-user preference) is not read, because users can switch it back on; enforce the restriction with a profile.",
+  "active": true,
+  "category": "network_security",
+  "cycle": 3600,
+  "cmd_info_key": null,
+  "cmd": {
+    "validation": [
+      {
+        "command": "/usr/bin/osascript -l JavaScript -e '$.NSUserDefaults.alloc.initWithSuiteName(\"com.apple.applicationaccess\").objectForKey(\"allowAirPlayIncomingRequests\").js'",
+        "system": [
+          "Darwin"
+        ],
+        "distribution": []
+      }
+    ],
+    "expect": [
+      {
+        "system": [
+          "Darwin"
+        ],
+        "distribution": [],
+        "re": {
+          "stdout": "\\A\\s*(?:false|0)\\s*\\Z"
+        },
+        "unknown_re": {
+          "stderr": "Permission denied|Operation not permitted"
+        },
+        "label": "macOS AirPlay Receiver enabled"
+      }
+    ],
+    "_remedy": [],
+    "system": []
+  },
+  "parameters": [],
+  "tags": [
+    "std:CIS",
+    "std:CIS_Controls_v8:4.8",
+    "std:NIST_800-53:CM-7",
+    "std:ISO27001:A.8.9",
+    "std:SOC2:CC6.6",
+    "std:CMMC:CM.L2-3.4.6",
+    "std:CMMC:CM.L2-3.4.7",
+    "std:PCI_DSS_4:2.2.4",
+    "std:NIS2:Art21.2(e)",
+    "std:DORA:Art9",
+    "std:HIPAA:164.308(a)(1)(ii)(B)",
+    "std:NIST_CSF_2:PR.PS-01",
+    "cat:network_security",
+    "env:macos",
+    "env:host_level",
+    "risk:medium"
+  ]
+}

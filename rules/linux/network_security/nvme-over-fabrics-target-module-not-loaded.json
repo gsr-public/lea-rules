@@ -1,0 +1,63 @@
+{
+  "uid": "3c9f6e2a-8d41-4b7e-a5c3-1f0e9d27b864",
+  "name": "NVMe over Fabrics Target Module Not Loaded",
+  "description": "Ensures the in-kernel NVMe over Fabrics target (nvmet, used by nvmet_tcp, nvmet_rdma, nvmet_fc and nvme_loop) is not loaded (checked in the first column of /proc/modules; the NVMe host-side drivers nvme and nvme_core are not affected). The NVMe target exports block devices to the network from inside the kernel. CVE-2026-143286 (CVSS 8.1, kernels 6.0 and later): when the DH-HMAC-CHAP host secret of a target is changed and the new secret fails to decode (a typo is enough, configfs accepts any string starting with 'DHHC-1:'), the old host key has already been freed and the controller stops enforcing authentication, so any host connected to the admin queue can reach the exported namespaces. Fixed upstream in Linux 6.18.66, 7.3.7 and 7.4-rc2; no distribution errata were published when this rule was written. A driver compiled into the kernel is not detected. Targets without in-band authentication are not affected by this specific flaw but accept any host that can reach the port. Hosts that deliberately serve NVMe-oF storage fail; exclude them or accept the finding, restrict the target ports to the storage network, and install the patched kernel from the vendor errata and reboot. Do not unload nvmet on a serving target: connected hosts lose their storage.",
+  "active": true,
+  "category": "network_security",
+  "cycle": 3600,
+  "cmd_info_key": null,
+  "cmd": {
+    "validation": [
+      {
+        "command": "cat /proc/modules",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
+    "expect": [
+      {
+        "system": [
+          "Linux"
+        ],
+        "distribution": [],
+        "re": {
+          "stdout": "\\S"
+        },
+        "not_re": {
+          "stdout": "(?m)^nvmet[ \\t]"
+        },
+        "unknown_re": {
+          "stderr": "Permission denied|Operation not permitted"
+        },
+        "label": "NVMe target module loaded"
+      }
+    ],
+    "_remedy": [],
+    "system": []
+  },
+  "parameters": [],
+  "tags": [
+    "std:CIS",
+    "std:CIS_Controls_v8:4.8",
+    "std:CIS_Controls_v8:7.4",
+    "std:NIST_800-53:CM-7",
+    "std:NIST_800-53:SI-2",
+    "std:ISO27001:A.8.9",
+    "std:ISO27001:A.8.8",
+    "std:SOC2:CC6.6",
+    "std:SOC2:CC7.1",
+    "std:CMMC:CM.L2-3.4.6",
+    "std:CMMC:CM.L2-3.4.7",
+    "std:PCI_DSS_4:2.2.4",
+    "std:NIS2:Art21.2(e)",
+    "std:DORA:Art9",
+    "std:HIPAA:164.308(a)(1)(ii)(B)",
+    "std:NIST_CSF_2:PR.PS-01",
+    "cat:network_security",
+    "env:linux",
+    "env:host_level",
+    "risk:medium"
+  ]
+}

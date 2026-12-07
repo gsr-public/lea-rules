@@ -1,0 +1,75 @@
+{
+  "uid": "3e9a7c41-5d82-4b6f-a1c3-9f04e27d58b6",
+  "name": "9p Filesystem Client Not Loaded or Mounted",
+  "description": "Ensures the 9p (v9fs / Plan 9) network filesystem client is not in use: the 9p module must not be loaded (first column of /proc/modules) and no filesystem of type 9p may be mounted (third column of /proc/mounts). CVE-2026-143385 (CVSS 8.2): when a file is created with O_CREAT on a 9p mount, the client opens it as a regular file even if the server reports a device node, so a malicious or compromised 9p server can make the client read out-of-bounds kernel memory, leak it through ioctl(BLKGETSIZE64) and crash the kernel with a NULL pointer write. The flaw exists since Linux 4.19 and is fixed upstream in 6.12.120, 6.18.66, 7.3.7 and 7.4-rc2. Limits: this checks exposure, not the kernel version; a 9p client compiled into the kernel (CONFIG_9P_FS=y, for example the WSL2 kernel) is only detected while a 9p filesystem is mounted. The 9pnet transport modules alone are not reported. Hosts that deliberately mount 9p shares (WSL2 drives under /mnt, QEMU/libvirt virtio-9p shared folders) fail; exclude them only when the 9p server is trusted, and install the patched kernel from the vendor errata.",
+  "active": true,
+  "category": "kernel_security",
+  "cycle": 3600,
+  "cmd_info_key": null,
+  "cmd": {
+    "validation": [
+      {
+        "command": "cat /proc/modules /proc/mounts",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
+    "expect": [
+      {
+        "system": [
+          "Linux"
+        ],
+        "distribution": [],
+        "re": {
+          "stdout": "\\S"
+        },
+        "not_re": {
+          "stdout": "(?m)^9p[ \\t]"
+        },
+        "unknown_re": {
+          "stderr": "Permission denied|Operation not permitted"
+        },
+        "label": "9p filesystem module loaded"
+      },
+      {
+        "system": [
+          "Linux"
+        ],
+        "distribution": [],
+        "re": {
+          "stdout": "(?m)^\\S+[ \\t]/[ \\t]"
+        },
+        "not_re": {
+          "stdout": "(?m)^\\S+[ \\t]\\S+[ \\t]9p[ \\t]"
+        },
+        "unknown_re": {
+          "stderr": "Permission denied|Operation not permitted"
+        },
+        "label": "9p filesystem mounted"
+      }
+    ],
+    "_remedy": [],
+    "system": []
+  },
+  "parameters": [],
+  "tags": [
+    "std:CIS",
+    "std:CIS_Controls_v8:4.8",
+    "std:NIST_800-53:CM-7",
+    "std:ISO27001:A.8.9",
+    "std:SOC2:CC6.6",
+    "std:CMMC:CM.L2-3.4.6",
+    "std:CMMC:CM.L2-3.4.7",
+    "std:PCI_DSS_4:2.2.4",
+    "std:NIS2:Art21.2(e)",
+    "std:DORA:Art9",
+    "std:HIPAA:164.308(a)(1)(ii)(B)",
+    "std:NIST_CSF_2:PR.PS-01",
+    "cat:kernel_security",
+    "env:linux",
+    "env:host_level",
+    "risk:low"
+  ]
+}

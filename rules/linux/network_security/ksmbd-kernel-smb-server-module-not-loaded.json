@@ -1,7 +1,7 @@
 {
   "uid": "720be657-fe65-42fd-b61e-c203669c19aa",
   "name": "ksmbd Kernel SMB Server Module Not Loaded",
-  "description": "Ensures the ksmbd in-kernel SMB3 file server module is not loaded (checked in /proc/modules). ksmbd parses SMB requests from the network inside the kernel; in November 2026 alone the Linux CNA published several use-after-free and out-of-bounds write flaws in it that an authenticated low-privileged SMB client can use to corrupt kernel memory (CVE-2026-99291, CVE-2026-99289, CVE-2026-99322, CVE-2026-99540, CVE-2026-99556 and CVE-2026-99792, CVSS 8.8 each). The Samba rules do not cover ksmbd, which runs without an smbd process. A driver compiled into the kernel is not detected. Hosts that deliberately serve SMB with ksmbd fail; exclude them, restrict SMB to trusted networks and install the patched kernel from the vendor errata.\nRequired sudo rule (remedy only): allow user lea to run ONLY this exact command without a password: lea ALL=(root) NOPASSWD: /sbin/modprobe -r ksmbd",
+  "description": "Ensures the ksmbd in-kernel SMB3 file server module is not loaded (checked in /proc/modules). ksmbd parses SMB requests from the network inside the kernel; in November 2026 alone the Linux CNA published several use-after-free and out-of-bounds write flaws in it that an authenticated low-privileged SMB client can use to corrupt kernel memory (CVE-2026-99291, CVE-2026-99289, CVE-2026-99322, CVE-2026-99540, CVE-2026-99556 and CVE-2026-99792, CVSS 8.8 each). CVE-2026-143080 (December 2026, CVSS 8.3 per Red Hat) lets a client reauthenticate an expired SMB session over NTLM as a different user and take over the original user's open files and tree connects (fixed upstream in 7.3.7; distribution kernels backport the fix under their own versions).CVE-2026-143060 (CVSS 9.1, December 2026) is a ksmbd access-check flaw: smb_check_perm_dacl() does not evaluate the DACL in order and lets guest and anonymous sessions match Authenticated Users, so clients, including unauthenticated ones, can read or write shared files that the stored DACL denies; turning off guest access in ksmbd.conf reduces exposure.  The Samba rules do not cover ksmbd, which runs without an smbd process. A driver compiled into the kernel is not detected. Hosts that deliberately serve SMB with ksmbd fail; exclude them, restrict SMB to trusted networks and install the patched kernel from the vendor errata.\nRequired sudo rule (remedy only): allow user lea to run ONLY this exact command without a password: lea ALL=(root) NOPASSWD: /sbin/modprobe -r ksmbd",
   "active": true,
   "category": "network_security",
   "cycle": 3600,
@@ -62,6 +62,6 @@
     "cat:network_security",
     "env:linux",
     "env:host_level",
-    "risk:medium"
+    "risk:high"
   ]
 }

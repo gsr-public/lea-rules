@@ -1,0 +1,87 @@
+{
+  "uid": "c4e1b7d2-5a93-4f6e-9b08-3d72e6a1f5c9",
+  "name": "NTFS Filesystem Modules Not Loaded",
+  "description": "Ensures the NTFS filesystem kernel modules ntfs and ntfs3 are not loaded (checked in the first column of /proc/modules). Unused filesystem drivers add kernel attack surface that can be reached by mounting a crafted image or removable medium. Recent example: CVE-2026-142830 (CVSS 7.8), a use-after-free in the ntfs driver (fs/ntfs): when extending $MFT fails, the undo path rebuilds mapping pairs from a stale runlist pointer. The ntfs3 driver is a separate implementation that does not contain this code, but it parses the same untrusted on-disk format and is reported as its own finding. Limits: a driver compiled into the kernel is not detected, and the rule does not check the kernel version; only the patched kernel from the vendor errata, followed by a reboot, fixes CVE-2026-142830. To mitigate, block autoloading with 'install ntfs /bin/false' and 'install ntfs3 /bin/false' in /etc/modprobe.d/disable-ntfs.conf and unload the modules. Hosts that need to read or write NTFS volumes (dual-boot desktops, data exchange with Windows media) are expected to fail; accept the finding there or exclude the host.\nRequired sudo rule (remedy only): allow user lea to run ONLY this exact command without a password: lea ALL=(root) NOPASSWD: /sbin/modprobe -r ntfs ntfs3",
+  "active": true,
+  "category": "kernel_security",
+  "cycle": 3600,
+  "cmd_info_key": null,
+  "cmd": {
+    "validation": [
+      {
+        "command": "cat /proc/modules",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
+    "expect": [
+      {
+        "system": [
+          "Linux"
+        ],
+        "distribution": [],
+        "re": {
+          "stdout": "\\S"
+        },
+        "not_re": {
+          "stdout": "(?m)^ntfs[ \\t]"
+        },
+        "unknown_re": {
+          "stderr": "Permission denied|Operation not permitted"
+        },
+        "label": "ntfs module loaded (CVE-2026-142830)"
+      },
+      {
+        "system": [
+          "Linux"
+        ],
+        "distribution": [],
+        "re": {
+          "stdout": "\\S"
+        },
+        "not_re": {
+          "stdout": "(?m)^ntfs3[ \\t]"
+        },
+        "unknown_re": {
+          "stderr": "Permission denied|Operation not permitted"
+        },
+        "label": "ntfs3 module loaded"
+      }
+    ],
+    "_remedy": [
+      {
+        "command": "modprobe -r ntfs ntfs3 2>/dev/null",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
+    "system": []
+  },
+  "parameters": [],
+  "tags": [
+    "std:CIS",
+    "std:CIS_Controls_v8:4.8",
+    "std:NIST_800-53:CM-7",
+    "std:NIST_800-53:MP-7",
+    "std:ISO27001:A.8.9",
+    "std:SOC2:CC6.6",
+    "std:CMMC:CM.L2-3.4.6",
+    "std:CMMC:CM.L2-3.4.7",
+    "std:CMMC:MP.L2-3.8.7",
+    "std:PCI_DSS_4:2.2.4",
+    "std:NIS2:Art21.2(e)",
+    "std:DORA:Art9",
+    "std:HIPAA:164.308(a)(1)(ii)(B)",
+    "std:HIPAA:164.310(d)(1)",
+    "std:NIST_CSF_2:PR.DS-01",
+    "std:NIST_CSF_2:PR.PS-01",
+    "cat:kernel_security",
+    "env:linux",
+    "env:host_level",
+    "risk:low"
+  ]
+}
