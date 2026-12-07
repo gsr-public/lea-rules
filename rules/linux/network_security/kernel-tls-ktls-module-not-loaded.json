@@ -1,0 +1,67 @@
+{
+  "uid": "6f3c9b2e-8d41-4a7e-b5c2-1e9d07a4f8b3",
+  "name": "Kernel TLS (kTLS) Module Not Loaded",
+  "description": "Ensures the kernel TLS (kTLS) module tls, the TCP 'tls' upper layer protocol, is not loaded (checked in /proc/modules). Two kernel flaws are reachable through it. CVE-2026-143152 (Red Hat: Important, CVSS 7.5; cve.org 9.8) is a flaw in the core TCP receive path: segments arriving after a FIN are coalesced into the FIN skb, so a remote peer that sends three or more FIN segments out of order leaves tcp_inq() reporting data after the receive queue is empty. The published reproducer turns this into a use-after-free in the software kTLS receive path (tls_strp_check_queue_ok); TCP_ZEROCOPY_RECEIVE is the other affected consumer. Fixed upstream in stable 6.1.194, 6.6.164, 6.12.121, 6.18.66 and 7.3.7. CVE-2026-143188 (CVSS 7.5, kernels 4.17 up to 7.3.6, fixed upstream in 7.3.7 and 7.4-rc3): the kTLS receive path processes zero-length TLS application_data records without any limit, so a remote peer on an established kTLS connection can stream empty records and keep the reading process, or a read_sock consumer such as NVMe/TCP holding the socket lock, in the kernel indefinitely (denial of service). CVE-2026-143187, a false end-of-file on empty records in tls_sw_splice_read(), is a related kTLS flaw whose fix depends on that one. Without the tls module no socket can use kTLS, which removes the kTLS paths, but this is a mitigation, not a fix: the TCP accounting bug of CVE-2026-143152 stays, and applications using TCP_ZEROCOPY_RECEIVE remain exposed. The fix is the patched kernel from the vendor errata (Red Hat, Debian, Ubuntu and SUSE had not released one on 6 December 2026), followed by a reboot. The module loads on demand when a program enables kTLS (setsockopt TCP_ULP \"tls\") and stays loaded, for example nginx or HAProxy with OpenSSL kTLS (nginx ssl_conf_command Options KTLS), NFS or NVMe over TCP with TLS (tlshd) and some storage or proxy software; such hosts fail. To mitigate on hosts that do not need kTLS, block autoloading with 'install tls /bin/true' in /etc/modprobe.d/disable-tls.conf (OpenSSL falls back to user-space TLS) and unload the module; it cannot be unloaded while a kTLS socket is open. Limits: a kTLS implementation compiled into the kernel (CONFIG_TLS=y) is not detected, the kernel version is not checked, and hosts that deliberately use kTLS keep failing after they are patched; exclude them once the patched kernel runs.\nRequired sudo rule (remedy only): allow user lea to run ONLY this exact command without a password: lea ALL=(root) NOPASSWD: /sbin/modprobe -r tls",
+  "active": true,
+  "category": "network_security",
+  "cycle": 3600,
+  "cmd_info_key": null,
+  "cmd": {
+    "validation": [
+      {
+        "command": "cat /proc/modules && echo LEA_RULE_scan_complete",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
+    "expect": [
+      {
+        "system": [
+          "Linux"
+        ],
+        "distribution": [],
+        "re": {
+          "stdout": "(?m)^LEA_RULE_scan_complete$"
+        },
+        "not_re": {
+          "stdout": "(?m)^tls[ \\t]"
+        },
+        "unknown_re": {
+          "stderr": "Permission denied|Operation not permitted"
+        },
+        "label": "kTLS module loaded"
+      }
+    ],
+    "_remedy": [
+      {
+        "command": "modprobe -r tls",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
+    "system": []
+  },
+  "parameters": [],
+  "tags": [
+    "std:CIS",
+    "std:CIS_Controls_v8:4.8",
+    "std:NIST_800-53:CM-7",
+    "std:ISO27001:A.8.9",
+    "std:SOC2:CC6.6",
+    "std:CMMC:CM.L2-3.4.6",
+    "std:CMMC:CM.L2-3.4.7",
+    "std:PCI_DSS_4:2.2.4",
+    "std:NIS2:Art21.2(e)",
+    "std:DORA:Art9",
+    "std:HIPAA:164.308(a)(1)(ii)(B)",
+    "std:NIST_CSF_2:PR.PS-01",
+    "cat:network_security",
+    "env:linux",
+    "env:host_level",
+    "risk:high"
+  ]
+}

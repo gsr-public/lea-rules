@@ -1,0 +1,66 @@
+{
+  "uid": "6f2c9e41-8b7d-4a53-9c1e-3d5a7b20e8f4",
+  "name": "ALSA PCM Sound Module Not Loaded",
+  "description": "Ensures the ALSA PCM core module snd_pcm is not loaded (checked in /proc/modules). snd_pcm is loaded whenever a sound driver is, including the emulated sound cards of many virtual machines. Two use-after-free flaws in it let a local user who can open a /dev/snd/pcm* device (normally members of the audio group or the user logged in at the local seat) crash the kernel or possibly escalate privileges. CVE-2026-142910 (CVSS 7.8, kernels from 5.16): snd_pcm_forward() and snd_pcm_rewind() sync the DMA buffer without the protection used against a concurrent HW_FREE; fixed upstream in 6.12.119, 6.18.65, 7.3.6 and 7.4-rc1. CVE-2026-142913 (CVSS 7.8): the DMA sync in snd_pcm_delay() (HWSYNC and DELAY ioctls) runs after the stream lock is dropped, so a concurrent HW_FREE on the same open PCM device can free the DMA buffer descriptor first (use-after-free in snd_dma_noncontig_sync()). Distribution kernels backport fixes without changing the upstream version, so this rule checks exposure, not the kernel version: a passing result means the vulnerable code is not loaded, not that the kernel is patched. A sound core compiled into the kernel is not detected. Servers seldom need sound: blacklist the sound card driver (for example 'blacklist snd_hda_intel' in /etc/modprobe.d) or block the PCM layer with 'install snd_pcm /bin/true', then reboot. Desktops, workstations, audio hosts and VMs with an emulated sound card that need audio fail; exclude them, keep the audio group free of untrusted users, and install the patched kernel from the vendor errata and reboot. No remedy is provided because unloading sound drivers depends on the hardware and interrupts audio in use.",
+  "active": true,
+  "category": "kernel_security",
+  "cycle": 3600,
+  "cmd_info_key": null,
+  "cmd": {
+    "validation": [
+      {
+        "command": "cat /proc/modules && echo LEA_RULE_scan_complete",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
+    "expect": [
+      {
+        "system": [
+          "Linux"
+        ],
+        "distribution": [],
+        "re": {
+          "stdout": "(?m)^LEA_RULE_scan_complete$"
+        },
+        "not_re": {
+          "stdout": "(?m)^snd_pcm[ \\t]"
+        },
+        "unknown_re": {
+          "stderr": "Permission denied|Operation not permitted"
+        },
+        "label": "ALSA PCM module loaded"
+      }
+    ],
+    "_remedy": [],
+    "system": []
+  },
+  "parameters": [],
+  "tags": [
+    "std:CIS",
+    "std:CIS_Controls_v8:4.8",
+    "std:CIS_Controls_v8:7.4",
+    "std:NIST_800-53:CM-7",
+    "std:NIST_800-53:SI-2",
+    "std:ISO27001:A.8.8",
+    "std:ISO27001:A.8.9",
+    "std:SOC2:CC6.6",
+    "std:SOC2:CC7.1",
+    "std:CMMC:CM.L2-3.4.6",
+    "std:CMMC:CM.L2-3.4.7",
+    "std:PCI_DSS_4:2.2.4",
+    "std:PCI_DSS_4:6.3.3",
+    "std:NIS2:Art21.2(e)",
+    "std:DORA:Art9",
+    "std:HIPAA:164.308(a)(1)(ii)(B)",
+    "std:NIST_CSF_2:PR.PS-01",
+    "std:NIST_CSF_2:ID.RA-01",
+    "std:CIS_Controls_v8:7.3",
+    "cat:kernel_security",
+    "env:linux",
+    "env:host_level",
+    "risk:medium"
+  ]
+}

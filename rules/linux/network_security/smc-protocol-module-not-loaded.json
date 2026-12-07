@@ -1,0 +1,73 @@
+{
+  "uid": "3c9e7f52-8b1d-4a6e-9f27-5d0c1b84e6a3",
+  "name": "SMC Protocol Module Not Loaded",
+  "description": "Ensures the Shared Memory Communications (SMC, AF_SMC) socket protocol module smc and its sock_diag handler smc_diag are not loaded (checked in the first column of /proc/modules). CVE-2026-143160 (CVSS 7.8): races between SMC connection teardown and the SMC sock_diag dump let a local user dereference freed link group, link or send buffer state, a kernel use-after-free that can crash the host or corrupt kernel memory; Red Hat notes that exploitation is limited to hosts where SMC socket support is active. CVE-2026-143159 (CVSS 7.5, kernels from 5.5): when an SMC first-contact handshake is aborted, the connection stays registered in a link group that another context is already terminating. This can hang the handshake worker, reset the TCP socket of a connection that has fallen back to TCP, or corrupt the link group's connection tree so that a connection belonging to another link group is killed. The fix for both is the patched kernel from the vendor errata. Only applications that open AF_SMC sockets or run under smc_run (smc-tools) use SMC, mostly on IBM Z (SMC-D/ISM) and RoCE networks (SMC-R); most other hosts never load the module. Any local user can autoload smc by creating an AF_SMC socket, and smc_diag by requesting an SMC socket dump, so an unloaded module only stays unloaded if loading is blocked: add 'install smc /bin/true' and 'install smc_diag /bin/true' to a file in /etc/modprobe.d. Limits: this rule checks only the running state, not the modprobe.d block; a driver compiled into the kernel is not detected; the installed kernel version is not checked. Hosts that deliberately use SMC-R (RoCE) or SMC-D (IBM Z ISM, loopback-ism), for example with smc_run, fail; exclude them and install the patched kernel.\nRequired sudo rule (remedy only): allow user lea to run ONLY this exact command without a password: lea ALL=(root) NOPASSWD: /sbin/modprobe -r smc_diag smc",
+  "active": true,
+  "category": "network_security",
+  "cycle": 3600,
+  "cmd_info_key": null,
+  "cmd": {
+    "validation": [
+      {
+        "command": "cat /proc/modules && echo LEA_RULE_scan_complete",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
+    "expect": [
+      {
+        "system": [
+          "Linux"
+        ],
+        "distribution": [],
+        "re": {
+          "stdout": "(?m)^LEA_RULE_scan_complete$"
+        },
+        "not_re": {
+          "stdout": "(?m)^smc(?:_diag)?[ \\t]"
+        },
+        "unknown_re": {
+          "stderr": "Permission denied|Operation not permitted"
+        },
+        "label": "SMC module loaded"
+      }
+    ],
+    "_remedy": [
+      {
+        "command": "modprobe -r smc_diag smc",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
+    "system": []
+  },
+  "parameters": [],
+  "tags": [
+    "std:CIS",
+    "std:CIS_Controls_v8:4.8",
+    "std:CIS_Controls_v8:7.4",
+    "std:NIST_800-53:CM-7",
+    "std:NIST_800-53:SI-2",
+    "std:ISO27001:A.8.9",
+    "std:ISO27001:A.8.8",
+    "std:SOC2:CC6.6",
+    "std:SOC2:CC7.1",
+    "std:CMMC:CM.L2-3.4.6",
+    "std:CMMC:CM.L2-3.4.7",
+    "std:PCI_DSS_4:2.2.4",
+    "std:PCI_DSS_4:6.3.3",
+    "std:NIS2:Art21.2(e)",
+    "std:DORA:Art9",
+    "std:HIPAA:164.308(a)(1)(ii)(B)",
+    "std:NIST_CSF_2:PR.PS-01",
+    "std:NIST_CSF_2:ID.RA-01",
+    "cat:network_security",
+    "env:linux",
+    "env:host_level",
+    "risk:medium"
+  ]
+}

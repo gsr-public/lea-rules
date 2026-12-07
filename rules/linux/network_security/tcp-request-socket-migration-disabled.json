@@ -1,0 +1,69 @@
+{
+  "uid": "b7e3c1d4-5a2f-4e8b-9c6d-2f1a8e47d3b9",
+  "name": "TCP Request Socket Migration Disabled",
+  "description": "Ensures net.ipv4.tcp_migrate_req is 0 (the kernel default), so the kernel does not move pending TCP connection requests from a closed SO_REUSEPORT listener to another listener in the same group. Two kernel flaws are only reachable through such a migration. CVE-2026-143191 (CVSS 7.5, denial of service) is a flaw in tcp_check_req(): after a migration, a reset or SYN from the peer (or a full queue with net.ipv4.tcp_abort_on_overflow=1) decrements the request queue counter of the wrong listener. The counter underflows, the kernel then treats that listener's queue as always full, and it drops every new connection until the service restarts; fixed upstream in 5.15.227, 6.1.194, 6.6.164, 6.12.120, 6.18.66 and 7.3.7. CVE-2026-143262 (CVSS 8.1) is a use-after-free in TCP over IPv6: when a request socket carrying CALIPSO IPv6 options (ireq->ipv6_opt) is migrated, the clone shares the options and frees them while another CPU may still be sending a SYNACK or creating the child socket. Only hosts with a CALIPSO NetLabel mapping (IPv6 labelled networking, typically SELinux MLS) are exposed to it; CALIPSO is built into the ipv6 module and cannot be detected through /proc/modules. Migration was added in Linux 5.14; kernels without the setting have no sysctl-driven migration and pass with LEA_RULE_no_service. Installing the patched kernel from the vendor errata is the fix, and keeping the setting at 0 avoids the vulnerable code paths until then. Limits: an application that attaches its own BPF_SK_REUSEPORT_SELECT_OR_MIGRATE program migrates requests even with the setting at 0, which this rule does not see; the setting applies per network namespace, so containers with their own namespace keep their own value. Persist the setting in /etc/sysctl.d. Hosts that deliberately enable migration for zero-downtime restarts of reuseport servers fail; exclude them once the patched kernel is running.\nRequired sudo rule (remedy only): allow user lea to run ONLY this exact command without a password: lea ALL=(root) NOPASSWD: /sbin/sysctl -w net.ipv4.tcp_migrate_req=0",
+  "active": true,
+  "category": "network_security",
+  "cycle": 3600,
+  "cmd_info_key": null,
+  "cmd": {
+    "validation": [
+      {
+        "command": "if [ -e /proc/sys/net/ipv4/tcp_migrate_req ]; then cat /proc/sys/net/ipv4/tcp_migrate_req; else echo 'LEA_RULE_no_service'; fi",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
+    "expect": [
+      {
+        "system": [
+          "Linux"
+        ],
+        "distribution": [],
+        "re": {
+          "stdout": "\\A(?:0|LEA_RULE_no_service)\\s*\\Z"
+        },
+        "unknown_re": {
+          "stderr": "Permission denied|Operation not permitted"
+        },
+        "label": "TCP request socket migration enabled"
+      }
+    ],
+    "_remedy": [
+      {
+        "command": "sysctl -w net.ipv4.tcp_migrate_req=0 >/dev/null",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
+    "system": []
+  },
+  "parameters": [],
+  "tags": [
+    "std:CIS",
+    "std:CIS_Controls_v8:4.8",
+    "std:NIST_800-53:CM-7",
+    "std:NIST_800-53:SC-5",
+    "std:ISO27001:A.8.9",
+    "std:SOC2:CC6.6",
+    "std:CMMC:CM.L2-3.4.6",
+    "std:CMMC:CM.L2-3.4.7",
+    "std:PCI_DSS_4:2.2.4",
+    "std:NIS2:Art21.2(e)",
+    "std:DORA:Art9",
+    "std:HIPAA:164.308(a)(1)(ii)(B)",
+    "std:NIST_CSF_2:PR.PS-01",
+    "std:CIS_Controls_v8:7.4",
+    "std:NIST_800-53:SI-2",
+    "std:ISO27001:A.8.8",
+    "std:SOC2:CC7.1",
+    "cat:network_security",
+    "env:linux",
+    "env:host_level",
+    "risk:medium"
+  ]
+}

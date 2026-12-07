@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+888 rules.
+
+### Added
+
+- 97 CVE rules from the December 2026 week 2 batch: Linux kernel exposure and version checks (loaded modules, sysctls, mounts, device features), Redis, Valkey, 389 Directory Server, MIT Kerberos (KDC and kadmind), MariaDB Galera, Mbed TLS, Brotli, libwebp, Calico, CRIU and runc, FreeRDP, macOS AirPlay and release checks, and Windows build checks for the WARP and ActiveSyncProvider flaws. Every rule carries framework tags and appears in MAPPINGS.md.
+- Where one policy covers several CVEs, a single rule lists all of them instead of one rule per CVE: ALSA PCM (CVE-2026-142910, CVE-2026-142913), kTLS (CVE-2026-143152, CVE-2026-143188), NTFS (CVE-2026-142830, CVE-2026-143338), Redis RESTORE (CVE-2026-25243, CVE-2026-66373), SMC (CVE-2026-143159, CVE-2026-143160), `tcp_migrate_req` (CVE-2026-143191, CVE-2026-143262) and vDPA (CVE-2026-143332, CVE-2026-143335).
+
+### Changed
+
+- CVE context added to the descriptions of CIFS, Unprivileged eBPF, Unprivileged User Namespaces, Bluetooth, ksmbd, Multipath TCP, RDS, Redis Not Listening on Network Interfaces and SCTP. LDAP Server Not Running also flags `ns-slapd` (389 Directory Server), so FreeIPA/IdM servers now fail by design. Same uids, new rule versions.
+- New module rules print `LEA_RULE_scan_complete` after reading `/proc/modules`, so a kernel with no loaded modules passes, and rules that combine several inputs (kernel version and mount table, module table and mount table, every block device, cgroup, GRUB file, hugepage size or directory server instance) pass only when every input was read; otherwise the result is *Could not check*. Process-absence rules pass only when kernel threads are visible (no `hidepid`).
+
 ## v1.6.0 - 2026-12-06
 
 791 rules, distributed as a signed LEA rule pack.

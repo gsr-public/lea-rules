@@ -1,7 +1,7 @@
 {
   "uid": "7c3e9a41-5d2b-4f86-a1c7-3e8b05d94f62",
   "name": "macOS AirPlay Receiver Disabled",
-  "description": "Ensures the AirPlay Receiver is disabled by configuration profile (com.apple.applicationaccess allowAirPlayIncomingRequests = false, macOS 13 and later), so the Mac does not accept AirPlay connections or pairing-code attempts from other devices on the network. This is the documented mitigation for CVE-2026-113969 (rapportd: an attacker on the same network may bypass the rate limit on AirPlay pairing code attempts; fixed in macOS Golden Gate 27.2.1, macOS Tahoe 26.7.3 and macOS Sequoia 15.8.3), and it also removes the AirPlay listener as a network attack surface on releases Apple no longer fixes. Reads the effective value of allowAirPlayIncomingRequests in the com.apple.applicationaccess domain (including settings delivered by an MDM configuration profile) through NSUserDefaults; an unset value fails. Limits: a receiver switched off only in System Settings (per-user preference) is not read, because users can switch it back on; enforce the restriction with a profile.",
+  "description": "Ensures the AirPlay Receiver is disabled by configuration profile (com.apple.applicationaccess allowAirPlayIncomingRequests = false, macOS 13 and later), so the Mac does not accept AirPlay connections or pairing-code attempts from other devices on the network. This is the documented mitigation for CVE-2026-113969 (rapportd: an attacker on the same network may bypass the rate limit on AirPlay pairing code attempts; fixed in macOS Golden Gate 27.2.1, macOS Tahoe 26.7.3 and macOS Sequoia 15.8.3), and it also removes the AirPlay listener as a network attack surface on releases Apple no longer fixes. Reads allowAirPlayIncomingRequests in the com.apple.applicationaccess domain through NSUserDefaults, together with objectIsForcedForKey, which is true only when a configuration profile (MDM or manually installed) enforces the value; the rule passes only when the value is false and forced. An unset or unmanaged value fails. Limits: a receiver switched off only in System Settings (per-user preference) is not read, because users can switch it back on; enforce the restriction with a profile.",
   "active": true,
   "category": "network_security",
   "cycle": 3600,
@@ -9,7 +9,7 @@
   "cmd": {
     "validation": [
       {
-        "command": "/usr/bin/osascript -l JavaScript -e '$.NSUserDefaults.alloc.initWithSuiteName(\"com.apple.applicationaccess\").objectForKey(\"allowAirPlayIncomingRequests\").js'",
+        "command": "/usr/bin/osascript -l JavaScript -e 'var d=$.NSUserDefaults.alloc.initWithSuiteName(\"com.apple.applicationaccess\"), k=\"allowAirPlayIncomingRequests\"; String(d.objectForKey(k).js) + \" forced=\" + d.objectIsForcedForKey(k)'",
         "system": [
           "Darwin"
         ],
@@ -23,7 +23,7 @@
         ],
         "distribution": [],
         "re": {
-          "stdout": "\\A\\s*(?:false|0)\\s*\\Z"
+          "stdout": "\\A\\s*(?:false|0) forced=true\\s*\\Z"
         },
         "unknown_re": {
           "stderr": "Permission denied|Operation not permitted"

@@ -1,7 +1,7 @@
 {
   "uid": "c47e2a91-5d3b-4f8e-9a16-0be7d2f4c385",
   "name": "Redis RESTORE Command Restricted",
-  "description": "Ensures Redis clients cannot run RESTORE or RESTORE-ASKING, the commands that load a client-supplied serialized value into the server. CVE-2026-66373 (Redis before 8.8.0, an incomplete fix for CVE-2026-25243): a crafted RESTORE payload in which one stream pending entry (NACK) is claimed by two consumers causes a double free and remote code execution when both consumers are deleted with XGROUP DELCONSUMER. The Redis default user has no password and may run every command, so any client that can connect counts as authenticated. The upstream fix is Redis 8.8.0 (redis/redis PR 15081, not gated by sanitize-dump-payload); Debian fixed it in DLA-4722-1 (bullseye 5:6.0.16-1+deb11u9, bookworm 5:7.0.15-1~deb12u9), while Ubuntu still lists all releases as needing evaluation, so denying RESTORE is the mitigation that works on every release; it also covers CVE-2026-25243 and other payload-parsing bugs. Patched hosts still fail until RESTORE is restricted. The rule reads /etc/redis/redis.conf, /etc/redis.conf and /etc/redis/users.acl while redis-server runs and passes when both RESTORE and RESTORE-ASKING are disabled with rename-command, or when a 'user default' ACL line exists and every 'user' line either grants nothing that includes RESTORE (+@all, allcommands, +@dangerous, +@keyspace, +@write, +@slow, +restore, +restore-asking) or removes it afterwards (-@all, nocommands, reset, -@dangerous, -@keyspace, -@write, -@slow, or both -restore and -restore-asking). Denying only RESTORE fails, because RESTORE-ASKING runs the same code. Passes with LEA_RULE_no_service when redis-server is not running. Limits: unsaved runtime changes (ACL SETUSER, CONFIG SET), include files, other configuration paths (redis-server@ instances, custom locations), ACL selectors and Redis inside containers are not evaluated; a running redis-server without a readable configuration at these paths fails. To mitigate, append -@dangerous to every ACL user that does not need it, or add rename-command RESTORE \"\" and rename-command RESTORE-ASKING \"\" (this breaks MIGRATE and cluster resharding into the node), then restart Redis; upgrade to Redis 8.8.0 or a fixed distribution package.\nRequired sudo rule: allow user lea to run ONLY this exact command without a password: lea ALL=(root) NOPASSWD: /bin/cat /etc/redis/redis.conf /etc/redis.conf /etc/redis/users.acl",
+  "description": "Ensures no enabled Redis user can run the RESTORE or RESTORE-ASKING command, the commands that load a client-supplied serialized value into the server. CVE-2026-25243: RESTORE does not properly validate serialized values, so an authenticated client allowed to run it can trigger invalid memory access and possibly remote code execution; upstream fixed it in redis-server 7.2.14, 7.4.9, 8.2.6, 8.4.3 and 8.6.3, and distributions backport the fix (see USN-9528-1, DSA-6538-1, DLA-4682-1 and the Red Hat errata). CVE-2026-66373 (Redis before 8.8.0, an incomplete fix for CVE-2026-25243): a crafted RESTORE payload in which one stream pending entry (NACK) is claimed by two consumers causes a double free and remote code execution when both consumers are deleted with XGROUP DELCONSUMER. The upstream fix is Redis 8.8.0 (redis/redis PR 15081, not gated by sanitize-dump-payload); Debian fixed it in DLA-4722-1 (bullseye 5:6.0.16-1+deb11u9, bookworm 5:7.0.15-1~deb12u9), while Ubuntu still lists all releases as needing evaluation. Denying RESTORE is the workaround Redis (GHSA-c8h9-259x-jff4) and Red Hat document; it works on every release and also covers other payload-parsing bugs. The Redis default user has no password and may run every command, so any client that can connect counts as authenticated. While a redis-server process runs, the rule reads the server configuration (/etc/redis.conf, /etc/redis/redis*.conf) and ACL files (/etc/redis/*.acl). It passes when both commands are disabled with rename-command RESTORE \"\" and rename-command RESTORE-ASKING \"\" (renaming them to another name keeps them callable and does not count), or when a 'user default' line exists (without one Redis creates the default user with +@all) and no enabled ('on') user line grants either command (+@all, allcommands, +@keyspace, +@write, +@slow, +@dangerous, +restore, +restore-asking) without removing it later on the same line (-restore and -restore-asking, or -@dangerous, -@keyspace, -@write, -@slow, -@all, nocommands, reset). Denying only RESTORE fails, because RESTORE-ASKING runs the same code. Passes with LEA_RULE_no_service when no redis-server process runs. The rule checks the workaround, not the patch level: an upgraded server that keeps the default ACL still fails, so the rule can be deactivated once every Redis host runs a fixed package. Limits: an administrative account that is deliberately allowed RESTORE makes the rule fail; ACL changes made with ACL SETUSER or CONFIG SET but not saved, include files, ACL files or configuration at other paths (redis-server@ instances with custom locations, Redis Stack) and the configuration of Redis running in containers are not read (a containerised redis-server is seen by the process check, so such hosts fail); on hosts with several instances all files are evaluated together, so a rename-command or ACL line in one instance's file counts for all. To mitigate, append -@dangerous to every ACL user that does not need it, or add rename-command RESTORE \"\" and rename-command RESTORE-ASKING \"\" (this breaks MIGRATE and cluster resharding into the node), then restart Redis; upgrade to Redis 8.8.0 or a fixed distribution package.\nRequired sudo rule: allow user lea to run ONLY this exact command without a password: lea ALL=(root) NOPASSWD: /bin/cat /etc/redis.conf /etc/redis/redis*.conf /etc/redis/*.acl",
   "active": true,
   "category": "application_security",
   "cycle": 3600,
@@ -9,7 +9,7 @@
   "cmd": {
     "validation": [
       {
-        "command": "if cat /proc/*/comm 2>/dev/null | grep -q '^redis-server$'; then cat /etc/redis/redis.conf /etc/redis.conf /etc/redis/users.acl; else echo 'LEA_RULE_no_service'; fi",
+        "command": "if cat /proc/*/comm 2>/dev/null | grep -q '^redis-server$'; then cat /etc/redis.conf /etc/redis/redis*.conf /etc/redis/*.acl; else echo 'LEA_RULE_no_service'; fi",
         "system": [
           "Linux"
         ],
@@ -23,12 +23,15 @@
         ],
         "distribution": [],
         "re": {
-          "stdout": "(?smi)^LEA_RULE_no_service$|\\A(?=.*^[ \\t]*rename-command[ \\t]+\"?restore\"?[ \\t]+[^ \\t\\r\\n])(?=.*^[ \\t]*rename-command[ \\t]+\"?restore-asking\"?[ \\t]+[^ \\t\\r\\n])|\\A(?=.*^[ \\t]*user[ \\t]+default(?=[ \\t]))(?!.*^[ \\t]*user[ \\t]+[^ \\t\\r\\n]+(?=[ \\t])(?!(?:(?![^\\n]*[ \\t(](?:\\+@(?:all|dangerous|keyspace|write|slow)|allcommands|\\+restore(?:-asking)?)(?![^ \\t\\r\\n)]))|[^\\n]*?(?![^\\n]*[ \\t(](?:\\+@(?:all|dangerous|keyspace|write|slow)|allcommands|\\+restore(?:-asking)?)(?![^ \\t\\r\\n)]))(?=[^\\n]*[ \\t](?:-@(?:all|dangerous|keyspace|write|slow)|nocommands|reset)(?![^ \\t\\r\\n)])|(?=[^\\n]*[ \\t]-restore(?![^ \\t\\r\\n)]))(?=[^\\n]*[ \\t]-restore-asking(?![^ \\t\\r\\n)]))))))"
+          "stdout": "(?mi)LEA_RULE_no_service|^[ \\t]*user[ \\t]+default(?=[ \\t]|$)|\\A(?=[\\s\\S]*^[ \\t]*rename-command[ \\t]+\"?restore\"?[ \\t]+(?:\"\"|'')[ \\t]*$)[\\s\\S]*^[ \\t]*rename-command[ \\t]+\"?restore-asking\"?[ \\t]+(?:\"\"|'')[ \\t]*$"
+        },
+        "not_re": {
+          "stdout": "(?mi)\\A(?!(?=[\\s\\S]*^[ \\t]*rename-command[ \\t]+\"?restore\"?[ \\t]+(?:\"\"|'')[ \\t]*$)[\\s\\S]*^[ \\t]*rename-command[ \\t]+\"?restore-asking\"?[ \\t]+(?:\"\"|'')[ \\t]*$)[\\s\\S]*?^[ \\t]*user[ \\t]+\\S+(?=[^\\n]*[ \\t]on(?:[ \\t]|$))[^\\n]*[ \\t(](?:(?:\\+@(?:all|keyspace|write|slow|dangerous)|allcommands|\\+restore)(?=[ \\t)]|$)(?![^\\n]*[ \\t(](?:-@(?:all|keyspace|write|slow|dangerous)|nocommands|reset|-restore)(?=[ \\t)]|$))|(?:\\+@(?:all|keyspace|write|slow|dangerous)|allcommands|\\+restore-asking)(?=[ \\t)]|$)(?![^\\n]*[ \\t(](?:-@(?:all|keyspace|write|slow|dangerous)|nocommands|reset|-restore-asking)(?=[ \\t)]|$)))"
         },
         "unknown_re": {
           "stderr": "Permission denied|Operation not permitted"
         },
-        "label": "Redis RESTORE not restricted"
+        "label": "Redis RESTORE command allowed"
       }
     ],
     "_remedy": [],
@@ -53,6 +56,16 @@
     "std:HIPAA:164.308(a)(1)(ii)(B)",
     "std:NIST_CSF_2:ID.RA-01",
     "std:NIST_CSF_2:PR.PS-01",
+    "std:CIS_Controls_v8:4.1",
+    "std:CIS_Controls_v8:6.8",
+    "std:CIS_Controls_v8:7.7",
+    "std:NIST_800-53:AC-6",
+    "std:NIST_800-53:CM-6",
+    "std:SOC2:CC6.3",
+    "std:CMMC:AC.L2-3.1.5",
+    "std:CMMC:CM.L2-3.4.2",
+    "std:PCI_DSS_4:2.2.6",
+    "std:NIST_CSF_2:PR.AA-05",
     "cat:application_security",
     "env:linux",
     "env:host_level",

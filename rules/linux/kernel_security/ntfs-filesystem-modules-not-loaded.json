@@ -1,7 +1,7 @@
 {
   "uid": "c4e1b7d2-5a93-4f6e-9b08-3d72e6a1f5c9",
   "name": "NTFS Filesystem Modules Not Loaded",
-  "description": "Ensures the NTFS filesystem kernel modules ntfs and ntfs3 are not loaded (checked in the first column of /proc/modules). Unused filesystem drivers add kernel attack surface that can be reached by mounting a crafted image or removable medium. Recent example: CVE-2026-142830 (CVSS 7.8), a use-after-free in the ntfs driver (fs/ntfs): when extending $MFT fails, the undo path rebuilds mapping pairs from a stale runlist pointer. The ntfs3 driver is a separate implementation that does not contain this code, but it parses the same untrusted on-disk format and is reported as its own finding. Limits: a driver compiled into the kernel is not detected, and the rule does not check the kernel version; only the patched kernel from the vendor errata, followed by a reboot, fixes CVE-2026-142830. To mitigate, block autoloading with 'install ntfs /bin/false' and 'install ntfs3 /bin/false' in /etc/modprobe.d/disable-ntfs.conf and unload the modules. Hosts that need to read or write NTFS volumes (dual-boot desktops, data exchange with Windows media) are expected to fail; accept the finding there or exclude the host.\nRequired sudo rule (remedy only): allow user lea to run ONLY this exact command without a password: lea ALL=(root) NOPASSWD: /sbin/modprobe -r ntfs ntfs3",
+  "description": "Ensures the NTFS filesystem kernel modules ntfs (legacy driver) and ntfs3 are not loaded (checked in the first column of /proc/modules). Unused filesystem drivers add kernel attack surface that can be reached by mounting a crafted image or removable medium. CVE-2026-143338 (CVSS 7.8, Red Hat: Important) is an out-of-bounds write in the kernel NTFS driver: corrupted attribute headers in a crafted NTFS image can corrupt kernel memory when the volume is mounted or processed, leading to denial of service or possible privilege escalation. CVE-2026-142830 (CVSS 7.8) is a use-after-free in the legacy ntfs driver (fs/ntfs): when extending $MFT fails, the undo path rebuilds mapping pairs from a stale runlist pointer. The ntfs3 driver is a separate implementation that does not contain that code, but it parses the same untrusted on-disk format; each loaded module is reported as its own finding. Exposure is mainly on hosts that mount untrusted removable media or disk images. Limits: a module that is not loaded can still be autoloaded when an NTFS volume is mounted, so this rule shows current exposure, not that autoloading is blocked; a driver compiled into the kernel is not detected; the kernel version is not checked, and only the patched kernel from the vendor errata, followed by a reboot, fixes these flaws. To mitigate, block autoloading with 'install ntfs /bin/true' and 'install ntfs3 /bin/true' in /etc/modprobe.d/disable-ntfs.conf and unload the modules. Hosts that need to read or write NTFS volumes (dual-boot desktops, data exchange with Windows media) fail; exclude them or accept the finding and install the patched kernel.\nRequired sudo rule (remedy only): allow user lea to run ONLY this exact command without a password: lea ALL=(root) NOPASSWD: /sbin/modprobe -r ntfs ntfs3",
   "active": true,
   "category": "kernel_security",
   "cycle": 3600,
@@ -9,7 +9,7 @@
   "cmd": {
     "validation": [
       {
-        "command": "cat /proc/modules",
+        "command": "cat /proc/modules && echo LEA_RULE_scan_complete",
         "system": [
           "Linux"
         ],
@@ -23,7 +23,7 @@
         ],
         "distribution": [],
         "re": {
-          "stdout": "\\S"
+          "stdout": "(?m)^LEA_RULE_scan_complete$"
         },
         "not_re": {
           "stdout": "(?m)^ntfs[ \\t]"
@@ -39,7 +39,7 @@
         ],
         "distribution": [],
         "re": {
-          "stdout": "\\S"
+          "stdout": "(?m)^LEA_RULE_scan_complete$"
         },
         "not_re": {
           "stdout": "(?m)^ntfs3[ \\t]"
@@ -52,7 +52,7 @@
     ],
     "_remedy": [
       {
-        "command": "modprobe -r ntfs ntfs3 2>/dev/null",
+        "command": "modprobe -r ntfs ntfs3",
         "system": [
           "Linux"
         ],
@@ -79,9 +79,15 @@
     "std:HIPAA:164.310(d)(1)",
     "std:NIST_CSF_2:PR.DS-01",
     "std:NIST_CSF_2:PR.PS-01",
+    "std:CIS_Controls_v8:7.4",
+    "std:NIST_800-53:SI-2",
+    "std:ISO27001:A.8.8",
+    "std:SOC2:CC7.1",
+    "std:PCI_DSS_4:6.3.3",
+    "std:NIST_CSF_2:ID.RA-01",
     "cat:kernel_security",
     "env:linux",
     "env:host_level",
-    "risk:low"
+    "risk:medium"
   ]
 }
