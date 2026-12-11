@@ -1,5 +1,22 @@
 # Changelog
 
+## v1.8.0 - 2026-12-11
+
+891 rules, distributed as a signed LEA rule pack.
+
+### Added
+
+- Apache httpd Version Fixes CVE-2026-137827 and CVE-2026-119618 (Linux): a running httpd or apache2 must come from a package at upstream 2.4.72 or later (dpkg-query on Debian and Ubuntu, rpm on the RHEL family, Fedora, Amazon Linux and SUSE). 2.4.72 (9 December 2026) fixes 14 flaws, including CVE-2026-137827 (critical, mod_http2 remote code execution during client host name lookups) and the mod_ssl client certificate bypass CVE-2026-121991. The same threshold covers 2.4.71 (CVE-2026-119618, critical, mod_http2 heap corruption) and the 20 moderate and low flaws fixed in 2.4.69. No vendor backport versions are listed yet, so distribution packages that keep an older upstream version fail until their fixed builds are added. Risk high.
+- Apache httpd HTTP/2 Not Enabled (CVE-2026-137827 and CVE-2026-119618 Mitigation): the configuration must not both load mod_http2 and list `h2` or `h2c` in `Protocols`; this blocks both critical flaws and most of the other mod_http2 and mod_ssl HTTP/2 flaws until hosts are upgraded. Risk high.
+- Apache httpd Client Hostname Lookups Disabled (CVE-2026-137827 Mitigation): no `HostnameLookups On|Double`, no `Require host` and no host-name `Allow from`/`Deny from`. Risk medium.
+- Both configuration rules carry an optional parameter `APACHE_ONLY_IF`: `running_or_enabled` (default) checks hosts where an httpd/apache2 process runs or Apache is enabled at boot (systemd or SysV), `running` only hosts with a running process, `configured` every host with an Apache configuration. Hosts left out pass with `LEA_RULE_no_service`; when `/proc` hides other processes (`hidepid`) the configuration is checked anyway.
+- Both configuration rules read the configuration files under `/etc/apache2` and `/etc/httpd` and print `LEA_RULE_scan_complete` only when every file was read; an unreadable file reports *Could not check*.
+
+### Changed
+
+- AGENTS.md and CLAUDE.md describe how LEA evaluates rule `parameters` (substitution, types, site-owned values).
+- Web Server Not Running: description names the Apache httpd CVEs and points to the new version rule. Check unchanged; same uid, new rule version.
+
 ## v1.7.0 - 2026-12-07
 
 888 rules, distributed as a signed LEA rule pack.

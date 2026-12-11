@@ -1,7 +1,7 @@
 {
   "uid": "26bc7dab-5911-4b34-80a8-2dbdd72e3f5a",
   "name": "Web Server Not Running",
-  "description": "Ensures a web server (Apache httpd, nginx, lighttpd); assign only to hosts that are not web servers is not running (process names read from /proc/*/comm).",
+  "description": "Ensures a web server (Apache httpd, nginx, lighttpd); assign only to hosts that are not web servers is not running (process names read from /proc/*/comm). An Apache httpd left running on such a host is exposed to flaws like CVE-2026-137827 and CVE-2026-119618 (critical remote code execution in mod_http2, fixed in 2.4.72 and 2.4.71); hosts that must run Apache are covered by Apache httpd Version Fixes CVE-2026-137827 and CVE-2026-119618.",
   "active": true,
   "category": "network_security",
   "cycle": 3600,

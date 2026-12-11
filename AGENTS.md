@@ -19,6 +19,14 @@
 - Framework profiles: `frameworks/<id>.json` (report wording, `schema/framework.schema.json`), `id` = file name = the `<id>` of `std:<id>` tags; new standard = tag rules + add a profile; keep legal text factual
 - Packs: `tools/build_pack.py` (the LEA repo runs it via `./lea_release.sh rules` and signs with the GSR ed25519 rule-signing key)
 
+## Optional `parameters`: values sites can change
+- Shape: `[{"name": "NAME", "value": "default", "type": "internal"}]`; the value is always a string. Placeholders are `%NAME%`; give every parameter of a rule a default that keeps the rule's documented behavior
+- `internal` (the default type): the LEA server replaces `%NAME%` by plain text substitution in the whole `cmd` object (validation, expect `re`/`not_re`/`unknown_re`, remedy) before sending commands and before evaluating results (`substitute_variables` in `server/LEAServer.py`, LEA repo `../LEA`). Nothing quotes or checks the value: put it inside single quotes in shell, and treat an unexpected value like the default (`case` with a default branch)
+- Other types: `environment` (environment variable on the agent), `file` (temporary file), `platform` (per-host value from `field`, e.g. `client.uuid`); `"secret": true` hides the value and keeps rules away from hosts in probation. `%LEA_*%` names are reserved: built-ins (`%LEA_UUID%`) or declared parameters only
+- Deployments own the values: a pack update keeps each site's values and adds new parameters with their defaults (`merged_parameters` in `server/rule_catalog.py`); changing a value keeps the rule's version. A parameter the pack renames or removes stays on existing instances with the site's value but is no longer used, and a renamed one starts from its default, so treat parameter names like uids
+- Explain every parameter (name, values, default, effect) in the rule description: the LEA console shows only the name and value
+- Never add parameters to existing rules without a request
+
 ## Optional `schedule`: run at set times
 - A rule may carry `schedule` (`slots` of `{days: "daily" | [0..6, 0 = Monday], at: "HH:MM"}`, optional `fallback_tz`, `missed` run|skip, `max_age_hours`, `on_time_minutes`); shape in `schema/rule.schema.json`, explained in README "Rules that run at set times"
 - Times are each host's local time; LEA decides at check-in (LEA releases after 2.2.1; earlier releases ignore the field and use `cycle`)
