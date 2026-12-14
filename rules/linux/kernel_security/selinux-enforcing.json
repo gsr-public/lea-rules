@@ -4,7 +4,7 @@
   "former_names": [
     "CIS - SELinux Enforcing Mode"
   ],
-  "description": "Checks that Security-Enhanced Linux (SELinux) is enabled and in enforcing mode.",
+  "description": "Checks that Security-Enhanced Linux (SELinux) is enabled and in enforcing mode. The remedy switches a permissive system to enforcing at runtime (setenforce 1). It cannot enable SELinux that is disabled and does not change /etc/selinux/config (see SELinux Enforcing at Boot). Review the AVC denials logged in permissive mode before enabling it: services that cause denials stop working in enforcing mode.\nRequired sudo rule (remedy only): allow user lea to run ONLY this exact command without a password: lea ALL=(root) NOPASSWD: /usr/sbin/setenforce 1",
   "active": true,
   "category": "kernel_security",
   "cycle": 3600,
@@ -52,7 +52,24 @@
         "label": "SELinux not enforcing"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "setenforce 1",
+        "system": [
+          "Linux"
+        ],
+        "distribution": [
+          "Red Hat Enterprise Linux",
+          "CentOS Linux",
+          "CentOS Stream",
+          "Fedora Linux",
+          "Oracle Linux Server",
+          "Amazon Linux",
+          "Rocky Linux",
+          "AlmaLinux"
+        ]
+      }
+    ],
     "system": []
   },
   "parameters": [],

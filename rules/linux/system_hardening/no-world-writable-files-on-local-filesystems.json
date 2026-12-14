@@ -4,7 +4,7 @@
   "former_names": [
     "No World Writable Files"
   ],
-  "description": "Ensures there are no world-writable regular files on the root filesystem (find -xdev does not descend into /proc, /sys or other mounts). Without root, directories the agent cannot read are skipped, so run with read access to the whole filesystem for full coverage.",
+  "description": "Ensures there are no world-writable regular files on the root filesystem (find -xdev does not descend into /proc, /sys or other mounts). Without root, directories the agent cannot read are skipped, so run with read access to the whole filesystem for full coverage. The remedy removes the world-write bit from every file the check reports; applications that share files through world-writable permissions lose write access, so review the reported files before enabling it.\nRequired sudo rule (remedy only): allow user lea to run ONLY this exact command without a password: lea ALL=(root) NOPASSWD: /usr/bin/find / -xdev -type f -perm -0002 -exec chmod o-w {} +",
   "active": true,
   "category": "system_hardening",
   "cycle": 43200,
@@ -34,7 +34,15 @@
         "label": "World-writable file"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "find / -xdev -type f -perm -0002 -exec chmod o-w {} +",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
   "parameters": [],

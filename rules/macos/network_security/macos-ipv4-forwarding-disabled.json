@@ -1,7 +1,7 @@
 {
   "uid": "15e37b70-35c2-4280-aaaa-18a3a6ac08b8",
   "name": "macOS IPv4 Forwarding Disabled",
-  "description": "Ensures the macOS kernel parameter net.inet.ip.forwarding is 0, so the host does not route IPv4 traffic unless explicitly configured to (for example Internet Sharing).",
+  "description": "Ensures the macOS kernel parameter net.inet.ip.forwarding is 0, so the host does not route IPv4 traffic unless explicitly configured to (for example Internet Sharing). The remedy sets the value at runtime and turns off routing for Internet Sharing until it is restarted.\nRequired sudo rule (remedy only): allow user lea to run ONLY this exact command without a password: lea ALL=(root) NOPASSWD: /usr/sbin/sysctl net.inet.ip.forwarding=0",
   "active": true,
   "category": "network_security",
   "cycle": 3600,
@@ -31,7 +31,15 @@
         "label": "macOS IPv4 forwarding enabled"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "sysctl net.inet.ip.forwarding=0 >/dev/null",
+        "system": [
+          "Darwin"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
   "parameters": [],

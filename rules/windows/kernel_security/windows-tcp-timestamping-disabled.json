@@ -1,7 +1,7 @@
 {
   "uid": "13dda79f-b3c4-4857-a67e-f7d610acde49",
   "name": "Windows TCP Timestamping Disabled",
-  "description": "Ensures TCP timestamps are disabled (Tcp1323Opts = 0), reducing exposure to timestamp-based fingerprinting and uptime disclosure. Note that this value also disables TCP window scaling; review throughput impact before enforcing.",
+  "description": "Ensures TCP timestamps are disabled (Tcp1323Opts = 0), reducing exposure to timestamp-based fingerprinting and uptime disclosure. Note that this value also disables TCP window scaling; review throughput impact before enforcing. The remedy writes the registry value; the TCP/IP stack applies it after a restart.\nRequired Windows permission (remedy only): the LEA agent account must be allowed to run reg add HKLM\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters /v Tcp1323Opts (administrator rights) via a delegated run-as permission, Scheduled Task, or service configuration.",
   "active": true,
   "category": "kernel_security",
   "cycle": 3600,
@@ -31,7 +31,15 @@
         "label": "TCP timestamping enabled"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "reg add HKLM\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters /v Tcp1323Opts /t REG_DWORD /d 0 /f | Out-Null",
+        "system": [
+          "Windows"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
   "parameters": [],

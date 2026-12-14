@@ -4,7 +4,7 @@
   "former_names": [
     "macOS Firewall Enabled"
   ],
-  "description": "Checks that the macOS Application Firewall is enabled.",
+  "description": "Checks that the macOS Application Firewall is enabled. The remedy turns the firewall on; applications without an allow rule are then asked for permission or blocked for incoming connections.\nRequired sudo rule (remedy only): allow user lea to run ONLY this exact command without a password: lea ALL=(root) NOPASSWD: /usr/libexec/ApplicationFirewall/socketfilterfw --setglobalstate on",
   "active": true,
   "category": "network_security",
   "cycle": 3600,
@@ -34,7 +34,15 @@
         "label": "macOS application firewall disabled"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "/usr/libexec/ApplicationFirewall/socketfilterfw --setglobalstate on >/dev/null",
+        "system": [
+          "Darwin"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
   "parameters": [],

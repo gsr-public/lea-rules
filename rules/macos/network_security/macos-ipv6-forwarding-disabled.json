@@ -1,7 +1,7 @@
 {
   "uid": "d952183d-391c-495e-92c1-d2c4d19e21fb",
   "name": "macOS IPv6 Forwarding Disabled",
-  "description": "Ensures the macOS kernel parameter net.inet6.ip6.forwarding is 0, so the host does not route IPv6 traffic unless explicitly configured to.",
+  "description": "Ensures the macOS kernel parameter net.inet6.ip6.forwarding is 0, so the host does not route IPv6 traffic unless explicitly configured to. The remedy sets the value at runtime.\nRequired sudo rule (remedy only): allow user lea to run ONLY this exact command without a password: lea ALL=(root) NOPASSWD: /usr/sbin/sysctl net.inet6.ip6.forwarding=0",
   "active": true,
   "category": "network_security",
   "cycle": 3600,
@@ -31,7 +31,15 @@
         "label": "macOS IPv6 forwarding enabled"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "sysctl net.inet6.ip6.forwarding=0 >/dev/null",
+        "system": [
+          "Darwin"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
   "parameters": [],

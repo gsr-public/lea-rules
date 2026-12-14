@@ -1,7 +1,7 @@
 {
   "uid": "3f79415b-aca2-47f3-89b4-fbe45c63a200",
   "name": "UDF Filesystem Module Not Loaded",
-  "description": "Ensures the udf filesystem kernel module is not loaded (checked in /proc/modules). Unused filesystem drivers add kernel attack surface that can be reached by mounting crafted media. A driver compiled into the kernel is not detected. Microsoft Azure uses UDF for VM provisioning media; exclude Azure VMs. Recent example: CVE-2026-99601 (CVSS 7.8, unvalidated unallocated-space tables cause out-of-bounds access when mounting a crafted image).",
+  "description": "Ensures the udf filesystem kernel module is not loaded (checked in /proc/modules). Unused filesystem drivers add kernel attack surface that can be reached by mounting crafted media. A driver compiled into the kernel is not detected. Microsoft Azure uses UDF for VM provisioning media; exclude Azure VMs. Recent example: CVE-2026-99601 (CVSS 7.8, unvalidated unallocated-space tables cause out-of-bounds access when mounting a crafted image). The remedy unloads the module; it fails while a UDF filesystem is mounted. Prevent loading at boot with an install udf /bin/false line in /etc/modprobe.d.\nRequired sudo rule (remedy only): allow user lea to run ONLY this exact command without a password: lea ALL=(root) NOPASSWD: /sbin/modprobe -r udf",
   "active": true,
   "category": "kernel_security",
   "cycle": 3600,
@@ -34,7 +34,15 @@
         "label": "UDF module loaded"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "modprobe -r udf",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
   "parameters": [],

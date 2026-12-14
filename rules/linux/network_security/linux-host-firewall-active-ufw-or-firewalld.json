@@ -4,7 +4,7 @@
   "former_names": [
     "Linux Firewall Service Running"
   ],
-  "description": "Ensures a host-based firewall is active: ufw is enabled (ENABLED=yes in /etc/ufw/ufw.conf) on Debian and Ubuntu, and the firewalld daemon is running on RHEL-family and SUSE distributions. Hosts managed with plain nftables rules should use 'Linux Firewall Default Deny Policy (iptables)' instead.",
+  "description": "Ensures a host-based firewall is active: ufw is enabled (ENABLED=yes in /etc/ufw/ufw.conf) on Debian and Ubuntu, and the firewalld daemon is running on RHEL-family and SUSE distributions. Hosts managed with plain nftables rules should use 'Linux Firewall Default Deny Policy (iptables)' instead. The remedy enables ufw after allowing SSH on port 22/tcp, or starts and enables firewalld (its default zone allows SSH). Both then block incoming connections to every other service that has no firewall rule yet (web servers, databases, monitoring agents): add those rules before enabling the remedy. It needs root.",
   "active": true,
   "category": "network_security",
   "cycle": 3600,
@@ -84,7 +84,37 @@
         "label": "No host firewall active"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "ufw allow 22/tcp >/dev/null && ufw --force enable >/dev/null",
+        "system": [
+          "Linux"
+        ],
+        "distribution": [
+          "Ubuntu",
+          "Debian GNU/Linux"
+        ]
+      },
+      {
+        "command": "systemctl enable --now firewalld >/dev/null",
+        "system": [
+          "Linux"
+        ],
+        "distribution": [
+          "Red Hat Enterprise Linux",
+          "CentOS Linux",
+          "CentOS Stream",
+          "Fedora Linux",
+          "Oracle Linux Server",
+          "Amazon Linux",
+          "Rocky Linux",
+          "AlmaLinux",
+          "SLES",
+          "openSUSE Leap",
+          "openSUSE Tumbleweed"
+        ]
+      }
+    ],
     "system": []
   },
   "parameters": [],

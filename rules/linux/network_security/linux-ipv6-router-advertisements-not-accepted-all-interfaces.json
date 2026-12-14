@@ -4,7 +4,7 @@
   "former_names": [
     "Linux IPv6 Router Advertisements Disabled All"
   ],
-  "description": "Ensures net.ipv6.conf.all.accept_ra is 0 on hosts that do not need SLAAC, so rogue IPv6 router advertisements cannot change the routing table. Hosts that rely on SLAAC for IPv6 connectivity should be excluded.",
+  "description": "Ensures net.ipv6.conf.all.accept_ra is 0 on hosts that do not need SLAAC, so rogue IPv6 router advertisements cannot change the routing table. Hosts that rely on SLAAC for IPv6 connectivity should be excluded. The remedy sets the value at runtime; persist it in /etc/sysctl.d.\nRequired sudo rule (remedy only): allow user lea to run ONLY this exact command without a password: lea ALL=(root) NOPASSWD: /sbin/sysctl -w net.ipv6.conf.all.accept_ra=0",
   "active": true,
   "category": "network_security",
   "cycle": 3600,
@@ -34,7 +34,15 @@
         "label": "IPv6 router advertisements accepted (all interfaces)"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "sysctl -w net.ipv6.conf.all.accept_ra=0 >/dev/null",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
   "parameters": [],

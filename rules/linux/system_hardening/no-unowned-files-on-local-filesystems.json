@@ -4,7 +4,7 @@
   "former_names": [
     "No Unowned Files"
   ],
-  "description": "Ensures there are no files or directories on the local filesystem without an associated user owner.",
+  "description": "Ensures there are no files or directories on the local filesystem without an associated user owner. The remedy makes root the owner of every file the check reports. Files of directory (LDAP, SSSD, AD) users look unowned when the directory cannot be reached, and the remedy would then take their files away from them; review the reported files and enable it only on hosts with local accounts.\nRequired sudo rule (remedy only): allow user lea to run ONLY this exact command without a password: lea ALL=(root) NOPASSWD: /usr/bin/find / -xdev -nouser -exec chown root {} +",
   "active": true,
   "category": "system_hardening",
   "cycle": 43200,
@@ -34,7 +34,15 @@
         "label": "Unowned file"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "find / -xdev -nouser -exec chown root {} +",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
   "parameters": [],

@@ -1,7 +1,7 @@
 {
   "uid": "8689832d-a176-4f3b-ac45-62a5fbeb2894",
   "name": "SquashFS Filesystem Module Not Loaded",
-  "description": "Ensures the squashfs filesystem kernel module is not loaded (checked in /proc/modules). Unused filesystem drivers add kernel attack surface that can be reached by mounting crafted media. A driver compiled into the kernel is not detected. Snap packages (Ubuntu) and some live images depend on squashfs; exclude those hosts.",
+  "description": "Ensures the squashfs filesystem kernel module is not loaded (checked in /proc/modules). Unused filesystem drivers add kernel attack surface that can be reached by mounting crafted media. A driver compiled into the kernel is not detected. Snap packages (Ubuntu) and some live images depend on squashfs; exclude those hosts. The remedy unloads the module; it fails while a squashfs image is mounted. Prevent loading at boot with an install squashfs /bin/false line in /etc/modprobe.d.\nRequired sudo rule (remedy only): allow user lea to run ONLY this exact command without a password: lea ALL=(root) NOPASSWD: /sbin/modprobe -r squashfs",
   "active": true,
   "category": "kernel_security",
   "cycle": 3600,
@@ -34,7 +34,15 @@
         "label": "SquashFS module loaded"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "modprobe -r squashfs",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
   "parameters": [],

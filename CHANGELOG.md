@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.8.1 - 2026-12-14
+
+891 rules, distributed as a signed LEA rule pack.
+
+### Changed
+
+- Remediation restored on 15 rules whose fixes were lost when the rules moved from LEA's built-in set to this library (all under `_remedy`, so disabled by default): Linux IPv4 forwarding, Linux IPv6 router advertisements (all interfaces and default), macOS IPv4 and IPv6 forwarding, Windows TCP timestamping, SELinux enforcing, no world-writable files, no unowned files, squashfs and udf modules, SSH legacy protocol 1, password maximum age (Linux), Linux host firewall (ufw or firewalld) and the macOS Application Firewall. Each description states what the remedy changes, its side effects and the privileges it needs. Same uids, new rule versions.
+- /etc/gshadow Permissions and Ownership Restricted: a host without /etc/gshadow (for example SLES) reports Could not check.
+
 ## v1.8.0 - 2026-12-11
 
 891 rules, distributed as a signed LEA rule pack.
