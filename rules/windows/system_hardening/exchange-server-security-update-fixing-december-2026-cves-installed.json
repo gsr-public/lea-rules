@@ -1,0 +1,93 @@
+{
+  "uid": "e87ddf94-40d5-4c98-8487-9f88d6acb6ba",
+  "name": "Exchange Server Security Update Fixing December 2026 CVEs Installed",
+  "description": "Ensures Microsoft Exchange Server runs a build that includes the December 2026 security update, which fixes CVE-2026-118155, CVE-2026-118158, CVE-2026-132569, CVE-2026-132570, CVE-2026-132571, CVE-2026-132572, CVE-2026-132573, CVE-2026-132575, CVE-2026-132576, CVE-2026-132577, CVE-2026-132578, CVE-2026-139917 and CVE-2026-139921 (remote code execution through use after free and heap buffer overflow, elevation of privilege, spoofing, information disclosure and denial of service; CVSS up to 9.8). Microsoft lists no workaround, so installing the update is the fix. The check reads MsiInstallPath from HKLM\\SOFTWARE\\Microsoft\\ExchangeServer\\v15\\Setup and the file version of bin\\ExSetup.exe, which Microsoft documents as the installed build including security updates, and fails when it is below the fixed build: Exchange Server SE RTM 15.2.2562.58 (KB5133455) and Exchange Server SE CU1 15.2.2956.6 (KB5133456). It also fails on Exchange Server 2019 (15.2 builds below 2562), 2016 (15.1) and 2013 (15.0): these versions are out of support, Microsoft publishes no December 2026 update for them and calls them permanently vulnerable. Passes with LEA_RULE_no_service when Exchange Server 2013 or later is not installed. Limits: CVE-2026-145693 (OWA cross-site scripting, exploited in the wild, CISA KEV) is not fixed by this update; Microsoft provides only a mitigation (Emergency Mitigation Service mitigation M2.1, or EOMT with -CVE CVE-2026-42897), which this rule does not check. Builds Microsoft has not published, such as private Extended Security Update builds for 2016 and 2019, are judged by version only; later SE builds pass. Hosts with only the Exchange management tools installed are checked as well, because the security update also applies to them. Exchange 2010 and older are not detected.",
+  "active": true,
+  "category": "system_hardening",
+  "cycle": 43200,
+  "cmd_info_key": null,
+  "cmd": {
+    "validation": [
+      {
+        "command": "if (Test-Path 'HKLM:\\SOFTWARE\\Microsoft\\ExchangeServer\\v15\\Setup') { (Get-Item -LiteralPath (Join-Path (Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\ExchangeServer\\v15\\Setup').MsiInstallPath 'bin\\ExSetup.exe')).VersionInfo | Format-List -Property FileVersion,FileName } else { 'LEA_RULE_no_service' }",
+        "system": [
+          "Windows"
+        ],
+        "distribution": []
+      }
+    ],
+    "expect": [
+      {
+        "system": [
+          "Windows"
+        ],
+        "distribution": [],
+        "re": {
+          "stdout": "(?m)^FileVersion[ \\t]*:[ \\t]*[0-9]+\\.|LEA_RULE_no_service"
+        },
+        "not_re": {
+          "stdout": "(?m)^FileVersion[ \\t]*:[ \\t]*15\\.0?2\\.0*2562\\.0*(?:[0-9]|[1-4][0-9]|5[0-7])[ \\t\\r]*$"
+        },
+        "unknown_re": {
+          "stderr": "(?i)Access is denied|Access to the path .* is denied|Requested registry access is not allowed|UnauthorizedAccess|PermissionDenied"
+        },
+        "label": "Exchange SE RTM below 15.2.2562.58 (December 2026 SU)"
+      },
+      {
+        "system": [
+          "Windows"
+        ],
+        "distribution": [],
+        "re": {
+          "stdout": "(?m)^FileVersion[ \\t]*:[ \\t]*[0-9]+\\.|LEA_RULE_no_service"
+        },
+        "not_re": {
+          "stdout": "(?m)^FileVersion[ \\t]*:[ \\t]*15\\.0?2\\.0*2956\\.0*[0-5][ \\t\\r]*$"
+        },
+        "unknown_re": {
+          "stderr": "(?i)Access is denied|Access to the path .* is denied|Requested registry access is not allowed|UnauthorizedAccess|PermissionDenied"
+        },
+        "label": "Exchange SE CU1 below 15.2.2956.6 (December 2026 SU)"
+      },
+      {
+        "system": [
+          "Windows"
+        ],
+        "distribution": [],
+        "re": {
+          "stdout": "(?m)^FileVersion[ \\t]*:[ \\t]*[0-9]+\\.|LEA_RULE_no_service"
+        },
+        "not_re": {
+          "stdout": "(?m)^FileVersion[ \\t]*:[ \\t]*15\\.0?(?:[01]\\.|2\\.0*(?:[0-9]{1,3}|1[0-9]{3}|2[0-4][0-9]{2}|25[0-5][0-9]|256[01])\\.)"
+        },
+        "unknown_re": {
+          "stderr": "(?i)Access is denied|Access to the path .* is denied|Requested registry access is not allowed|UnauthorizedAccess|PermissionDenied"
+        },
+        "label": "Exchange 2019/2016/2013 out of support, no December 2026 SU"
+      }
+    ],
+    "_remedy": [],
+    "system": []
+  },
+  "parameters": [],
+  "tags": [
+    "std:CIS",
+    "std:CIS_Controls_v8:7.3",
+    "std:CIS_Controls_v8:7.4",
+    "std:CIS_Controls_v8:7.7",
+    "std:NIST_800-53:SI-2",
+    "std:ISO27001:A.8.8",
+    "std:SOC2:CC7.1",
+    "std:CMMC:SI.L2-3.14.1",
+    "std:PCI_DSS_4:6.3.3",
+    "std:NIS2:Art21.2(e)",
+    "std:DORA:Art9",
+    "std:HIPAA:164.308(a)(1)(ii)(B)",
+    "std:NIST_CSF_2:ID.RA-01",
+    "std:NIST_CSF_2:PR.PS-02",
+    "cat:system_hardening",
+    "env:windows",
+    "env:host_level",
+    "risk:high"
+  ]
+}
