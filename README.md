@@ -76,7 +76,7 @@ Platforms are `linux`, `macos`, `windows`, and `multi` for rules that cover more
 
 Conventions followed by every rule:
 
-- Commands only read raw state (`cat /proc/...`, `cat` of configuration files, `stat`, `reg query`). There is no client-side `grep`, `awk`, `sed` or `cut` filtering and no `sudo` in commands; all interpretation happens on the server.
+- Commands only read raw state (`cat /proc/...`, `cat` of configuration files, `stat`, `reg query`). There is no client-side `grep`, `awk`, `sed` or `cut` filtering and no `sudo` in commands unless a site turns it on through a rule parameter that is off by default; all interpretation happens on the server.
 - Regular expressions are Python `re` syntax and use inline flags such as `(?m)`, `(?i)`, `(?s)`.
 - Checks for an optional service print `LEA_RULE_no_service` when the service is not present, and the expect pattern accepts that marker. For example, SSH configuration rules pass on Linux hosts where no `sshd` process runs.
 - Rules that only use `not_re` also require some output (`re: \S`), so an empty output fails instead of passing silently.

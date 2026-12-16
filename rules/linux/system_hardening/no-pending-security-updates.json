@@ -1,0 +1,155 @@
+{
+  "uid": "4b478216-3a38-4d6a-b596-969861e36263",
+  "name": "No Pending Security Updates",
+  "description": "Ensures no security update is waiting to be installed. It catches hosts whose automatic updates are configured but not working (broken repository, held package, full disk), which the configuration rules do not see. Debian and Ubuntu: a simulated apt-get dist-upgrade that prefers the security archive must not install any package from a -security archive; packages on hold are reported too. RHEL, Rocky Linux, AlmaLinux, Oracle Linux, Fedora and Amazon Linux: dnf updateinfo (yum on older hosts) must list no security advisory for installed packages; Amazon Linux 2023 is compared with the latest release, not the release the host is pinned to. SLES and openSUSE Leap: zypper list-patches must show no needed security patch. Nothing is installed or changed, apart from dnf and yum metadata caches (run as a normal user, they keep their own copy under /var/tmp, which can take a few hundred MB). Reports Could not check, not a pass, when the answer is not reliable: no security archive configured or its package lists older than 7 days (Debian, Ubuntu), no security advisories or patches in the configured repositories, a repository that cannot be read, a zypper cache that is missing or out of date, or a command that fails or times out (300 seconds). apt and zypper use the package lists root last downloaded, so keep apt-daily.timer (or a regular apt-get update) running, and run zypper refresh regularly on SUSE; the agent does not refresh them. Limits: CentOS Linux, CentOS Stream and openSUSE Tumbleweed are not checked because their repositories do not publish security advisories; packages excluded in the dnf or yum configuration or by versionlock are not reported; zypper repositories with autorefresh turned off are not tested for age; software installed outside the package manager is not covered; an installed update can still need a reboot or service restart. Runs once a day. Parameter RHEL_UPDATES_SUDO (RHEL, Rocky Linux, AlmaLinux, Oracle Linux and Fedora only) chooses how dnf or yum runs: no (default) runs it as the agent user; yes runs it through sudo -n, which uses root's subscription certificates and the system metadata cache instead of a separate copy under /var/tmp. Set it to yes on registered RHEL hosts where the agent user cannot read the subscription certificates. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the result is Could not check.\nRequired sudo rule (only with RHEL_UPDATES_SUDO set to yes): allow user lea to run ONLY these exact commands without a password: lea ALL=(root) NOPASSWD: /usr/bin/dnf updateinfo summary --all --security, /usr/bin/dnf updateinfo list --updates --security (hosts with yum only: /usr/bin/yum updateinfo summary all security, /usr/bin/yum updateinfo list updates security)",
+  "active": true,
+  "category": "system_hardening",
+  "cycle": 86400,
+  "cmd_info_key": null,
+  "cmd": {
+    "validation": [
+      {
+        "command": "find /var/lib/apt/lists -maxdepth 1 -name '*-security_*Release' -mtime -7; . /etc/os-release; LC_ALL=C apt-get -s -o Debug::NoLocking=1 -t \"$VERSION_CODENAME-security\" --ignore-hold dist-upgrade && echo LEA_RULE_scan_complete",
+        "timeout": 300,
+        "system": [
+          "Linux"
+        ],
+        "distribution": [
+          "Ubuntu",
+          "Debian GNU/Linux"
+        ]
+      },
+      {
+        "command": "case '%RHEL_UPDATES_SUDO%' in yes) s='sudo -n';; *) s='';; esac; if command -v dnf >/dev/null; then LC_ALL=C $s dnf updateinfo summary --all --security && LC_ALL=C $s dnf updateinfo list --updates --security && echo LEA_RULE_scan_complete; else LC_ALL=C $s yum updateinfo summary all security && LC_ALL=C $s yum updateinfo list updates security && echo LEA_RULE_scan_complete; fi",
+        "timeout": 300,
+        "system": [
+          "Linux"
+        ],
+        "distribution": [
+          "Red Hat Enterprise Linux",
+          "Rocky Linux",
+          "AlmaLinux",
+          "Oracle Linux Server",
+          "Fedora Linux"
+        ]
+      },
+      {
+        "command": "if command -v dnf >/dev/null; then LC_ALL=C dnf --releasever=latest updateinfo summary --all --security && LC_ALL=C dnf --releasever=latest updateinfo list --updates --security && echo LEA_RULE_scan_complete; else LC_ALL=C yum updateinfo summary all security && LC_ALL=C yum updateinfo list updates security && echo LEA_RULE_scan_complete; fi",
+        "timeout": 300,
+        "system": [
+          "Linux"
+        ],
+        "distribution": [
+          "Amazon Linux"
+        ]
+      },
+      {
+        "command": "LC_ALL=C zypper --non-interactive list-patches --category security && echo LEA_RULE_scan_complete; echo \"LEA_RULE_known_patch_lines $(LC_ALL=C zypper --non-interactive list-patches --all | wc -l)\"",
+        "timeout": 300,
+        "system": [
+          "Linux"
+        ],
+        "distribution": [
+          "SLES",
+          "openSUSE Leap"
+        ]
+      }
+    ],
+    "expect": [
+      {
+        "system": [
+          "Linux"
+        ],
+        "distribution": [
+          "Ubuntu",
+          "Debian GNU/Linux"
+        ],
+        "re": {
+          "stdout": "(?m)\\A(?=[\\s\\S]*^LEA_RULE_scan_complete$)(?=[\\s\\S]*^/var/lib/apt/lists/[^\\n]*Release$)(?=[\\s\\S]*^[0-9]+ upgraded, [0-9]+ newly installed)"
+        },
+        "not_re": {
+          "stdout": "(?m)^Inst [^\\n]*\\([^)\\n]*-security\\b[^)\\n]*\\)"
+        },
+        "unknown_re": {
+          "stdout": "\\A",
+          "stderr": "Permission denied|Operation not permitted"
+        },
+        "label": "Pending security update (Debian/Ubuntu)"
+      },
+      {
+        "system": [
+          "Linux"
+        ],
+        "distribution": [
+          "Red Hat Enterprise Linux",
+          "Rocky Linux",
+          "AlmaLinux",
+          "Oracle Linux Server",
+          "Fedora Linux",
+          "Amazon Linux"
+        ],
+        "re": {
+          "stdout": "(?m)\\A(?=[\\s\\S]*^LEA_RULE_scan_complete$)(?=[\\s\\S]*(?:\\b[1-9][0-9]* Security notice|^Security[ \\t]*:[ \\t]*[1-9]))",
+          "stderr": "\\A(?![\\s\\S]*(?:Ignoring repositories|Failed to download|No more mirrors to try|Usable URL not found|Error:))"
+        },
+        "not_re": {
+          "stdout": "(?m)^[A-Z][^ \\t\\n]*-[^ \\t\\n]*[0-9][^ \\t\\n]*[ \\t]+(?:(?:[A-Za-z]+/)?Sec\\.|security)[ \\t]+[^\\n]+"
+        },
+        "unknown_re": {
+          "stdout": "\\A",
+          "stderr": "Permission denied|Operation not permitted"
+        },
+        "label": "Pending security update (RHEL family)"
+      },
+      {
+        "system": [
+          "Linux"
+        ],
+        "distribution": [
+          "SLES",
+          "openSUSE Leap"
+        ],
+        "re": {
+          "stdout": "(?m)\\A(?![\\s\\S]*is out-of-date)(?=[\\s\\S]*^LEA_RULE_scan_complete$)(?=[\\s\\S]*^LEA_RULE_known_patch_lines[ \\t]+(?:[2-9][0-9]|[1-9][0-9]{2,})$)",
+          "stderr": "\\A(?![\\s\\S]*(?:not loaded because of error|Problem loading data|Problem retrieving))"
+        },
+        "not_re": {
+          "stdout": "(?m)^[^|\\n]*\\|[^|\\n]+\\|[ \\t]*security[ \\t]*\\|[^\\n]*\\|[ \\t]*needed[ \\t]*\\|[^\\n]*"
+        },
+        "unknown_re": {
+          "stdout": "\\A",
+          "stderr": "Permission denied|Operation not permitted"
+        },
+        "label": "Pending security patch (SUSE)"
+      }
+    ],
+    "_remedy": [],
+    "system": []
+  },
+  "parameters": [
+    {
+      "name": "RHEL_UPDATES_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
+  "tags": [
+    "std:CIS",
+    "std:CIS_Controls_v8:7.3",
+    "std:NIST_800-53:SI-2",
+    "std:ISO27001:A.8.8",
+    "std:SOC2:CC7.1",
+    "std:CMMC:SI.L2-3.14.1",
+    "std:PCI_DSS_4:6.3.3",
+    "std:NIS2:Art21.2(e)",
+    "std:DORA:Art9",
+    "std:HIPAA:164.308(a)(1)(ii)(B)",
+    "std:NIST_CSF_2:ID.RA-01",
+    "std:NIST_CSF_2:PR.PS-02",
+    "std:ASD_E8:patch_os",
+    "cat:system_hardening",
+    "env:linux",
+    "env:host_level",
+    "risk:high"
+  ]
+}
