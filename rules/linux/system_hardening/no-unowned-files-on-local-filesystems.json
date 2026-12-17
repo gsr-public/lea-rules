@@ -4,7 +4,7 @@
   "former_names": [
     "No Unowned Files"
   ],
-  "description": "Ensures there are no files or directories on the local filesystem without an associated user owner. The remedy makes root the owner of every file the check reports. Files of directory (LDAP, SSSD, AD) users look unowned when the directory cannot be reached, and the remedy would then take their files away from them; review the reported files and enable it only on hosts with local accounts.\nRequired sudo rule (remedy only): allow user lea to run ONLY this exact command without a password: lea ALL=(root) NOPASSWD: /usr/bin/find / -xdev -nouser -exec chown root {} +",
+  "description": "Ensures there are no files or directories on the local filesystem without an associated user owner. The remedy makes root the owner of every file the check reports. Files of directory (LDAP, SSSD, AD) users look unowned when the directory cannot be reached, and the remedy would then take their files away from them; review the reported files and enable it only on hosts with local accounts. Container storage on the root filesystem (/var/lib/docker, /var/lib/containers, rootless Podman storage in home directories) holds files of container users that have no host account: the remedy makes them root-owned and breaks those containers, so do not enable it on container hosts. Symbolic links are changed themselves (chown -h), never the files they point to. Parameter REMEDY_SUDO chooses how the remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY this exact command without a password: lea ALL=(root) NOPASSWD: /usr/bin/find / -xdev -nouser -exec chown -h root {} +",
   "active": true,
   "category": "system_hardening",
   "cycle": 43200,
@@ -36,7 +36,7 @@
     ],
     "_remedy": [
       {
-        "command": "find / -xdev -nouser -exec chown root {} +",
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; $s find / -xdev -nouser -exec chown -h root {} +",
         "system": [
           "Linux"
         ],
@@ -45,7 +45,13 @@
     ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:CIS",
     "std:CIS_Controls_v8:3.3",

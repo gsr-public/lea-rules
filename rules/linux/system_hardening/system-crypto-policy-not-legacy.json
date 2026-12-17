@@ -1,7 +1,7 @@
 {
   "uid": "b8ca2bf8-dd94-4208-b1a5-4f8cdff72b4d",
   "name": "System Crypto Policy Not LEGACY",
-  "description": "Ensures the system-wide crypto policy is not LEGACY, which re-enables SHA-1 signatures, 1024-bit Diffie-Hellman and other weak algorithms for every library that follows crypto-policies. A softer baseline than 'System Crypto Policy FUTURE or FIPS'.",
+  "description": "Ensures the system-wide crypto policy is not LEGACY, which re-enables SHA-1 signatures, 1024-bit Diffie-Hellman and other weak algorithms for every library that follows crypto-policies. A softer baseline than 'System Crypto Policy FUTURE or FIPS'. The remedy switches the system policy to DEFAULT (dropping any subpolicies) with update-crypto-policies; services pick up the change when restarted (a reboot is recommended), and connections to peers that still need SHA-1 signatures, 1024-bit Diffie-Hellman or TLS 1.0/1.1 then fail. Parameter REMEDY_SUDO chooses how the remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY this exact command without a password: lea ALL=(root) NOPASSWD: /usr/bin/update-crypto-policies --set DEFAULT",
   "active": true,
   "category": "system_hardening",
   "cycle": 3600,
@@ -52,10 +52,33 @@
         "label": "Crypto policy LEGACY"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; $s update-crypto-policies --set DEFAULT >/dev/null 2>&1",
+        "system": [
+          "Linux"
+        ],
+        "distribution": [
+          "Red Hat Enterprise Linux",
+          "CentOS Linux",
+          "CentOS Stream",
+          "Fedora Linux",
+          "Oracle Linux Server",
+          "Amazon Linux",
+          "Rocky Linux",
+          "AlmaLinux"
+        ]
+      }
+    ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:NIST_800-53:SC-12",
     "std:NIST_800-53:SC-13",

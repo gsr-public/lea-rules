@@ -1,7 +1,7 @@
 {
   "uid": "2686224e-5468-4e30-a524-86cc122a488c",
   "name": "Sudo Authentication Timeout 15 Minutes or Less",
-  "description": "Ensures no sudoers Defaults line sets timestamp_timeout to more than 15 minutes or to a negative value (never expires). The default is 15 minutes or less on supported distributions.\nRequired sudo rule: allow user lea to run ONLY this exact command without a password: lea ALL=(root) NOPASSWD: /bin/cat /etc/sudoers /etc/sudoers.d/*",
+  "description": "Ensures no sudoers Defaults line sets timestamp_timeout to more than 15 minutes or to a negative value (never expires). The default is 15 minutes or less on supported distributions. The remedy sets every timestamp_timeout value above 15 or negative on a Defaults line in /etc/sudoers and /etc/sudoers.d to 15, and writes a changed file back (keeping its owner and mode) only after the edited copy, written to the temporary file /etc/sudoers.d/.lea-tmp, passes visudo. Users then re-enter their password after 15 minutes. The file names under /etc/sudoers.d vary, so two entries of the sudo rule need a wildcard (cat and cp ending in /etc/sudoers.d/*); sudo matches a wildcard in arguments against the rest of the command line, including further file names, so these entries let lea read and overwrite any file, which amounts to full root: keep REMEDY_SUDO set to no unless that is acceptable. Parameter REMEDY_SUDO chooses how the remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing. With REMEDY_SUDO set to yes, the sudo rule below effectively grants the agent root: write access to the sudoers files lets it add any sudoers entry. Prefer running this remedy with an agent that runs as root, or leave it disabled.\nRequired sudo rule: allow user lea to run ONLY this exact command without a password: lea ALL=(root) NOPASSWD: /bin/cat /etc/sudoers /etc/sudoers.d/*\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY these exact commands without a password: lea ALL=(root) NOPASSWD: /usr/bin/ls /etc/sudoers.d, /bin/cat /etc/sudoers, /bin/cat /etc/sudoers.d/*, /usr/bin/tee /etc/sudoers.d/.lea-tmp, /usr/sbin/visudo -cqf /etc/sudoers.d/.lea-tmp, /bin/cp /etc/sudoers.d/.lea-tmp /etc/sudoers, /bin/cp /etc/sudoers.d/.lea-tmp /etc/sudoers.d/*, /bin/rm -f /etc/sudoers.d/.lea-tmp",
   "active": true,
   "category": "access_control",
   "cycle": 3600,
@@ -34,10 +34,24 @@
         "label": "Sudo authentication timeout over 15 minutes"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; for f in /etc/sudoers $($s ls /etc/sudoers.d | sed 's|^|/etc/sudoers.d/|'); do c=$($s cat \"$f\") || continue; n=$(printf '%s\\n' \"$c\" | sed -E '/^[ \\t]*Defaults/s/timestamp_timeout[ \\t]*=[ \\t]*(-[0-9.]*|(1[6-9]|[2-9][0-9]|[1-9][0-9]{2,})(\\.[0-9]*)?)/timestamp_timeout=15/g'); [ \"$n\" = \"$c\" ] && continue; printf '%s\\n' \"$n\" | $s tee /etc/sudoers.d/.lea-tmp >/dev/null && $s visudo -cqf /etc/sudoers.d/.lea-tmp && $s cp /etc/sudoers.d/.lea-tmp \"$f\"; done; $s rm -f /etc/sudoers.d/.lea-tmp",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:CIS",
     "std:CIS_Controls_v8:4.3",

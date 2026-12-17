@@ -1,7 +1,7 @@
 {
   "uid": "257c173b-fec7-450a-8413-a398da0fa10a",
   "name": "APT Package Lists Refreshed Automatically",
-  "description": "Ensures APT refreshes package lists daily (APT::Periodic::Update-Package-Lists \"1\"), so security updates are discovered promptly.",
+  "description": "Ensures APT refreshes package lists daily (APT::Periodic::Update-Package-Lists \"1\"), so security updates are discovered promptly. The remedy writes APT::Periodic::Update-Package-Lists \"1\" to /etc/apt/apt.conf.d/60-lea-periodic. A file sorted after it that sets the value to 0 still wins, and the refresh runs only while apt-daily.timer (or the apt cron job) is enabled. Parameter REMEDY_SUDO chooses how the remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing. With REMEDY_SUDO set to yes, the sudo rule below effectively grants the agent root: write access to /etc/apt/apt.conf.d/60-lea-periodic lets it add APT hooks (DPkg::Pre-Invoke) that run as root. Prefer running this remedy with an agent that runs as root, or leave it disabled.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY this exact command without a password: lea ALL=(root) NOPASSWD: /usr/bin/tee /etc/apt/apt.conf.d/60-lea-periodic",
   "active": true,
   "category": "system_hardening",
   "cycle": 3600,
@@ -37,10 +37,27 @@
         "label": "APT package lists not refreshed automatically"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; printf 'APT::Periodic::Update-Package-Lists \"1\";\\n' | $s tee /etc/apt/apt.conf.d/60-lea-periodic >/dev/null",
+        "system": [
+          "Linux"
+        ],
+        "distribution": [
+          "Ubuntu",
+          "Debian GNU/Linux"
+        ]
+      }
+    ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:CIS",
     "std:CIS_Controls_v8:7.3",

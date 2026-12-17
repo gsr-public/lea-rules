@@ -1,7 +1,7 @@
 {
   "uid": "701296c3-7d9b-403e-8a5f-cf72f938313e",
   "name": "LDAP Client Tools Not Installed",
-  "description": "Ensures the OpenLDAP client tools (exclude directory administration hosts) is not installed (/usr/bin/ldapsearch absent).",
+  "description": "Ensures the OpenLDAP client tools (exclude directory administration hosts) is not installed (/usr/bin/ldapsearch absent). The remedy removes the OpenLDAP client tools package (ldap-utils on Debian and Ubuntu, openldap-clients on RHEL-family, openldap2-client on SUSE); the LDAP libraries stay. It removes only these packages with dpkg --purge or rpm -e, which refuse when another installed package depends on them (nothing else is removed; the rule then keeps failing until that package is dealt with); packages installed under other names or software installed outside the package manager are not removed. Identity management clients such as FreeIPA may depend on it, which keeps it installed. Parameter REMEDY_SUDO chooses how the remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY these exact commands without a password: lea ALL=(root) NOPASSWD: /usr/bin/dpkg --purge ldap-utils, /usr/bin/rpm -e --allmatches openldap-clients, /usr/bin/rpm -e --allmatches openldap2-client",
   "active": true,
   "category": "system_hardening",
   "cycle": 3600,
@@ -34,10 +34,24 @@
         "label": "LDAP client tools installed"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; if command -v dpkg >/dev/null; then $s dpkg --purge ldap-utils >/dev/null 2>&1; fi; if rpm -q openldap-clients >/dev/null 2>&1; then $s rpm -e --allmatches openldap-clients >/dev/null; fi; if rpm -q openldap2-client >/dev/null 2>&1; then $s rpm -e --allmatches openldap2-client >/dev/null; fi",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:CIS",
     "std:CIS_Controls_v8:4.8",

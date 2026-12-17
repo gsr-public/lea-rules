@@ -1,7 +1,7 @@
 {
   "uid": "8c64f5c6-ff39-4177-b7da-f22bcf7c8540",
   "name": "PHP2Shell - Memory limit with cgroup cap",
-  "description": "Isolated demo policy: memory_limit=-1 and a 512 MiB cgroup v2 memory cap. The demo container supplies the cap; remediation changes only PHP startup configuration and reloads workers. This mitigation does not replace patching PHP.",
+  "description": "Isolated demo policy: memory_limit=-1 and a 512 MiB cgroup v2 memory cap. The demo container supplies the cap; remediation changes only PHP startup configuration and reloads workers. This mitigation does not replace patching PHP. Parameter REMEDY_SUDO chooses how the remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY these exact commands without a password: lea ALL=(root) NOPASSWD: /usr/bin/tee /usr/local/etc/php/conf.d/zz-lea-memory.ini, /usr/bin/pkill -USR2 -o -x php-fpm. Caveat: the tee entry lets lea write any content to that PHP startup file (for example auto_prepend_file), which PHP-FPM loads, so with REMEDY_SUDO set to yes it amounts to running code as the PHP-FPM user; the pkill entry only signals the oldest process named php-fpm (the PHP-FPM master, which reloads its workers on SIGUSR2), so the host needs pkill (procps).",
   "active": true,
   "category": "application_security",
   "severity": "high",
@@ -34,7 +34,7 @@
     ],
     "_remedy": [
       {
-        "command": "printf 'memory_limit=-1\\n' > /usr/local/etc/php/conf.d/zz-lea-memory.ini && kill -USR2 $(cat /tmp/php-fpm.pid)",
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; printf 'memory_limit=-1\\n' | $s tee /usr/local/etc/php/conf.d/zz-lea-memory.ini >/dev/null && $s pkill -USR2 -o -x php-fpm",
         "system": [
           "Linux"
         ],
@@ -43,7 +43,13 @@
     ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:CIS_Controls_v8:4.1",
     "std:NIST_800-53:CM-6",

@@ -1,7 +1,7 @@
 {
   "uid": "c85d20c4-9a2f-45f5-b106-aaea53867e90",
   "name": "/etc/shells Permissions 644 or Stricter",
-  "description": "Ensures /etc/shells, which lists the shells users may select, is owned by root:root and not writable by group or others.",
+  "description": "Ensures /etc/shells, which lists the shells users may select, is owned by root:root and not writable by group or others. The remedy sets /etc/shells to root:root and removes execute and group and other write access. Parameter REMEDY_SUDO chooses how the remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY these exact commands without a password: lea ALL=(root) NOPASSWD: /bin/chown root\\:root /etc/shells, /bin/chmod u+r-xs\\,g-wxs\\,o-wxt /etc/shells",
   "active": true,
   "category": "system_hardening",
   "cycle": 3600,
@@ -34,10 +34,24 @@
         "label": "/etc/shells permissions too open"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; if [ -f /etc/shells ]; then $s chown root:root /etc/shells && $s chmod u+r-xs,g-wxs,o-wxt /etc/shells; fi",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:CIS",
     "std:CIS_Controls_v8:3.3",

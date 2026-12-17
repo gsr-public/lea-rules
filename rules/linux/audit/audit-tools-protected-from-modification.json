@@ -1,7 +1,7 @@
 {
   "uid": "37150b3b-7b02-494a-9208-50a597630bfd",
   "name": "Audit Tools Protected from Modification",
-  "description": "Ensures the audit tools (auditctl, aureport, ausearch, autrace, auditd, augenrules) are owned by root:root and not writable by group or others, so they cannot be replaced to hide activity. stat reads metadata only.",
+  "description": "Ensures the audit tools (auditctl, aureport, ausearch, autrace, auditd, augenrules) are owned by root:root and not writable by group or others, so they cannot be replaced to hide activity. stat reads metadata only. The remedy sets owner root:root and removes group and other write permission (chmod go-w) on those of the six tools that exist, restoring the package defaults. Parameter REMEDY_SUDO chooses how the remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY these exact commands without a password: lea ALL=(root) NOPASSWD: /bin/chown root\\:root /sbin/auditctl, /bin/chmod go-w /sbin/auditctl, /bin/chown root\\:root /sbin/aureport, /bin/chmod go-w /sbin/aureport, /bin/chown root\\:root /sbin/ausearch, /bin/chmod go-w /sbin/ausearch, /bin/chown root\\:root /sbin/autrace, /bin/chmod go-w /sbin/autrace, /bin/chown root\\:root /sbin/auditd, /bin/chmod go-w /sbin/auditd, /bin/chown root\\:root /sbin/augenrules, /bin/chmod go-w /sbin/augenrules",
   "active": true,
   "category": "audit",
   "cycle": 3600,
@@ -34,10 +34,24 @@
         "label": "Audit tools not protected from modification"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; if [ -e /sbin/auditctl ]; then $s chown root:root /sbin/auditctl && $s chmod go-w /sbin/auditctl; fi; if [ -e /sbin/aureport ]; then $s chown root:root /sbin/aureport && $s chmod go-w /sbin/aureport; fi; if [ -e /sbin/ausearch ]; then $s chown root:root /sbin/ausearch && $s chmod go-w /sbin/ausearch; fi; if [ -e /sbin/autrace ]; then $s chown root:root /sbin/autrace && $s chmod go-w /sbin/autrace; fi; if [ -e /sbin/auditd ]; then $s chown root:root /sbin/auditd && $s chmod go-w /sbin/auditd; fi; if [ -e /sbin/augenrules ]; then $s chown root:root /sbin/augenrules && $s chmod go-w /sbin/augenrules; fi",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:CIS",
     "std:CIS_Controls_v8:3.3",

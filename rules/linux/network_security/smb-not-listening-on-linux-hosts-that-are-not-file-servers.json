@@ -1,7 +1,7 @@
 {
   "uid": "f72060bb-ad02-41db-aa44-fe774c98fc2a",
   "name": "SMB Not Listening on Linux Hosts That Are Not File Servers",
-  "description": "Ensures nothing listens for SMB/NetBIOS on TCP ports 445 and 139; assign only to Linux hosts that are not file servers. Reads the raw kernel socket tables /proc/net/tcp and /proc/net/tcp6 (state 0A = LISTEN).",
+  "description": "Ensures nothing listens for SMB/NetBIOS on TCP ports 445 and 139; assign only to Linux hosts that are not file servers. Reads the raw kernel socket tables /proc/net/tcp and /proc/net/tcp6 (state 0A = LISTEN). The remedy stops and disables the Samba file server units (smbd and nmbd on Debian and Ubuntu, smb and nmb on RHEL-family and SUSE) and the in-kernel ksmbd server (ksmbd.service); units that do not exist are skipped. It does not stop a Samba Active Directory domain controller, so the rule keeps failing there. Hosts that serve files or printers over SMB must be excluded from this rule (for example with LEA groups) before the remedy is enabled: it does not check the host's role, and stopping the service there disconnects every client from its shares. Parameter REMEDY_SUDO chooses how the remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY these exact commands without a password: lea ALL=(root) NOPASSWD: /bin/systemctl stop smbd.service, /bin/systemctl disable smbd.service, /bin/systemctl stop nmbd.service, /bin/systemctl disable nmbd.service, /bin/systemctl stop smb.service, /bin/systemctl disable smb.service, /bin/systemctl stop nmb.service, /bin/systemctl disable nmb.service, /bin/systemctl stop ksmbd.service, /bin/systemctl disable ksmbd.service",
   "active": true,
   "category": "network_security",
   "cycle": 3600,
@@ -34,10 +34,24 @@
         "label": "SMB listening on a non-file server"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; $s systemctl stop smbd.service >/dev/null 2>&1; $s systemctl disable smbd.service >/dev/null 2>&1; $s systemctl stop nmbd.service >/dev/null 2>&1; $s systemctl disable nmbd.service >/dev/null 2>&1; $s systemctl stop smb.service >/dev/null 2>&1; $s systemctl disable smb.service >/dev/null 2>&1; $s systemctl stop nmb.service >/dev/null 2>&1; $s systemctl disable nmb.service >/dev/null 2>&1; $s systemctl stop ksmbd.service >/dev/null 2>&1; $s systemctl disable ksmbd.service >/dev/null 2>&1",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:CIS",
     "std:CIS_Controls_v8:4.4",

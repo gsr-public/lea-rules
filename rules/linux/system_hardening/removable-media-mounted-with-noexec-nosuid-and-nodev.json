@@ -1,7 +1,7 @@
 {
   "uid": "22423414-157f-44a8-be58-7259fadb5b10",
   "name": "Removable Media Mounted with noexec, nosuid and nodev",
-  "description": "Ensures every currently mounted removable or optical filesystem (vfat, exfat, ntfs, iso9660, udf under /media, /mnt or /run/media) carries nodev, nosuid and noexec. Passes when no removable media is mounted.",
+  "description": "Ensures every currently mounted removable or optical filesystem (vfat, exfat, ntfs, iso9660, udf under /media, /mnt or /run/media) carries nodev, nosuid and noexec. Passes when no removable media is mounted. The remedy remounts every removable or optical filesystem the check reports with nodev, nosuid and noexec. Programs on that media can then no longer be run, and the change lasts only until the media is mounted again (set the options in udisks or /etc/fstab for that). Parameter REMEDY_SUDO chooses how the remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY this exact command without a password: lea ALL=(root) NOPASSWD: /bin/mount -o remount\\,nodev\\,nosuid\\,noexec MOUNTPOINT (MOUNTPOINT stands for each mount point the check reports, one entry per mount point, for example /bin/mount -o remount\\,nodev\\,nosuid\\,noexec /media/usb; mount points vary with each medium, so the remedy can only run for mount points listed in advance; sudoers wildcards also match spaces and further arguments, so a wildcard in place of MOUNTPOINT would let the agent user run mount with other options and other filesystems: list the host's actual mount points instead.)",
   "active": true,
   "category": "system_hardening",
   "cycle": 3600,
@@ -34,10 +34,24 @@
         "label": "Removable media mount option missing"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; awk '$2 ~ /^\\/(media|mnt|run\\/media)\\// && $3 ~ /^(vfat|exfat|ntfs3?|iso9660|udf|fuseblk)$/ {print $2}' /proc/mounts | while read -r mp; do $s mount -o remount,nodev,nosuid,noexec \"$(printf '%b' \"$mp\")\"; done",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:CIS",
     "std:CIS_Controls_v8:10.3",

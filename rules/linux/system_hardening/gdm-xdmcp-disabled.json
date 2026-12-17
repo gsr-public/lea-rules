@@ -1,7 +1,7 @@
 {
   "uid": "bcf140a7-b56a-411a-a536-634285c78f14",
   "name": "GDM XDMCP Disabled",
-  "description": "Ensures XDMCP, which sends the login session unencrypted over the network, is not enabled in the GDM [xdmcp] section. Passes with LEA_RULE_no_service when GDM is not installed.",
+  "description": "Ensures XDMCP, which sends the login session unencrypted over the network, is not enabled in the GDM [xdmcp] section. Passes with LEA_RULE_no_service when GDM is not installed. The remedy sets Enable=false in the [xdmcp] section of /etc/gdm3/custom.conf and /etc/gdm/custom.conf. GDM stops offering XDMCP the next time it restarts (the remedy does not restart it, since that ends graphical sessions); thin clients and X terminals that log in through XDMCP then stop working. Parameter REMEDY_SUDO chooses how the remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing. With REMEDY_SUDO set to yes, the sudo rule below lets the agent user write arbitrary content to the GDM configuration, which amounts to root on this host, so prefer an agent running as root or leave the remedy off.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY these exact commands without a password: lea ALL=(root) NOPASSWD: /usr/bin/tee /etc/gdm3/custom.conf, /usr/bin/tee /etc/gdm/custom.conf",
   "active": true,
   "category": "system_hardening",
   "cycle": 3600,
@@ -34,10 +34,24 @@
         "label": "GDM XDMCP enabled"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; for f in /etc/gdm3/custom.conf /etc/gdm/custom.conf; do [ -f \"$f\" ] || continue; t=$(mktemp) && sed -E '/^\\[xdmcp\\]/,/^\\[/ s/^([[:blank:]]*Enable[[:blank:]]*=[[:blank:]]*)true\\b/\\1false/' \"$f\" > \"$t\" && $s tee \"$f\" < \"$t\" >/dev/null; rm -f \"$t\"; done; :",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:CIS",
     "std:CIS_Controls_v8:4.6",

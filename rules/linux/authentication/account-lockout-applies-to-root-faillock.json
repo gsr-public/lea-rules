@@ -1,7 +1,7 @@
 {
   "uid": "3dc96e24-37b0-4bef-85ff-30969b5c28a0",
   "name": "Account Lockout Applies to Root (faillock)",
-  "description": "Ensures pam_faillock also locks the root account after repeated failures (even_deny_root, or root_unlock_time of 60 seconds or more), so root cannot be brute-forced.",
+  "description": "Ensures pam_faillock also locks the root account after repeated failures (even_deny_root, or root_unlock_time of 60 seconds or more), so root cannot be brute-forced. The remedy appends even_deny_root and, when no root_unlock_time line is set, root_unlock_time = 60 to /etc/security/faillock.conf; it does nothing when the file does not exist (PAM packages that do not read it). Wherever pam_faillock is in the stack, root is then locked for 60 seconds after the failure limit, including on the console, so anyone can delay root logins by guessing. Parameter REMEDY_SUDO chooses how the remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing. With REMEDY_SUDO set to yes, the sudo rule below lets the agent rewrite /etc/security/faillock.conf with any content, which amounts to root on this host: prefer an agent that runs as root, or leave the remedy off.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY this exact command without a password: lea ALL=(root) NOPASSWD: /usr/bin/tee /etc/security/faillock.conf",
   "active": true,
   "category": "authentication",
   "cycle": 3600,
@@ -31,10 +31,24 @@
         "label": "Account lockout does not apply to root"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; f=/etc/security/faillock.conf; if [ -f \"$f\" ]; then add=''; if ! grep -q '^[[:space:]]*even_deny_root' \"$f\"; then add='even_deny_root'; fi; if ! grep -q '^[[:space:]]*root_unlock_time[[:space:]]*=' \"$f\"; then add=\"$add${add:+ }root_unlock_time = 60\"; fi; if [ -n \"$add\" ]; then c=$(cat \"$f\") && { printf '%s\\n' \"$c\"; case \"$add\" in even_deny_root*) echo even_deny_root;; esac; case \"$add\" in *root_unlock_time*) echo 'root_unlock_time = 60';; esac; } | $s tee \"$f\" >/dev/null; fi; fi",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:CIS",
     "std:CIS_Controls_v8:4.10",

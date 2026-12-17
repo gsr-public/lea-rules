@@ -1,7 +1,7 @@
 {
   "uid": "dca67e39-dc67-41ef-923b-9c7c9d099150",
   "name": "USB Mass Storage Driver Not Loaded",
-  "description": "Ensures the USB mass storage driver (usb_storage) is not loaded (checked in /proc/modules). Blocking USB storage reduces data exfiltration and malware introduction through removable media. A driver compiled into the kernel is not detected.",
+  "description": "Ensures the USB mass storage driver (usb_storage) is not loaded (checked in /proc/modules). Blocking USB storage reduces data exfiltration and malware introduction through removable media. A driver compiled into the kernel is not detected. The remedy unloads the USB storage drivers (modprobe -r uas usb_storage); it fails while a USB disk is mounted, and attached USB drives that are not mounted disappear. Exclude hosts that need USB storage (backup disks, USB boot media). Prevent loading at boot with install usb_storage /bin/false and install uas /bin/false lines in /etc/modprobe.d. Parameter REMEDY_SUDO chooses how the remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY this exact command without a password: lea ALL=(root) NOPASSWD: /sbin/modprobe -r uas usb_storage",
   "active": true,
   "category": "kernel_security",
   "cycle": 3600,
@@ -34,10 +34,24 @@
         "label": "USB storage driver loaded"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; $s modprobe -r uas usb_storage",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:CIS",
     "std:CIS_Controls_v8:4.8",

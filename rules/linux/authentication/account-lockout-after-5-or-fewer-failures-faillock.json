@@ -1,7 +1,7 @@
 {
   "uid": "8f28c105-ea47-4d71-9f5f-a87afb4b56d6",
   "name": "Account Lockout After 5 or Fewer Failures (faillock)",
-  "description": "Ensures pam_faillock locks an account after at most 5 consecutive failed logins, set either in /etc/security/faillock.conf (deny) or as a deny= argument on the pam_faillock lines of the PAM stack, and that no file sets a higher or zero value. Pair with 'Account Lockout Enforced After Failed Logins', which checks that pam_faillock is in the PAM stack.",
+  "description": "Ensures pam_faillock locks an account after at most 5 consecutive failed logins, set either in /etc/security/faillock.conf (deny) or as a deny= argument on the pam_faillock lines of the PAM stack, and that no file sets a higher or zero value. Pair with 'Account Lockout Enforced After Failed Logins', which checks that pam_faillock is in the PAM stack. The remedy sets deny = 3 (pam_faillock's built-in default) in /etc/security/faillock.conf, replacing the active line or appending it; it does nothing when the file does not exist (PAM packages that do not read it) and cannot fix deny= arguments in the PAM stack. Users are then locked after 3 failed logins wherever pam_faillock is in the stack. Parameter REMEDY_SUDO chooses how the remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing. With REMEDY_SUDO set to yes, the sudo rule below lets the agent rewrite /etc/security/faillock.conf with any content, which amounts to root on this host: prefer an agent that runs as root, or leave the remedy off.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY this exact command without a password: lea ALL=(root) NOPASSWD: /usr/bin/tee /etc/security/faillock.conf",
   "active": true,
   "category": "authentication",
   "cycle": 3600,
@@ -34,10 +34,24 @@
         "label": "Account lockout threshold over 5 failures"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; f=/etc/security/faillock.conf; if [ -f \"$f\" ]; then if grep -q '^[[:space:]]*deny[[:space:]]*=' \"$f\"; then c=$(sed 's/^[[:space:]]*deny[[:space:]]*=.*/deny = 3/' \"$f\") && printf '%s\\n' \"$c\" | $s tee \"$f\" >/dev/null; else c=$(cat \"$f\") && printf '%s\\ndeny = 3\\n' \"$c\" | $s tee \"$f\" >/dev/null; fi; fi",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:NIST_800-53:AC-7",
     "std:ISO27001:A.8.5",

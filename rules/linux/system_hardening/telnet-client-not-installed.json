@@ -1,7 +1,7 @@
 {
   "uid": "d7422f2f-2ce9-4da5-a9d8-b250cbddd240",
   "name": "Telnet Client Not Installed",
-  "description": "Ensures the telnet client is not installed (/usr/bin/telnet absent). Removing unused clear-text or legacy tools reduces the attack surface and the risk of credentials being sent unencrypted.",
+  "description": "Ensures the telnet client is not installed (/usr/bin/telnet absent). Removing unused clear-text or legacy tools reduces the attack surface and the risk of credentials being sent unencrypted. The remedy removes the telnet client packages (telnet, inetutils-telnet, telnet-ssl on Debian and Ubuntu; telnet on RPM-based systems). It removes only these packages with dpkg --purge or rpm -e, which refuse when another installed package depends on them (nothing else is removed; the rule then keeps failing until that package is dealt with); packages installed under other names or software installed outside the package manager are not removed. Parameter REMEDY_SUDO chooses how the remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY these exact commands without a password: lea ALL=(root) NOPASSWD: /usr/bin/dpkg --purge telnet inetutils-telnet telnet-ssl, /usr/bin/rpm -e --allmatches telnet",
   "active": true,
   "category": "system_hardening",
   "cycle": 3600,
@@ -34,10 +34,24 @@
         "label": "Telnet client installed"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; if command -v dpkg >/dev/null; then $s dpkg --purge telnet inetutils-telnet telnet-ssl >/dev/null 2>&1; fi; if rpm -q telnet >/dev/null 2>&1; then $s rpm -e --allmatches telnet >/dev/null; fi",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:CIS",
     "std:CIS_Controls_v8:4.6",

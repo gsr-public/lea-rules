@@ -1,7 +1,7 @@
 {
   "uid": "698b577b-0745-4a19-b9db-701db47f327c",
   "name": "TFTP Not Listening on UDP",
-  "description": "Ensures nothing listens for a TFTP server on UDP port 69, which has no authentication. Reads the raw kernel socket tables /proc/net/udp and /proc/net/udp6 (state 07 = unconnected UDP socket).",
+  "description": "Ensures nothing listens for a TFTP server on UDP port 69, which has no authentication. Reads the raw kernel socket tables /proc/net/udp and /proc/net/udp6 (state 07 = unconnected UDP socket). The remedy stops and disables the TFTP server units (tftp.socket and tftp.service on RHEL-family and SUSE, tftpd-hpa or atftpd on Debian and Ubuntu); units that do not exist are skipped. TFTP served by inetd, xinetd or dnsmasq is not stopped. Hosts that serve PXE network boot or device firmware and configuration (TFTP) must be excluded from this rule (for example with LEA groups) before the remedy is enabled: it does not check the host's role, and stopping the service there breaks network boot and device provisioning. Parameter REMEDY_SUDO chooses how the remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY these exact commands without a password: lea ALL=(root) NOPASSWD: /bin/systemctl stop tftp.socket, /bin/systemctl disable tftp.socket, /bin/systemctl stop tftp.service, /bin/systemctl disable tftp.service, /bin/systemctl stop tftpd-hpa.service, /bin/systemctl disable tftpd-hpa.service, /bin/systemctl stop atftpd.service, /bin/systemctl disable atftpd.service",
   "active": true,
   "category": "network_security",
   "cycle": 3600,
@@ -34,10 +34,24 @@
         "label": "TFTP listening on UDP"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; $s systemctl stop tftp.socket >/dev/null 2>&1; $s systemctl disable tftp.socket >/dev/null 2>&1; $s systemctl stop tftp.service >/dev/null 2>&1; $s systemctl disable tftp.service >/dev/null 2>&1; $s systemctl stop tftpd-hpa.service >/dev/null 2>&1; $s systemctl disable tftpd-hpa.service >/dev/null 2>&1; $s systemctl stop atftpd.service >/dev/null 2>&1; $s systemctl disable atftpd.service >/dev/null 2>&1",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:CIS",
     "std:CIS_Controls_v8:4.6",

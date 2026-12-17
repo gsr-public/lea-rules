@@ -1,7 +1,7 @@
 {
   "uid": "52141717-9cef-47e8-b3c7-5dbb9e09afaf",
   "name": "Account Lockout Duration At Least 15 Minutes (faillock)",
-  "description": "Ensures pam_faillock keeps a locked account locked for at least 900 seconds, or until an administrator unlocks it (unlock_time = 0), in /etc/security/faillock.conf.",
+  "description": "Ensures pam_faillock keeps a locked account locked for at least 900 seconds, or until an administrator unlocks it (unlock_time = 0), in /etc/security/faillock.conf. The remedy sets unlock_time = 900 in /etc/security/faillock.conf, replacing the active line or appending it; it does nothing when the file does not exist (PAM packages that do not read it). Locked users then wait 15 minutes (or ask an administrator to run faillock --reset). Parameter REMEDY_SUDO chooses how the remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing. With REMEDY_SUDO set to yes, the sudo rule below lets the agent rewrite /etc/security/faillock.conf with any content, which amounts to root on this host: prefer an agent that runs as root, or leave the remedy off.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY this exact command without a password: lea ALL=(root) NOPASSWD: /usr/bin/tee /etc/security/faillock.conf",
   "active": true,
   "category": "authentication",
   "cycle": 3600,
@@ -31,10 +31,24 @@
         "label": "Account lockout duration under 15 minutes"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; f=/etc/security/faillock.conf; if [ -f \"$f\" ]; then if grep -q '^[[:space:]]*unlock_time[[:space:]]*=' \"$f\"; then c=$(sed 's/^[[:space:]]*unlock_time[[:space:]]*=.*/unlock_time = 900/' \"$f\") && printf '%s\\n' \"$c\" | $s tee \"$f\" >/dev/null; else c=$(cat \"$f\") && printf '%s\\nunlock_time = 900\\n' \"$c\" | $s tee \"$f\" >/dev/null; fi; fi",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:NIST_800-53:AC-7",
     "std:ISO27001:A.8.5",

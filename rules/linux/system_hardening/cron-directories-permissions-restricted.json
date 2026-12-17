@@ -1,7 +1,7 @@
 {
   "uid": "b8932c0f-dab7-4513-8064-e5cfee1c2509",
   "name": "Cron Directories Permissions Restricted",
-  "description": "Ensures /etc/cron.hourly, cron.daily, cron.weekly, cron.monthly and cron.d are owned by root:root and accessible only by root (mode 700), so other users cannot read or plant jobs that run as root.",
+  "description": "Ensures /etc/cron.hourly, cron.daily, cron.weekly, cron.monthly and cron.d are owned by root:root and accessible only by root (mode 700), so other users cannot read or plant jobs that run as root. The remedy sets the existing directories to root:root and removes all group and other access. Tools that list these directories as unprivileged users lose access, and package updates (cronie, crontabs) may restore the distribution's 755. Parameter REMEDY_SUDO chooses how the remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY these exact commands without a password: lea ALL=(root) NOPASSWD: /bin/chown root\\:root /etc/cron.hourly, /bin/chmod u-s\\,g-rwxs\\,o-rwxt /etc/cron.hourly, /bin/chown root\\:root /etc/cron.daily, /bin/chmod u-s\\,g-rwxs\\,o-rwxt /etc/cron.daily, /bin/chown root\\:root /etc/cron.weekly, /bin/chmod u-s\\,g-rwxs\\,o-rwxt /etc/cron.weekly, /bin/chown root\\:root /etc/cron.monthly, /bin/chmod u-s\\,g-rwxs\\,o-rwxt /etc/cron.monthly, /bin/chown root\\:root /etc/cron.d, /bin/chmod u-s\\,g-rwxs\\,o-rwxt /etc/cron.d",
   "active": true,
   "category": "system_hardening",
   "cycle": 3600,
@@ -34,10 +34,24 @@
         "label": "Cron directory permissions too open"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; if [ -d /etc/cron.hourly ]; then $s chown root:root /etc/cron.hourly && $s chmod u-s,g-rwxs,o-rwxt /etc/cron.hourly; fi; if [ -d /etc/cron.daily ]; then $s chown root:root /etc/cron.daily && $s chmod u-s,g-rwxs,o-rwxt /etc/cron.daily; fi; if [ -d /etc/cron.weekly ]; then $s chown root:root /etc/cron.weekly && $s chmod u-s,g-rwxs,o-rwxt /etc/cron.weekly; fi; if [ -d /etc/cron.monthly ]; then $s chown root:root /etc/cron.monthly && $s chmod u-s,g-rwxs,o-rwxt /etc/cron.monthly; fi; if [ -d /etc/cron.d ]; then $s chown root:root /etc/cron.d && $s chmod u-s,g-rwxs,o-rwxt /etc/cron.d; fi",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:CIS",
     "std:CIS_Controls_v8:3.3",

@@ -1,7 +1,7 @@
 {
   "uid": "b57b444a-bfbe-4ec4-99bf-2522817e2726",
   "name": "Cron Daemon Running",
-  "description": "Ensures the cron daemon (cron or crond) is running, so scheduled maintenance and security jobs such as log rotation and integrity scans execute.",
+  "description": "Ensures the cron daemon (cron or crond) is running, so scheduled maintenance and security jobs such as log rotation and integrity scans execute. The remedy installs cron (cronie on RHEL family and SUSE; no remedy on other distributions) and enables and starts the cron service. Jobs already present in crontabs start running once the daemon is up. Parameter REMEDY_SUDO chooses how the remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY these exact commands without a password: lea ALL=(root) NOPASSWD: /usr/bin/apt-get -y -q install cron, /bin/systemctl enable --now cron, /usr/bin/dnf -y -q install cronie, /bin/systemctl enable --now crond, /usr/bin/zypper -n -q in cronie",
   "active": true,
   "category": "system_hardening",
   "cycle": 3600,
@@ -31,10 +31,54 @@
         "label": "Cron daemon not running"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; $s apt-get -y -q install cron </dev/null >/dev/null 2>&1 && $s systemctl enable --now cron >/dev/null 2>&1",
+        "system": [
+          "Linux"
+        ],
+        "distribution": [
+          "Ubuntu",
+          "Debian GNU/Linux"
+        ]
+      },
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; $s dnf -y -q install cronie >/dev/null 2>&1 && $s systemctl enable --now crond >/dev/null 2>&1",
+        "system": [
+          "Linux"
+        ],
+        "distribution": [
+          "Red Hat Enterprise Linux",
+          "CentOS Linux",
+          "CentOS Stream",
+          "Fedora Linux",
+          "Oracle Linux Server",
+          "Amazon Linux",
+          "Rocky Linux",
+          "AlmaLinux"
+        ]
+      },
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; $s zypper -n -q in cronie >/dev/null 2>&1 && $s systemctl enable --now cron >/dev/null 2>&1",
+        "system": [
+          "Linux"
+        ],
+        "distribution": [
+          "SLES",
+          "openSUSE Leap",
+          "openSUSE Tumbleweed"
+        ]
+      }
+    ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:CIS",
     "std:CIS_Controls_v8:4.1",

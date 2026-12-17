@@ -1,7 +1,7 @@
 {
   "uid": "f8f7feb1-e830-4e41-aafa-4964a847421d",
   "name": "Kernel kexec Loading Disabled",
-  "description": "Ensures kernel.kexec_load_disabled is 1, so a root user cannot replace the running kernel with an unsigned one through kexec, bypassing Secure Boot and module signing. The setting is one-way until reboot, so no remedy is provided; set it in /etc/sysctl.d. Hosts that rely on kdump crash kernels loaded after boot should be excluded.",
+  "description": "Ensures kernel.kexec_load_disabled is 1, so a root user cannot replace the running kernel with an unsigned one through kexec, bypassing Secure Boot and module signing. The remedy sets the value at runtime. The setting is one-way until reboot: afterwards no kernel can be loaded with kexec, so kexec reboots fail and a kdump crash kernel that is not loaded yet (for example when kdump is restarted) cannot be loaded. Persist it in /etc/sysctl.d. Hosts that rely on kdump crash kernels loaded after boot should be excluded. Parameter REMEDY_SUDO chooses how the remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY this exact command without a password: lea ALL=(root) NOPASSWD: /sbin/sysctl -w kernel.kexec_load_disabled=1",
   "active": true,
   "category": "kernel_security",
   "cycle": 3600,
@@ -31,10 +31,24 @@
         "label": "kexec loading enabled"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; $s sysctl -w kernel.kexec_load_disabled=1 >/dev/null",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:CIS",
     "std:CIS_Controls_v8:10.5",

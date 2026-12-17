@@ -1,5 +1,38 @@
 # Changelog
 
+## v1.9.0 - 2026-12-17
+
+896 rules, distributed as a signed LEA rule pack.
+
+### Added
+
+- No Pending Security Updates (Linux): no security update may be waiting to be installed (simulated apt-get on Debian and Ubuntu, dnf/yum on the RHEL family, zypper on SUSE). Catches hosts whose automatic updates are configured but not working. Risk high.
+- Running Kernel Fixes Reuseport cBPF Use-After-Free (CVE-2026-52910) (Linux, CISA KEV). Risk high.
+- JetBrains TeamCity Server Version Fixes CVE-2026-136858 (Linux and Windows, CISA KEV). Risk high.
+- Exchange Server Security Update Fixing December 2026 CVEs Installed (Windows). Risk high.
+- .NET Framework ASP.NET Runtime Fixes CVE-2026-142748 (Windows). Risk high.
+
+### Changed
+
+- Unprivileged eBPF Disabled and Windows IIS Web Services Disabled on Non-Web Hosts: descriptions updated for the December 2026 CVEs. Checks unchanged.
+
+- Remediation added to 214 Linux rules that had none (all under `_remedy`, so disabled by default): 34 audit rules (a drop-in in /etc/audit/rules.d, loaded with auditctl -R), 27 file permission and ownership rules, 31 kernel module and sysctl rules, 42 service and package rules, 21 password, PAM and account rules, 21 sudo, logging and daemon rules, and 38 mount, desktop, banner, crypto and configuration rules. Each remedy prints nothing, can run again safely and makes the check pass on the validation run right after it. Each description states what the remedy changes, its side effects and which hosts to exclude. 23 of the low- and medium-effort Linux rules keep an empty `_remedy` because no fix is safe on every host or the fix needs a site-specific value (for example a log collector or NTP server address).
+- New rule parameter `REMEDY_SUDO` (type internal, default `no`) on every rule with a Linux remedy, including the 81 rules that already had one. `no` runs the remedy as the agent user, which works only when the agent runs as root; `yes` runs each privileged step through `sudo -n`. Each description ends with the exact commands to allow in sudoers (`Required sudo rule (remedy only, with REMEDY_SUDO set to yes)`) and says when such an entry amounts to root, for example write access to a file root runs or trusts. With the default, the existing remedies behave as before, except for the fixes listed below. README, CONTRIBUTING, AGENTS.md and CLAUDE.md describe the convention.
+- 61 existing kernel module and sysctl rules now say in their description what the remedy changes; the Apache httpd version remedy no longer prints package manager output.
+- File Integrity Monitoring (AIDE) Installed: the check never passed, because its pattern required a word boundary before the leading `/`; it now matches the full path line. Sudo Installed for Controlled Privilege Escalation: same pattern fixed (it passed only because `/bin/sudo` also matched inside `/usr/bin/sudo`).
+- Remedy fixes from review:
+  - PHP2Shell demo rules (4): PHP-FPM is reloaded with `pkill -USR2 -o -x php-fpm` instead of `kill -USR2` on the PID from the world-writable /tmp/php-fpm.pid, so the sudo rule no longer needs a wildcard; the host needs pkill (procps).
+  - Removable Media Mounted with noexec, nosuid and nodev: the description lists one sudo entry per mount point instead of suggesting wildcards.
+  - No .rhosts, .shosts, .netrc or .forward Files: the rename uses `mv -T`, so a `<name>.lea-disabled` symlink a user planted can no longer make root move the file into another directory.
+  - Shell Idle Timeout (TMOUT): the remedy also changes TMOUT values below 1 or above 900 in the other profile files, and the new profile script no longer fails at login when an earlier file already made TMOUT readonly.
+  - Password Reuse Limited: remember = 5 is written only when the PAM password stack loads pam_pwhistory, so a default Debian or Ubuntu host keeps failing instead of passing on a setting PAM ignores.
+  - Password Expiration Applied to Existing Accounts: accounts whose password is already older than 365 days are skipped instead of being expired at once.
+  - Audit Tools Protected from Modification: `root\:root` is escaped in the sudo rule (visudo rejected it); the 33 audit-rule descriptions put the caveat on its own line, after the copyable sudo rule.
+  - SSH Legacy Protocol 1 Not Enabled: the Linux remedy edits symlinked drop-ins through the link again (`find -L`, `sed --follow-symlinks`) and skips hidden files the check does not read.
+  - Home Directories Permissions 750 or Stricter: the check reports the mode of the directory a symlink under /home points to (`stat -L`) and the remedy changes it, so such hosts can pass; dangling links are skipped.
+  - No Unowned Files: the remedy uses `chown -h`, so symlinks are changed themselves instead of their targets, and the description warns against enabling it on container hosts.
+- Same uids; the changed rules get new rule versions.
+
 ## v1.8.1 - 2026-12-14
 
 891 rules, distributed as a signed LEA rule pack.

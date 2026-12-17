@@ -4,7 +4,7 @@
   "former_names": [
     "No World Writable Files"
   ],
-  "description": "Ensures there are no world-writable regular files on the root filesystem (find -xdev does not descend into /proc, /sys or other mounts). Without root, directories the agent cannot read are skipped, so run with read access to the whole filesystem for full coverage. The remedy removes the world-write bit from every file the check reports; applications that share files through world-writable permissions lose write access, so review the reported files before enabling it.\nRequired sudo rule (remedy only): allow user lea to run ONLY this exact command without a password: lea ALL=(root) NOPASSWD: /usr/bin/find / -xdev -type f -perm -0002 -exec chmod o-w {} +",
+  "description": "Ensures there are no world-writable regular files on the root filesystem (find -xdev does not descend into /proc, /sys or other mounts). Without root, directories the agent cannot read are skipped, so run with read access to the whole filesystem for full coverage. The remedy removes the world-write bit from every file the check reports; applications that share files through world-writable permissions lose write access, so review the reported files before enabling it. Parameter REMEDY_SUDO chooses how the remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY this exact command without a password: lea ALL=(root) NOPASSWD: /usr/bin/find / -xdev -type f -perm -0002 -exec chmod o-w {} +",
   "active": true,
   "category": "system_hardening",
   "cycle": 43200,
@@ -36,7 +36,7 @@
     ],
     "_remedy": [
       {
-        "command": "find / -xdev -type f -perm -0002 -exec chmod o-w {} +",
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; $s find / -xdev -type f -perm -0002 -exec chmod o-w {} +",
         "system": [
           "Linux"
         ],
@@ -45,7 +45,13 @@
     ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:CIS",
     "std:CIS_Controls_v8:3.3",

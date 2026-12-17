@@ -1,7 +1,7 @@
 {
   "uid": "3e9a7c41-5d82-4b6f-a1c3-9f04e27d58b6",
   "name": "9p Filesystem Client Not Loaded or Mounted",
-  "description": "Ensures the 9p (v9fs / Plan 9) network filesystem client is not in use: the 9p module must not be loaded (first column of /proc/modules) and no filesystem of type 9p may be mounted (third column of /proc/mounts). CVE-2026-143385 (CVSS 8.2): when a file is created with O_CREAT on a 9p mount, the client opens it as a regular file even if the server reports a device node, so a malicious or compromised 9p server can make the client read out-of-bounds kernel memory, leak it through ioctl(BLKGETSIZE64) and crash the kernel with a NULL pointer write. The flaw exists since Linux 4.19 and is fixed upstream in 6.12.120, 6.18.66, 7.3.7 and 7.4-rc2. Limits: this checks exposure, not the kernel version; a 9p client compiled into the kernel (CONFIG_9P_FS=y, for example the WSL2 kernel) is only detected while a 9p filesystem is mounted. The 9pnet transport modules alone are not reported. Hosts that deliberately mount 9p shares (WSL2 drives under /mnt, QEMU/libvirt virtio-9p shared folders) fail; exclude them only when the 9p server is trusted, and install the patched kernel from the vendor errata.",
+  "description": "Ensures the 9p (v9fs / Plan 9) network filesystem client is not in use: the 9p module must not be loaded (first column of /proc/modules) and no filesystem of type 9p may be mounted (third column of /proc/mounts). CVE-2026-143385 (CVSS 8.2): when a file is created with O_CREAT on a 9p mount, the client opens it as a regular file even if the server reports a device node, so a malicious or compromised 9p server can make the client read out-of-bounds kernel memory, leak it through ioctl(BLKGETSIZE64) and crash the kernel with a NULL pointer write. The flaw exists since Linux 4.19 and is fixed upstream in 6.12.120, 6.18.66, 7.3.7 and 7.4-rc2. Limits: this checks exposure, not the kernel version; a 9p client compiled into the kernel (CONFIG_9P_FS=y, for example the WSL2 kernel) is only detected while a 9p filesystem is mounted. The 9pnet transport modules alone are not reported. Hosts that deliberately mount 9p shares (WSL2 drives under /mnt, QEMU/libvirt virtio-9p shared folders) fail; exclude them only when the 9p server is trusted, and install the patched kernel from the vendor errata. The remedy unmounts every 9p filesystem (a busy one stays mounted) and unloads the 9p module, which cuts access to those shared folders until they are mounted again (fstab mounts return at boot): enable it only for hosts that do not need 9p shares. Parameter REMEDY_SUDO chooses how the remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY these exact commands without a password: lea ALL=(root) NOPASSWD: /bin/umount -a -t 9p, /sbin/modprobe -r 9p",
   "active": true,
   "category": "kernel_security",
   "cycle": 3600,
@@ -50,10 +50,24 @@
         "label": "9p filesystem mounted"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; $s umount -a -t 9p; $s modprobe -r 9p",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:CIS",
     "std:CIS_Controls_v8:4.8",

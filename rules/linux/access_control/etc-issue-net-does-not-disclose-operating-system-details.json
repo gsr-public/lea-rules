@@ -1,7 +1,7 @@
 {
   "uid": "ad560b48-3b22-4f18-8e0a-8b95f5b20690",
   "name": "/etc/issue.net Does Not Disclose Operating System Details",
-  "description": "Ensures the remote login banner (/etc/issue.net) does not reveal the operating system or kernel version through getty escape sequences (\\m, \\r, \\s, \\v) or distribution names, which helps attackers choose exploits. Passes when the file is absent or empty.",
+  "description": "Ensures the remote login banner (/etc/issue.net) does not reveal the operating system or kernel version through getty escape sequences (\\m, \\r, \\s, \\v) or distribution names, which helps attackers choose exploits. Passes when the file is absent or empty. The remedy replaces /etc/issue.net (a symbolic link included) with the neutral text 'Authorized users only. All activity may be monitored and reported.'; sites can replace it with their own text. The distribution's text is lost and a package update can restore it. Parameter REMEDY_SUDO chooses how the remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY these exact commands without a password: lea ALL=(root) NOPASSWD: /bin/rm -f /etc/issue.net, /usr/bin/tee /etc/issue.net, /bin/chmod 644 /etc/issue.net",
   "active": true,
   "category": "access_control",
   "cycle": 3600,
@@ -31,10 +31,24 @@
         "label": "/etc/issue.net discloses OS details"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; [ -L /etc/issue.net ] && $s rm -f /etc/issue.net; printf '%s\\n' 'Authorized users only. All activity may be monitored and reported.' | $s tee /etc/issue.net >/dev/null && $s chmod 644 /etc/issue.net",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:NIST_800-53:AC-8",
     "std:NIST_800-53:CM-7",

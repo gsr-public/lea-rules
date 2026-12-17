@@ -5,7 +5,7 @@
     "Audit Service Running",
     "CIS - Auditd Installed"
   ],
-  "description": "Checks that the system auditing daemon (auditd) is running to capture security-relevant events.",
+  "description": "Checks that the system auditing daemon (auditd) is running to capture security-relevant events. The remedy installs the audit package (auditd on Debian/Ubuntu, audit on RHEL family and SUSE; no remedy on other distributions) and enables and starts auditd. auditd cannot run in containers: exclude them. Parameter REMEDY_SUDO chooses how the remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY these exact commands without a password: lea ALL=(root) NOPASSWD: /usr/bin/apt-get -y -q install auditd, /bin/systemctl enable --now auditd, /usr/bin/dnf -y -q install audit, /usr/bin/zypper -n -q in audit",
   "active": true,
   "category": "audit",
   "cycle": 3600,
@@ -35,10 +35,54 @@
         "label": "auditd not running"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; $s apt-get -y -q install auditd </dev/null >/dev/null 2>&1 && $s systemctl enable --now auditd >/dev/null 2>&1",
+        "system": [
+          "Linux"
+        ],
+        "distribution": [
+          "Ubuntu",
+          "Debian GNU/Linux"
+        ]
+      },
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; $s dnf -y -q install audit >/dev/null 2>&1 && $s systemctl enable --now auditd >/dev/null 2>&1",
+        "system": [
+          "Linux"
+        ],
+        "distribution": [
+          "Red Hat Enterprise Linux",
+          "CentOS Linux",
+          "CentOS Stream",
+          "Fedora Linux",
+          "Oracle Linux Server",
+          "Amazon Linux",
+          "Rocky Linux",
+          "AlmaLinux"
+        ]
+      },
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; $s zypper -n -q in audit >/dev/null 2>&1 && $s systemctl enable --now auditd >/dev/null 2>&1",
+        "system": [
+          "Linux"
+        ],
+        "distribution": [
+          "SLES",
+          "openSUSE Leap",
+          "openSUSE Tumbleweed"
+        ]
+      }
+    ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:CIS",
     "std:CIS_Controls_v8:8.2",

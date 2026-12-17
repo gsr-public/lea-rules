@@ -1,7 +1,7 @@
 {
   "uid": "3ac1fa99-c456-44ff-9785-eff3d8030479",
   "name": "Ctrl-Alt-Delete Reboot Disabled",
-  "description": "Ensures ctrl-alt-del.target is masked (linked to /dev/null), so a person at the console cannot reboot the host without logging in.",
+  "description": "Ensures ctrl-alt-del.target is masked (linked to /dev/null), so a person at the console cannot reboot the host without logging in. The remedy masks ctrl-alt-del.target. Pressing Ctrl-Alt-Delete more than 7 times within 2 seconds still forces a reboot unless CtrlAltDelBurstAction=none is set in /etc/systemd/system.conf. Parameter REMEDY_SUDO chooses how the remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY this exact command without a password: lea ALL=(root) NOPASSWD: /bin/systemctl mask ctrl-alt-del.target",
   "active": true,
   "category": "system_hardening",
   "cycle": 3600,
@@ -31,10 +31,24 @@
         "label": "Ctrl-Alt-Delete reboot enabled"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; $s systemctl mask ctrl-alt-del.target >/dev/null 2>&1",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:CIS",
     "std:CIS_Controls_v8:4.1",

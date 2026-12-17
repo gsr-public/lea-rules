@@ -4,7 +4,7 @@
   "former_names": [
     "CIS - Core Dumps Disabled"
   ],
-  "description": "Ensures a hard core-file size limit of 0 is set for all users ('* hard core 0' in /etc/security/limits.conf or limits.d), preventing core dumps that may contain sensitive memory.",
+  "description": "Ensures a hard core-file size limit of 0 is set for all users ('* hard core 0' in /etc/security/limits.conf or limits.d), preventing core dumps that may contain sensitive memory. The remedy writes /etc/security/limits.d/60-lea-core-dumps.conf with * hard core 0. It applies to new PAM sessions only (services started by systemd keep their LimitCORE setting), and crash dumps of user processes are no longer available for debugging. Parameter REMEDY_SUDO chooses how the remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing. With REMEDY_SUDO set to yes, the sudo rule below lets the agent user write arbitrary content to a PAM limits file, which amounts to root on this host, so prefer an agent running as root or leave the remedy off.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY these exact commands without a password: lea ALL=(root) NOPASSWD: /bin/mkdir -p /etc/security/limits.d, /usr/bin/tee /etc/security/limits.d/60-lea-core-dumps.conf, /bin/chmod 644 /etc/security/limits.d/60-lea-core-dumps.conf",
   "active": true,
   "category": "system_hardening",
   "cycle": 3600,
@@ -34,10 +34,24 @@
         "label": "Core dumps allowed"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; $s mkdir -p /etc/security/limits.d && printf '* hard core 0\\n' | $s tee /etc/security/limits.d/60-lea-core-dumps.conf >/dev/null && $s chmod 644 /etc/security/limits.d/60-lea-core-dumps.conf",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:CIS",
     "std:CIS_Controls_v8:4.1",

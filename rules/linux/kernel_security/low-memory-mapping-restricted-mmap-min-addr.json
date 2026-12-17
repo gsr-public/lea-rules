@@ -4,7 +4,7 @@
   "former_names": [
     "Linux mmap Minimum Address Hardened"
   ],
-  "description": "Ensures vm.mmap_min_addr is configured to a hardened minimum address (>= 4096), making it harder for userland processes to map low memory addresses.",
+  "description": "Ensures vm.mmap_min_addr is configured to a hardened minimum address (>= 4096), making it harder for userland processes to map low memory addresses. The remedy sets the value at runtime (sysctl -w); persist it in /etc/sysctl.d. Programs that map low memory (dosemu, 16-bit Windows programs in Wine) stop working. Parameter REMEDY_SUDO chooses how the remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY this exact command without a password: lea ALL=(root) NOPASSWD: /sbin/sysctl -w vm.mmap_min_addr=65536",
   "active": true,
   "category": "kernel_security",
   "cycle": 3600,
@@ -36,7 +36,7 @@
     ],
     "_remedy": [
       {
-        "command": "sysctl -w vm.mmap_min_addr=65536 >/dev/null",
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; $s sysctl -w vm.mmap_min_addr=65536 >/dev/null",
         "system": [
           "Linux"
         ],
@@ -45,7 +45,13 @@
     ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:CIS",
     "std:CIS_Controls_v8:10.5",

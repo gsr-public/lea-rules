@@ -1,7 +1,7 @@
 {
   "uid": "a5de6ddd-c77f-496c-8ce4-397f26afbaf8",
   "name": "Automounter (autofs) Not Running",
-  "description": "Ensures the autofs automounter, which mounts removable and network filesystems without administrator action is not running (process names read from /proc/*/comm).",
+  "description": "Ensures the autofs automounter, which mounts removable and network filesystems without administrator action is not running (process names read from /proc/*/comm). The remedy stops and disables autofs.service, which unmounts the automounted filesystems. Hosts that automount home directories or shared data (for example from NFS) must be excluded from this rule (for example with LEA groups) before the remedy is enabled: users whose home directory is automounted cannot log in properly afterwards. Parameter REMEDY_SUDO chooses how the remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY these exact commands without a password: lea ALL=(root) NOPASSWD: /bin/systemctl stop autofs.service, /bin/systemctl disable autofs.service",
   "active": true,
   "category": "system_hardening",
   "cycle": 3600,
@@ -34,10 +34,24 @@
         "label": "autofs running"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; $s systemctl stop autofs.service >/dev/null 2>&1; $s systemctl disable autofs.service >/dev/null 2>&1",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:CIS",
     "std:CIS_Controls_v8:4.8",

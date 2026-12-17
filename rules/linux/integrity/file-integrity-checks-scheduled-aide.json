@@ -1,7 +1,7 @@
 {
   "uid": "d3fe6b0d-8617-444f-a777-4166078df706",
   "name": "File Integrity Checks Scheduled (AIDE)",
-  "description": "Ensures AIDE integrity checks run periodically: a cron entry that runs aide, the Debian /etc/cron.daily/aide job, or an enabled aidecheck/dailyaidecheck systemd timer.",
+  "description": "Ensures AIDE integrity checks run periodically: a cron entry that runs aide, the Debian /etc/cron.daily/aide job, or an enabled aidecheck/dailyaidecheck systemd timer. The remedy writes /etc/cron.d/60-lea-aide, which runs aide --check daily at 05:00, when the aide binary is installed. It needs a running cron daemon and an AIDE baseline (see File Integrity Baseline Initialized (AIDE)); the report goes to root's cron mail. A check scans the whole configured file set and loads the host while it runs. Parameter REMEDY_SUDO chooses how the remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing. With REMEDY_SUDO set to yes, the sudo rule below effectively grants the agent root: write access to /etc/cron.d/60-lea-aide lets it run any command as root through cron. Prefer running this remedy with an agent that runs as root, or leave it disabled.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY these exact commands without a password: lea ALL=(root) NOPASSWD: /usr/bin/tee /etc/cron.d/60-lea-aide, /bin/chmod 0644 /etc/cron.d/60-lea-aide",
   "active": true,
   "category": "integrity",
   "cycle": 3600,
@@ -31,10 +31,24 @@
         "label": "AIDE checks not scheduled"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; for a in /usr/sbin/aide /usr/bin/aide; do if [ -x \"$a\" ]; then printf '0 5 * * * root %s --check\\n' \"$a\" | $s tee /etc/cron.d/60-lea-aide >/dev/null && $s chmod 0644 /etc/cron.d/60-lea-aide; break; fi; done",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:NIST_800-53:SI-7",
     "std:ISO27001:A.8.16",

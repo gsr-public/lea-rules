@@ -1,7 +1,7 @@
 {
   "uid": "d733a1fe-05cc-4a06-b571-08fe67e50b87",
   "name": "rpcbind Not Running",
-  "description": "Ensures rpcbind (the RPC port mapper), which is only needed for NFSv3 and other ONC RPC services and exposes service information is not running (process names read from /proc/*/comm).",
+  "description": "Ensures rpcbind (the RPC port mapper), which is only needed for NFSv3 and other ONC RPC services and exposes service information is not running (process names read from /proc/*/comm). The remedy stops and masks rpcbind.socket and rpcbind.service so they are not started again at boot or on demand (systemctl unmask reverts it). NFSv3 servers and clients, NIS and other ONC RPC services need rpcbind: exclude NFS servers and hosts that mount NFSv3 shares (NFSv4-only mounts keep working). Parameter REMEDY_SUDO chooses how the remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY these exact commands without a password: lea ALL=(root) NOPASSWD: /bin/systemctl mask --now rpcbind.socket, /bin/systemctl mask --now rpcbind.service",
   "active": true,
   "category": "system_hardening",
   "cycle": 3600,
@@ -34,10 +34,24 @@
         "label": "rpcbind running"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; $s systemctl mask --now rpcbind.socket >/dev/null 2>&1; $s systemctl mask --now rpcbind.service >/dev/null 2>&1",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:CIS",
     "std:CIS_Controls_v8:4.8",

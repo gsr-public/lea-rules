@@ -1,7 +1,7 @@
 {
   "uid": "c4e1b7d2-5a93-4f6e-9b08-3d72e6a1f5c9",
   "name": "NTFS Filesystem Modules Not Loaded",
-  "description": "Ensures the NTFS filesystem kernel modules ntfs (legacy driver) and ntfs3 are not loaded (checked in the first column of /proc/modules). Unused filesystem drivers add kernel attack surface that can be reached by mounting a crafted image or removable medium. CVE-2026-143338 (CVSS 7.8, Red Hat: Important) is an out-of-bounds write in the kernel NTFS driver: corrupted attribute headers in a crafted NTFS image can corrupt kernel memory when the volume is mounted or processed, leading to denial of service or possible privilege escalation. CVE-2026-142830 (CVSS 7.8) is a use-after-free in the legacy ntfs driver (fs/ntfs): when extending $MFT fails, the undo path rebuilds mapping pairs from a stale runlist pointer. The ntfs3 driver is a separate implementation that does not contain that code, but it parses the same untrusted on-disk format; each loaded module is reported as its own finding. Exposure is mainly on hosts that mount untrusted removable media or disk images. Limits: a module that is not loaded can still be autoloaded when an NTFS volume is mounted, so this rule shows current exposure, not that autoloading is blocked; a driver compiled into the kernel is not detected; the kernel version is not checked, and only the patched kernel from the vendor errata, followed by a reboot, fixes these flaws. To mitigate, block autoloading with 'install ntfs /bin/true' and 'install ntfs3 /bin/true' in /etc/modprobe.d/disable-ntfs.conf and unload the modules. Hosts that need to read or write NTFS volumes (dual-boot desktops, data exchange with Windows media) fail; exclude them or accept the finding and install the patched kernel.\nRequired sudo rule (remedy only): allow user lea to run ONLY this exact command without a password: lea ALL=(root) NOPASSWD: /sbin/modprobe -r ntfs ntfs3",
+  "description": "Ensures the NTFS filesystem kernel modules ntfs (legacy driver) and ntfs3 are not loaded (checked in the first column of /proc/modules). Unused filesystem drivers add kernel attack surface that can be reached by mounting a crafted image or removable medium. CVE-2026-143338 (CVSS 7.8, Red Hat: Important) is an out-of-bounds write in the kernel NTFS driver: corrupted attribute headers in a crafted NTFS image can corrupt kernel memory when the volume is mounted or processed, leading to denial of service or possible privilege escalation. CVE-2026-142830 (CVSS 7.8) is a use-after-free in the legacy ntfs driver (fs/ntfs): when extending $MFT fails, the undo path rebuilds mapping pairs from a stale runlist pointer. The ntfs3 driver is a separate implementation that does not contain that code, but it parses the same untrusted on-disk format; each loaded module is reported as its own finding. Exposure is mainly on hosts that mount untrusted removable media or disk images. Limits: a module that is not loaded can still be autoloaded when an NTFS volume is mounted, so this rule shows current exposure, not that autoloading is blocked; a driver compiled into the kernel is not detected; the kernel version is not checked, and only the patched kernel from the vendor errata, followed by a reboot, fixes these flaws. To mitigate, block autoloading with 'install ntfs /bin/true' and 'install ntfs3 /bin/true' in /etc/modprobe.d/disable-ntfs.conf and unload the modules. Hosts that need to read or write NTFS volumes (dual-boot desktops, data exchange with Windows media) fail; exclude them or accept the finding and install the patched kernel. The remedy unloads the modules (modprobe -r ntfs ntfs3); it fails while a module is in use and does not block autoloading (add install <module> /bin/false lines for ntfs, ntfs3 in /etc/modprobe.d). Parameter REMEDY_SUDO chooses how the remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY this exact command without a password: lea ALL=(root) NOPASSWD: /sbin/modprobe -r ntfs ntfs3",
   "active": true,
   "category": "kernel_security",
   "cycle": 3600,
@@ -52,7 +52,7 @@
     ],
     "_remedy": [
       {
-        "command": "modprobe -r ntfs ntfs3",
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; $s modprobe -r ntfs ntfs3",
         "system": [
           "Linux"
         ],
@@ -61,7 +61,13 @@
     ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:CIS",
     "std:CIS_Controls_v8:4.8",

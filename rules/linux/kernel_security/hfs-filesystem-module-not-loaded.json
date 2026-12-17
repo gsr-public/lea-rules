@@ -1,7 +1,7 @@
 {
   "uid": "1e11d3b5-6515-436e-9371-76049ec196cb",
   "name": "HFS Filesystem Module Not Loaded",
-  "description": "Ensures the hfs filesystem kernel module is not loaded (checked in /proc/modules). Unused filesystem drivers add kernel attack surface that can be reached by mounting crafted media. A driver compiled into the kernel is not detected.\nRequired sudo rule (remedy only): allow user lea to run ONLY this exact command without a password: lea ALL=(root) NOPASSWD: /sbin/modprobe -r hfs",
+  "description": "Ensures the hfs filesystem kernel module is not loaded (checked in /proc/modules). Unused filesystem drivers add kernel attack surface that can be reached by mounting crafted media. A driver compiled into the kernel is not detected. The remedy unloads the module (modprobe -r hfs); it fails while the module is in use and does not block autoloading (add an install hfs /bin/false line in /etc/modprobe.d). Parameter REMEDY_SUDO chooses how the remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY this exact command without a password: lea ALL=(root) NOPASSWD: /sbin/modprobe -r hfs",
   "active": true,
   "category": "kernel_security",
   "cycle": 3600,
@@ -36,7 +36,7 @@
     ],
     "_remedy": [
       {
-        "command": "modprobe -r hfs 2>/dev/null",
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; $s modprobe -r hfs 2>/dev/null",
         "system": [
           "Linux"
         ],
@@ -45,7 +45,13 @@
     ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:CIS",
     "std:CIS_Controls_v8:4.8",

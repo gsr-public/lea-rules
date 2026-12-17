@@ -1,7 +1,7 @@
 {
   "uid": "aaacc285-f14b-494b-812f-4e0ad37fad01",
   "name": "DNS Server (BIND) Not Running",
-  "description": "Ensures the BIND DNS server (named) is not running (process names read from /proc/*/comm).",
+  "description": "Ensures the BIND DNS server (named) is not running (process names read from /proc/*/comm). The remedy stops and disables named.service, named-chroot.service and bind9.service (units that do not exist are skipped), but does nothing while /etc/resolv.conf points at 127.0.0.1, 127.0.1.1 or ::1, so a host that uses its own BIND as resolver keeps resolving names. Hosts that serve DNS (including FreeIPA servers with integrated DNS) must be excluded from this rule (for example with LEA groups) before the remedy is enabled: it does not check the host's role, and stopping the service there breaks name resolution for every client that uses it. Parameter REMEDY_SUDO chooses how the remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY these exact commands without a password: lea ALL=(root) NOPASSWD: /bin/systemctl stop named.service, /bin/systemctl disable named.service, /bin/systemctl stop named-chroot.service, /bin/systemctl disable named-chroot.service, /bin/systemctl stop bind9.service, /bin/systemctl disable bind9.service",
   "active": true,
   "category": "network_security",
   "cycle": 3600,
@@ -34,10 +34,24 @@
         "label": "BIND DNS server running"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; if grep -Eqs '^[[:space:]]*nameserver[[:space:]]+(127\\.0\\.0\\.1|127\\.0\\.1\\.1|::1)[[:space:]]*$' /etc/resolv.conf; then :; else $s systemctl stop named.service >/dev/null 2>&1; $s systemctl disable named.service >/dev/null 2>&1; $s systemctl stop named-chroot.service >/dev/null 2>&1; $s systemctl disable named-chroot.service >/dev/null 2>&1; $s systemctl stop bind9.service >/dev/null 2>&1; $s systemctl disable bind9.service >/dev/null 2>&1; fi",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:CIS",
     "std:CIS_Controls_v8:4.8",

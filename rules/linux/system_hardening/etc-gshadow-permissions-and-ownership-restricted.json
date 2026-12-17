@@ -1,7 +1,7 @@
 {
   "uid": "9ab5950d-aa13-4dad-b723-d81732c17728",
   "name": "/etc/gshadow Permissions and Ownership Restricted",
-  "description": "Verifies that /etc/gshadow is owned by root, group root or shadow, and has mode 0, 400, 440, 600 or 640. stat reads metadata only, so no privileges are needed. A host without /etc/gshadow (for example SLES) is reported as Could not check.",
+  "description": "Verifies that /etc/gshadow is owned by root, group root or shadow, and has mode 0, 400, 440, 600 or 640. stat reads metadata only, so no privileges are needed. A host without /etc/gshadow (for example SLES) is reported as Could not check. The remedy makes /etc/gshadow owned by root (group root unless it is already shadow) and removes execute, group write and all other access. Parameter REMEDY_SUDO chooses how the remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY these exact commands without a password: lea ALL=(root) NOPASSWD: /bin/chown root /etc/gshadow, /bin/chown root\\:root /etc/gshadow, /bin/chmod u+r-xs\\,g-wxs\\,o-rwxt /etc/gshadow",
   "active": true,
   "category": "system_hardening",
   "cycle": 3600,
@@ -31,10 +31,24 @@
         "label": "/etc/gshadow permissions or ownership too open"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; if [ -f /etc/gshadow ]; then case $(stat -c %G /etc/gshadow) in root|shadow) $s chown root /etc/gshadow ;; *) $s chown root:root /etc/gshadow ;; esac && $s chmod u+r-xs,g-wxs,o-rwxt /etc/gshadow; fi",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:CIS",
     "std:CIS_Controls_v8:3.3",

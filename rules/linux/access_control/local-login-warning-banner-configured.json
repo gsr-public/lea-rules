@@ -1,7 +1,7 @@
 {
   "uid": "16f56c91-42b8-4fe8-899b-d6dadce5e294",
   "name": "Local Login Warning Banner Configured",
-  "description": "Ensures /etc/issue contains a non-empty warning banner shown before local login, providing the system-use notification required by many policies.",
+  "description": "Ensures /etc/issue contains a non-empty warning banner shown before local login, providing the system-use notification required by many policies. The remedy writes the neutral text 'Authorized users only. All activity may be monitored and reported.' to /etc/issue (replacing a symbolic link); sites can replace it with their own banner. Parameter REMEDY_SUDO chooses how the remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY these exact commands without a password: lea ALL=(root) NOPASSWD: /bin/rm -f /etc/issue, /usr/bin/tee /etc/issue, /bin/chmod 644 /etc/issue",
   "active": true,
   "category": "access_control",
   "cycle": 3600,
@@ -31,10 +31,24 @@
         "label": "Local login warning banner missing"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; [ -L /etc/issue ] && $s rm -f /etc/issue; printf '%s\\n' 'Authorized users only. All activity may be monitored and reported.' | $s tee /etc/issue >/dev/null && $s chmod 644 /etc/issue",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:NIST_800-53:AC-8",
     "std:ISO27001:A.5.10",

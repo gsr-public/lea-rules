@@ -1,7 +1,7 @@
 {
   "uid": "dd6628e1-f491-4542-806b-e3f733903c13",
   "name": "QFQ Packet Scheduler Module Not Loaded",
-  "description": "Ensures the QFQ (Quick Fair Queueing) traffic control scheduler module sch_qfq is not loaded (checked in /proc/modules). sch_qfq has a history of use-after-free flaws that a local user can use for privilege escalation, most recently CVE-2026-99688 (CVSS 7.8), and earlier CVE-2023-4921 and CVE-2025-38477; where unprivileged user namespaces are allowed, any local user can configure qdiscs and load the module. Red Hat recommends blocking the module as a mitigation: add 'install sch_qfq /bin/true' to a file in /etc/modprobe.d. A driver compiled into the kernel is not detected. Hosts whose traffic shaping uses QFQ fail; exclude them and install the patched kernel from the vendor errata.\nRequired sudo rule (remedy only): allow user lea to run ONLY this exact command without a password: lea ALL=(root) NOPASSWD: /sbin/modprobe -r sch_qfq",
+  "description": "Ensures the QFQ (Quick Fair Queueing) traffic control scheduler module sch_qfq is not loaded (checked in /proc/modules). sch_qfq has a history of use-after-free flaws that a local user can use for privilege escalation, most recently CVE-2026-99688 (CVSS 7.8), and earlier CVE-2023-4921 and CVE-2025-38477; where unprivileged user namespaces are allowed, any local user can configure qdiscs and load the module. Red Hat recommends blocking the module as a mitigation: add 'install sch_qfq /bin/true' to a file in /etc/modprobe.d. A driver compiled into the kernel is not detected. Hosts whose traffic shaping uses QFQ fail; exclude them and install the patched kernel from the vendor errata. The remedy unloads the module (modprobe -r sch_qfq); it fails while the module is in use and does not block autoloading (add an install sch_qfq /bin/false line in /etc/modprobe.d). Parameter REMEDY_SUDO chooses how the remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY this exact command without a password: lea ALL=(root) NOPASSWD: /sbin/modprobe -r sch_qfq",
   "active": true,
   "category": "kernel_security",
   "cycle": 3600,
@@ -36,7 +36,7 @@
     ],
     "_remedy": [
       {
-        "command": "modprobe -r sch_qfq 2>/dev/null",
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; $s modprobe -r sch_qfq 2>/dev/null",
         "system": [
           "Linux"
         ],
@@ -45,7 +45,13 @@
     ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:CIS",
     "std:CIS_Controls_v8:4.8",

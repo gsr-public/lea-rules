@@ -1,7 +1,7 @@
 {
   "uid": "18c6dd56-7b76-4271-997e-b33ef3eef2b8",
   "name": "mDNS Responder Not Listening on Servers",
-  "description": "Ensures nothing listens for an mDNS responder (Avahi or systemd-resolved) on UDP port 5353; assign to servers only. Reads the raw kernel socket tables /proc/net/udp and /proc/net/udp6 (state 07 = unconnected UDP socket).",
+  "description": "Ensures nothing listens for an mDNS responder (Avahi or systemd-resolved) on UDP port 5353; assign to servers only. Reads the raw kernel socket tables /proc/net/udp and /proc/net/udp6 (state 07 = unconnected UDP socket). The remedy stops and masks avahi-daemon.socket and avahi-daemon.service (systemctl unmask reverts it), writes /etc/systemd/resolved.conf.d/60-lea-mdns.conf with MulticastDNS=no and restarts systemd-resolved if it is running (name resolution pauses for a moment). .local name resolution and mDNS service discovery stop. Other programs listening on port 5353 (for example web browsers) are not stopped. Parameter REMEDY_SUDO chooses how the remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY these exact commands without a password: lea ALL=(root) NOPASSWD: /bin/systemctl mask --now avahi-daemon.socket, /bin/systemctl mask --now avahi-daemon.service, /bin/mkdir -p /etc/systemd/resolved.conf.d, /usr/bin/tee /etc/systemd/resolved.conf.d/60-lea-mdns.conf, /bin/systemctl try-restart systemd-resolved.service",
   "active": true,
   "category": "network_security",
   "cycle": 3600,
@@ -34,10 +34,24 @@
         "label": "mDNS responder listening"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; $s systemctl mask --now avahi-daemon.socket >/dev/null 2>&1; $s systemctl mask --now avahi-daemon.service >/dev/null 2>&1; $s mkdir -p /etc/systemd/resolved.conf.d; printf '[Resolve]\\nMulticastDNS=no\\n' | $s tee /etc/systemd/resolved.conf.d/60-lea-mdns.conf >/dev/null; $s systemctl try-restart systemd-resolved.service >/dev/null 2>&1",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:CIS",
     "std:CIS_Controls_v8:4.4",

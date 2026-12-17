@@ -1,7 +1,7 @@
 {
   "uid": "3c5631d8-dd8e-4dbc-bfe5-d80969a8846d",
   "name": "Audit Rules Track File Deletion and Renaming",
-  "description": "Ensures the audit rules record unlink, unlinkat, rename and renameat system calls by users, so deletion of evidence or data is traceable.\nRequired sudo rule: allow user lea to run ONLY this exact command without a password: lea ALL=(root) NOPASSWD: /bin/cat /etc/audit/audit.rules /etc/audit/rules.d/*.rules",
+  "description": "Ensures the audit rules record unlink, unlinkat, rename and renameat system calls by users, so deletion of evidence or data is traceable. The remedy writes /etc/audit/rules.d/50-lea-delete.rules with the CIS unlink/rename rules for users with auid>=1000 (-F arch=b64 and -F arch=b32) on x86_64, or the unlinkat, renameat and renameat2 rules (b64) on aarch64, and loads it with auditctl -R; it does not rewrite /etc/audit/audit.rules or touch other rules. It changes nothing on other architectures or when auditd is not installed (no /etc/audit/rules.d). With an immutable audit configuration (-e 2) the new rules take effect after the next reboot. Parameter REMEDY_SUDO chooses how the remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing.\nRequired sudo rule: allow user lea to run ONLY this exact command without a password: lea ALL=(root) NOPASSWD: /bin/cat /etc/audit/audit.rules /etc/audit/rules.d/*.rules\nCaveat: with REMEDY_SUDO set to yes, the tee entry lets the agent write any audit rules to /etc/audit/rules.d/50-lea-delete.rules (for example -D or -e 0), which can switch auditing off; sites that rely on audit integrity should prefer an agent running as root.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY these exact commands without a password: lea ALL=(root) NOPASSWD: /usr/bin/test -d /etc/audit/rules.d, /usr/bin/tee /etc/audit/rules.d/50-lea-delete.rules, /bin/chmod 0640 /etc/audit/rules.d/50-lea-delete.rules, /sbin/auditctl -R /etc/audit/rules.d/50-lea-delete.rules",
   "active": true,
   "category": "audit",
   "cycle": 3600,
@@ -31,10 +31,24 @@
         "label": "File deletion and renaming not audited"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; if $s test -d /etc/audit/rules.d; then case \"$(uname -m)\" in x86_64) printf '%s\\n' '-a always,exit -F arch=b64 -S rename,unlink,unlinkat,renameat -F auid>=1000 -F auid!=unset -k delete' '-a always,exit -F arch=b32 -S rename,unlink,unlinkat,renameat -F auid>=1000 -F auid!=unset -k delete' | $s tee /etc/audit/rules.d/50-lea-delete.rules >/dev/null;; aarch64) printf '%s\\n' '-a always,exit -F arch=b64 -S unlinkat,renameat,renameat2 -F auid>=1000 -F auid!=unset -k delete' | $s tee /etc/audit/rules.d/50-lea-delete.rules >/dev/null;; *) false;; esac && $s chmod 0640 /etc/audit/rules.d/50-lea-delete.rules && { $s auditctl -R /etc/audit/rules.d/50-lea-delete.rules >/dev/null 2>&1 || true; }; fi",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:CIS",
     "std:CIS_Controls_v8:8.2",

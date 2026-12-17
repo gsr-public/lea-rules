@@ -1,7 +1,7 @@
 {
   "uid": "2c82f75b-ee0b-4bfc-8d0e-4b12bb79cc38",
   "name": "Journald Log Compression Not Disabled",
-  "description": "Ensures systemd-journald compression is not turned off (Compress=no), so large journal entries are compressed and more history fits in the configured space. Compression is on by default.",
+  "description": "Ensures systemd-journald compression is not turned off (Compress=no), so large journal entries are compressed and more history fits in the configured space. Compression is on by default. The remedy changes Compress=no (or false or 0) to Compress=yes in /etc/systemd/journald.conf and restarts systemd-journald. Drop-ins that disable compression are not changed and keep the check failing. Parameter REMEDY_SUDO chooses how the remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY these exact commands without a password: lea ALL=(root) NOPASSWD: /usr/bin/tee /etc/systemd/journald.conf, /bin/systemctl restart systemd-journald",
   "active": true,
   "category": "audit",
   "cycle": 3600,
@@ -31,10 +31,24 @@
         "label": "Journald log compression disabled"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; if [ -f /etc/systemd/journald.conf ] && grep -Eiq '^[ \\t]*Compress[ \\t]*=[ \\t]*(no|false|0)\\b' /etc/systemd/journald.conf; then c=$(sed -E 's/^([ \\t]*)Compress[ \\t]*=[ \\t]*(no|false|0)\\b/\\1Compress=yes/I' /etc/systemd/journald.conf) && printf '%s\\n' \"$c\" | $s tee /etc/systemd/journald.conf >/dev/null; fi; $s systemctl restart systemd-journald >/dev/null 2>&1",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:NIST_800-53:AU-4",
     "std:NIST_800-53:AU-11",

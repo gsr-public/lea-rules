@@ -1,7 +1,7 @@
 {
   "uid": "501d385d-8b14-4c62-b734-3a4384f9bc73",
   "name": "Kernel perf_event Access Restricted",
-  "description": "Ensures kernel.perf_event_paranoid is 2 or higher, so unprivileged users cannot use performance events to profile the kernel or other users' processes.\nRequired sudo rule (remedy only): allow user lea to run ONLY this exact command without a password: lea ALL=(root) NOPASSWD: /sbin/sysctl -w kernel.perf_event_paranoid=2",
+  "description": "Ensures kernel.perf_event_paranoid is 2 or higher, so unprivileged users cannot use performance events to profile the kernel or other users' processes. The remedy sets the value at runtime (sysctl -w); persist it in /etc/sysctl.d. Unprivileged users can then profile only their own processes in user space. Parameter REMEDY_SUDO chooses how the remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY this exact command without a password: lea ALL=(root) NOPASSWD: /sbin/sysctl -w kernel.perf_event_paranoid=2",
   "active": true,
   "category": "kernel_security",
   "cycle": 3600,
@@ -33,7 +33,7 @@
     ],
     "_remedy": [
       {
-        "command": "sysctl -w kernel.perf_event_paranoid=2 >/dev/null",
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; $s sysctl -w kernel.perf_event_paranoid=2 >/dev/null",
         "system": [
           "Linux"
         ],
@@ -42,7 +42,13 @@
     ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:CIS",
     "std:CIS_Controls_v8:10.5",

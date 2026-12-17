@@ -1,7 +1,7 @@
 {
   "uid": "f59814e8-4a09-4023-ad13-6a6bbf40693d",
   "name": "nologin Not Listed as a Valid Shell",
-  "description": "Ensures /etc/shells does not list nologin, so tools that check /etc/shells (for example FTP daemons and chsh) do not treat locked service accounts as having a valid login shell.",
+  "description": "Ensures /etc/shells does not list nologin, so tools that check /etc/shells (for example FTP daemons and chsh) do not treat locked service accounts as having a valid login shell. The remedy deletes the nologin lines from /etc/shells. Accounts whose shell is nologin (for example FTP-only users) can then no longer log in to services that require a shell listed in /etc/shells, such as vsftpd with pam_shells. Parameter REMEDY_SUDO chooses how the remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY this exact command without a password: lea ALL=(root) NOPASSWD: /bin/sed -i /nologin/d /etc/shells",
   "active": true,
   "category": "identity_management",
   "cycle": 3600,
@@ -34,10 +34,24 @@
         "label": "nologin listed as a valid shell"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; $s sed -i /nologin/d /etc/shells",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:CIS",
     "std:CIS_Controls_v8:5.1",

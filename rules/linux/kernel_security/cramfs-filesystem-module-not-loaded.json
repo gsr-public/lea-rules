@@ -5,7 +5,7 @@
     "CIS - Mounting cramfs Disabled",
     "Cramfs Module Disabled"
   ],
-  "description": "Ensures the cramfs filesystem kernel module is not loaded, reducing attack surface from legacy filesystem drivers. Checks /proc/modules; a driver compiled into the kernel is not detected.\nRequired sudo rule (remedy only): allow user lea to run ONLY this exact command without a password: lea ALL=(root) NOPASSWD: /sbin/modprobe -r cramfs",
+  "description": "Ensures the cramfs filesystem kernel module is not loaded, reducing attack surface from legacy filesystem drivers. Checks /proc/modules; a driver compiled into the kernel is not detected. The remedy unloads the module (modprobe -r cramfs); it fails while the module is in use and does not block autoloading (add an install cramfs /bin/false line in /etc/modprobe.d). Parameter REMEDY_SUDO chooses how the remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY this exact command without a password: lea ALL=(root) NOPASSWD: /sbin/modprobe -r cramfs",
   "active": true,
   "category": "kernel_security",
   "cycle": 3600,
@@ -40,7 +40,7 @@
     ],
     "_remedy": [
       {
-        "command": "modprobe -r cramfs 2>/dev/null",
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; $s modprobe -r cramfs 2>/dev/null",
         "system": [
           "Linux"
         ],
@@ -49,7 +49,13 @@
     ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:CIS",
     "std:CIS_Controls_v8:4.8",

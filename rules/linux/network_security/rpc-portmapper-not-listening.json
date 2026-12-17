@@ -1,7 +1,7 @@
 {
   "uid": "d396e2de-ab1c-420d-a9f6-0932efcabdf7",
   "name": "RPC Portmapper Not Listening",
-  "description": "Ensures nothing listens for the RPC portmapper (rpcbind) on TCP port 111. Reads the raw kernel socket tables /proc/net/tcp and /proc/net/tcp6 (state 0A = LISTEN).",
+  "description": "Ensures nothing listens for the RPC portmapper (rpcbind) on TCP port 111. Reads the raw kernel socket tables /proc/net/tcp and /proc/net/tcp6 (state 0A = LISTEN). The remedy stops and masks rpcbind.socket and rpcbind.service so they are not started again at boot or on demand (systemctl unmask reverts it). NFSv3 servers and clients, NIS and other ONC RPC services need rpcbind: exclude NFS servers and hosts that mount NFSv3 shares (NFSv4-only mounts keep working). A listener other than rpcbind is not stopped. Parameter REMEDY_SUDO chooses how the remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY these exact commands without a password: lea ALL=(root) NOPASSWD: /bin/systemctl mask --now rpcbind.socket, /bin/systemctl mask --now rpcbind.service",
   "active": true,
   "category": "network_security",
   "cycle": 3600,
@@ -34,10 +34,24 @@
         "label": "RPC portmapper listening"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; $s systemctl mask --now rpcbind.socket >/dev/null 2>&1; $s systemctl mask --now rpcbind.service >/dev/null 2>&1",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:CIS",
     "std:CIS_Controls_v8:4.4",

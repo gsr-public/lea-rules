@@ -4,7 +4,7 @@
   "former_names": [
     "Samba SMBv1 Disabled"
   ],
-  "description": "Ensures the Samba configuration does not explicitly enable SMBv1 or NT1 and does not set a minimum protocol lower than SMB2.",
+  "description": "Ensures the Samba configuration does not explicitly enable SMBv1 or NT1 and does not set a minimum protocol lower than SMB2. The remedy comments out every min protocol line the check reports in /etc/samba/smb.conf (backup in /etc/samba/smb.conf.lea.bak, made once), so the Samba default applies (SMB2 since Samba 4.11; older releases still allow SMBv1 by default), then reloads smbd if it runs. Clients and servers that only speak SMBv1 (old printers, scanners, Windows XP/2003) can no longer connect. Parameter REMEDY_SUDO chooses how the remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing. With REMEDY_SUDO set to yes, the sudo rule below lets the agent user write arbitrary content to /etc/samba/smb.conf, which amounts to root on this host, so prefer an agent running as root or leave the remedy off.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY these exact commands without a password: lea ALL=(root) NOPASSWD: /bin/cp -p /etc/samba/smb.conf /etc/samba/smb.conf.lea.bak, /usr/bin/tee /etc/samba/smb.conf, /bin/systemctl try-reload-or-restart smb.service, /bin/systemctl try-reload-or-restart smbd.service",
   "active": true,
   "category": "network_security",
   "cycle": 3600,
@@ -34,10 +34,24 @@
         "label": "Samba SMBv1 allowed"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; [ -e /etc/samba/smb.conf.lea.bak ] || $s cp -p /etc/samba/smb.conf /etc/samba/smb.conf.lea.bak; t=$(mktemp) && sed -E 's/^([[:blank:]]*(server min protocol|min protocol|client min protocol)[[:blank:]]*=[[:blank:]]*(NT1|LANMAN1|LANMAN2|CORE|COREPLUS|SMB1)\\b)/; disabled by LEA: \\1/I' /etc/samba/smb.conf > \"$t\" && $s tee /etc/samba/smb.conf < \"$t\" >/dev/null; rm -f \"$t\"; $s systemctl try-reload-or-restart smb.service >/dev/null 2>&1; $s systemctl try-reload-or-restart smbd.service >/dev/null 2>&1; :",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:CIS",
     "std:CIS_Controls_v8:4.6",

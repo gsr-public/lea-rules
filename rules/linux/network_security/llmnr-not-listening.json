@@ -1,7 +1,7 @@
 {
   "uid": "e00dac39-d134-4f49-bc93-aeb0d89bf569",
   "name": "LLMNR Not Listening",
-  "description": "Ensures nothing listens for LLMNR on UDP port 5355; LLMNR responses are easily spoofed to capture credentials. Reads the raw kernel socket tables /proc/net/udp and /proc/net/udp6 (state 07 = unconnected UDP socket).",
+  "description": "Ensures nothing listens for LLMNR on UDP port 5355; LLMNR responses are easily spoofed to capture credentials. Reads the raw kernel socket tables /proc/net/udp and /proc/net/udp6 (state 07 = unconnected UDP socket). The remedy writes /etc/systemd/resolved.conf.d/60-lea-llmnr.conf with LLMNR=no and restarts systemd-resolved if it is running (name resolution pauses for a moment); it turns off LLMNR on every interface. A listener other than systemd-resolved is not stopped. Parameter REMEDY_SUDO chooses how the remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY these exact commands without a password: lea ALL=(root) NOPASSWD: /bin/mkdir -p /etc/systemd/resolved.conf.d, /usr/bin/tee /etc/systemd/resolved.conf.d/60-lea-llmnr.conf, /bin/systemctl try-restart systemd-resolved.service",
   "active": true,
   "category": "network_security",
   "cycle": 3600,
@@ -34,10 +34,24 @@
         "label": "LLMNR listening"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; $s mkdir -p /etc/systemd/resolved.conf.d; printf '[Resolve]\\nLLMNR=no\\n' | $s tee /etc/systemd/resolved.conf.d/60-lea-llmnr.conf >/dev/null; $s systemctl try-restart systemd-resolved.service >/dev/null 2>&1",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:CIS",
     "std:CIS_Controls_v8:4.4",

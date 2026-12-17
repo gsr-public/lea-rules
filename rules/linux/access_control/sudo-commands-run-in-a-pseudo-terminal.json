@@ -1,7 +1,7 @@
 {
   "uid": "8941746d-add1-45bb-932f-4e15303fc838",
   "name": "Sudo Commands Run in a Pseudo-Terminal",
-  "description": "Ensures sudoers sets 'Defaults use_pty', so commands run through sudo cannot keep running in the background and inject input into the user's terminal after sudo exits. sudo 1.9.14 and later enable use_pty by default; on those versions this rule documents the setting explicitly.\nRequired sudo rule: allow user lea to run ONLY this exact command without a password: lea ALL=(root) NOPASSWD: /bin/cat /etc/sudoers /etc/sudoers.d/*",
+  "description": "Ensures sudoers sets 'Defaults use_pty', so commands run through sudo cannot keep running in the background and inject input into the user's terminal after sudo exits. sudo 1.9.14 and later enable use_pty by default; on those versions this rule documents the setting explicitly. The remedy writes Defaults use_pty to /etc/sudoers.d/60-lea-use-pty after checking it with visudo (through the temporary file /etc/sudoers.d/.lea-tmp, which sudo ignores), and only when /etc/sudoers includes /etc/sudoers.d. Commands run through sudo then get their own pseudo-terminal, which can affect scripts that pass open file descriptors or start background jobs through sudo. Parameter REMEDY_SUDO chooses how the remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing. With REMEDY_SUDO set to yes, the sudo rule below effectively grants the agent root: write access to /etc/sudoers.d/.lea-tmp and installing it into /etc/sudoers.d let it add any sudoers entry. Prefer running this remedy with an agent that runs as root, or leave it disabled.\nRequired sudo rule: allow user lea to run ONLY this exact command without a password: lea ALL=(root) NOPASSWD: /bin/cat /etc/sudoers /etc/sudoers.d/*\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY these exact commands without a password: lea ALL=(root) NOPASSWD: /bin/cat /etc/sudoers, /usr/bin/tee /etc/sudoers.d/.lea-tmp, /usr/sbin/visudo -cqf /etc/sudoers.d/.lea-tmp, /usr/bin/install -m 0440 -o root -g root /etc/sudoers.d/.lea-tmp /etc/sudoers.d/60-lea-use-pty, /bin/rm -f /etc/sudoers.d/.lea-tmp",
   "active": true,
   "category": "access_control",
   "cycle": 3600,
@@ -31,10 +31,24 @@
         "label": "Sudo commands not run in a pseudo-terminal"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; if $s cat /etc/sudoers | grep -Eq '^[ \\t]*[@#]includedir[ \\t]+/etc/sudoers\\.d/?[ \\t]*$'; then printf 'Defaults use_pty\\n' | $s tee /etc/sudoers.d/.lea-tmp >/dev/null && $s visudo -cqf /etc/sudoers.d/.lea-tmp && $s install -m 0440 -o root -g root /etc/sudoers.d/.lea-tmp /etc/sudoers.d/60-lea-use-pty; $s rm -f /etc/sudoers.d/.lea-tmp; fi",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:CIS",
     "std:CIS_Controls_v8:5.4",

@@ -1,7 +1,7 @@
 {
   "uid": "facb1058-c522-4215-934e-f4185332e80f",
   "name": "Local Package Signature Verification Enforced (localpkg_gpgcheck)",
-  "description": "Ensures dnf/yum verify the signatures of local package files as well (localpkg_gpgcheck=1), so unsigned RPMs copied to the host cannot be installed silently.",
+  "description": "Ensures dnf/yum verify the signatures of local package files as well (localpkg_gpgcheck=1), so unsigned RPMs copied to the host cannot be installed silently. The remedy sets localpkg_gpgcheck=1 in /etc/dnf/dnf.conf (or /etc/yum.conf, replacing a 0/false/no value in either file), so installing an unsigned local RPM then fails until its signing key is imported or the check is skipped for that install. Parameter REMEDY_SUDO chooses how the remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY these exact commands without a password: lea ALL=(root) NOPASSWD: /bin/sed -i --follow-symlinks -E s/^\\[\\[\\:space\\:\\]\\]\\*localpkg_gpgcheck\\[\\[\\:space\\:\\]\\]\\*\\=\\[\\[\\:space\\:\\]\\]\\*(0|false|no)\\\\b.\\*/localpkg_gpgcheck\\=1/I /etc/dnf/dnf.conf, /bin/sed -i --follow-symlinks -E s/^\\[\\[\\:space\\:\\]\\]\\*localpkg_gpgcheck\\[\\[\\:space\\:\\]\\]\\*\\=\\[\\[\\:space\\:\\]\\]\\*(0|false|no)\\\\b.\\*/localpkg_gpgcheck\\=1/I /etc/yum.conf, /bin/sed -i --follow-symlinks /^\\\\\\[main\\\\\\]/a\\ localpkg_gpgcheck\\=1 /etc/dnf/dnf.conf, /usr/bin/tee -a /etc/dnf/dnf.conf, /bin/sed -i --follow-symlinks /^\\\\\\[main\\\\\\]/a\\ localpkg_gpgcheck\\=1 /etc/yum.conf, /usr/bin/tee -a /etc/yum.conf (sudoers needs the backslashes shown before , : = * [ ] and \\ characters)",
   "active": true,
   "category": "integrity",
   "cycle": 3600,
@@ -52,10 +52,33 @@
         "label": "Local package signature check not enforced"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; if [ -f /etc/dnf/dnf.conf ]; then $s sed -i --follow-symlinks -E 's/^[[:space:]]*localpkg_gpgcheck[[:space:]]*=[[:space:]]*(0|false|no)\\b.*/localpkg_gpgcheck=1/I' /etc/dnf/dnf.conf; fi; if [ -f /etc/yum.conf ]; then $s sed -i --follow-symlinks -E 's/^[[:space:]]*localpkg_gpgcheck[[:space:]]*=[[:space:]]*(0|false|no)\\b.*/localpkg_gpgcheck=1/I' /etc/yum.conf; fi; if [ -f /etc/dnf/dnf.conf ]; then if ! grep -Eqi '^[[:space:]]*localpkg_gpgcheck[[:space:]]*=[[:space:]]*(1|true|yes)\\b' /etc/dnf/dnf.conf; then if grep -q '^\\[main\\]' /etc/dnf/dnf.conf; then $s sed -i --follow-symlinks '/^\\[main\\]/a localpkg_gpgcheck=1' /etc/dnf/dnf.conf; else printf '[main]\\nlocalpkg_gpgcheck=1\\n' | $s tee -a /etc/dnf/dnf.conf >/dev/null; fi; fi; elif [ -f /etc/yum.conf ]; then if ! grep -Eqi '^[[:space:]]*localpkg_gpgcheck[[:space:]]*=[[:space:]]*(1|true|yes)\\b' /etc/yum.conf; then if grep -q '^\\[main\\]' /etc/yum.conf; then $s sed -i --follow-symlinks '/^\\[main\\]/a localpkg_gpgcheck=1' /etc/yum.conf; else printf '[main]\\nlocalpkg_gpgcheck=1\\n' | $s tee -a /etc/yum.conf >/dev/null; fi; fi; fi",
+        "system": [
+          "Linux"
+        ],
+        "distribution": [
+          "Red Hat Enterprise Linux",
+          "CentOS Linux",
+          "CentOS Stream",
+          "Fedora Linux",
+          "Oracle Linux Server",
+          "Amazon Linux",
+          "Rocky Linux",
+          "AlmaLinux"
+        ]
+      }
+    ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:CIS",
     "std:CIS_Controls_v8:2.5",

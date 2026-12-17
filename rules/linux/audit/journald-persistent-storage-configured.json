@@ -1,7 +1,7 @@
 {
   "uid": "b1f8ad07-299b-4feb-b22c-acfd1599ce5e",
   "name": "Journald Persistent Storage Configured",
-  "description": "Ensures systemd-journald is configured with Storage=persistent so logs survive a reboot, and that no drop-in sets Storage=volatile or none.",
+  "description": "Ensures systemd-journald is configured with Storage=persistent so logs survive a reboot, and that no drop-in sets Storage=volatile or none. The remedy writes Storage=persistent to /etc/systemd/journald.conf.d/60-lea-storage.conf, comments out a Storage=volatile or none line in /etc/systemd/journald.conf and restarts systemd-journald. Journals are then kept in /var/log/journal (up to SystemMaxUse, by default 10% of the file system). Other drop-ins that set volatile or none are not changed and keep the check failing. Parameter REMEDY_SUDO chooses how the remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY these exact commands without a password: lea ALL=(root) NOPASSWD: /bin/mkdir -p /etc/systemd/journald.conf.d, /usr/bin/tee /etc/systemd/journald.conf.d/60-lea-storage.conf, /usr/bin/tee /etc/systemd/journald.conf, /bin/systemctl restart systemd-journald",
   "active": true,
   "category": "audit",
   "cycle": 3600,
@@ -34,10 +34,24 @@
         "label": "Journald persistent storage not configured"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; $s mkdir -p /etc/systemd/journald.conf.d && printf '[Journal]\\nStorage=persistent\\n' | $s tee /etc/systemd/journald.conf.d/60-lea-storage.conf >/dev/null; if [ -f /etc/systemd/journald.conf ] && grep -Eiq '^[ \\t]*Storage[ \\t]*=[ \\t]*(volatile|none)\\b' /etc/systemd/journald.conf; then c=$(sed -E 's/^[ \\t]*Storage[ \\t]*=[ \\t]*(volatile|none)\\b/#&/I' /etc/systemd/journald.conf) && printf '%s\\n' \"$c\" | $s tee /etc/systemd/journald.conf >/dev/null; fi; $s systemctl restart systemd-journald >/dev/null 2>&1",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:CIS",
     "std:CIS_Controls_v8:8.2",

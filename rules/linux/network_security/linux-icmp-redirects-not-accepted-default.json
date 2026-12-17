@@ -1,7 +1,7 @@
 {
   "uid": "1e29b4db-8a40-46f6-a210-a2695dd8a483",
   "name": "Linux ICMP Redirects Not Accepted (Default)",
-  "description": "Ensures new interfaces do not accept ICMP redirects: net.ipv4.conf.default.accept_redirects, net.ipv4.conf.default.secure_redirects and net.ipv6.conf.default.accept_redirects must all be 0.",
+  "description": "Ensures new interfaces do not accept ICMP redirects: net.ipv4.conf.default.accept_redirects, net.ipv4.conf.default.secure_redirects and net.ipv6.conf.default.accept_redirects must all be 0. The remedy sets the three values at runtime (a host without IPv6 reports the missing IPv6 key on stderr); persist them in /etc/sysctl.d. Parameter REMEDY_SUDO chooses how the remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY this exact command without a password: lea ALL=(root) NOPASSWD: /sbin/sysctl -w net.ipv4.conf.default.accept_redirects=0 net.ipv4.conf.default.secure_redirects=0 net.ipv6.conf.default.accept_redirects=0",
   "active": true,
   "category": "network_security",
   "cycle": 3600,
@@ -31,10 +31,24 @@
         "label": "ICMP redirects accepted (default)"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; $s sysctl -w net.ipv4.conf.default.accept_redirects=0 net.ipv4.conf.default.secure_redirects=0 net.ipv6.conf.default.accept_redirects=0 >/dev/null",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:CIS",
     "std:CIS_Controls_v8:4.1",

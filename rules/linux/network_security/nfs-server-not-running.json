@@ -1,7 +1,7 @@
 {
   "uid": "296abc1c-64c6-4437-8e06-7ec80a8f5473",
   "name": "NFS Server Not Running",
-  "description": "Ensures an NFS server (nfsd kernel threads or rpc.mountd) is not running (process names read from /proc/*/comm).",
+  "description": "Ensures an NFS server (nfsd kernel threads or rpc.mountd) is not running (process names read from /proc/*/comm). The remedy stops and disables the NFS server (nfs-server.service, its Debian name nfs-kernel-server.service, and nfs-mountd.service; units that do not exist are skipped), which stops the nfsd kernel threads and rpc.mountd. Hosts that serve NFS exports must be excluded from this rule (for example with LEA groups) before the remedy is enabled: it does not check the host's role, and stopping the service there makes every client's mounts of those exports hang or fail. Parameter REMEDY_SUDO chooses how the remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY these exact commands without a password: lea ALL=(root) NOPASSWD: /bin/systemctl stop nfs-server.service, /bin/systemctl disable nfs-server.service, /bin/systemctl stop nfs-kernel-server.service, /bin/systemctl disable nfs-kernel-server.service, /bin/systemctl stop nfs-mountd.service, /bin/systemctl disable nfs-mountd.service",
   "active": true,
   "category": "network_security",
   "cycle": 3600,
@@ -34,10 +34,24 @@
         "label": "NFS server running"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; $s systemctl stop nfs-server.service >/dev/null 2>&1; $s systemctl disable nfs-server.service >/dev/null 2>&1; $s systemctl stop nfs-kernel-server.service >/dev/null 2>&1; $s systemctl disable nfs-kernel-server.service >/dev/null 2>&1; $s systemctl stop nfs-mountd.service >/dev/null 2>&1; $s systemctl disable nfs-mountd.service >/dev/null 2>&1",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:CIS",
     "std:CIS_Controls_v8:4.8",

@@ -1,7 +1,7 @@
 {
   "uid": "4aae1961-a805-409f-bf66-7188fb98e2c4",
   "name": "SNMP Not Listening on UDP",
-  "description": "Ensures nothing listens for an SNMP agent on UDP port 161; SNMP v1/v2c community strings travel in clear text. Reads the raw kernel socket tables /proc/net/udp and /proc/net/udp6 (state 07 = unconnected UDP socket).",
+  "description": "Ensures nothing listens for an SNMP agent on UDP port 161; SNMP v1/v2c community strings travel in clear text. Reads the raw kernel socket tables /proc/net/udp and /proc/net/udp6 (state 07 = unconnected UDP socket). The remedy stops and disables snmpd.service; another SNMP agent listening on port 161 is not stopped. Hosts that serve monitoring over SNMP (hosts polled by an SNMP monitoring system) must be excluded from this rule (for example with LEA groups) before the remedy is enabled: it does not check the host's role, and stopping the service there makes them appear down in monitoring. Parameter REMEDY_SUDO chooses how the remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY these exact commands without a password: lea ALL=(root) NOPASSWD: /bin/systemctl stop snmpd.service, /bin/systemctl disable snmpd.service",
   "active": true,
   "category": "network_security",
   "cycle": 3600,
@@ -34,10 +34,24 @@
         "label": "SNMP listening on UDP"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; $s systemctl stop snmpd.service >/dev/null 2>&1; $s systemctl disable snmpd.service >/dev/null 2>&1",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:CIS",
     "std:CIS_Controls_v8:4.6",

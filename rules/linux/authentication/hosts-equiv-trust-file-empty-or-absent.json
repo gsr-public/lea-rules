@@ -1,7 +1,7 @@
 {
   "uid": "8999a1a7-8b85-409e-bb86-0e6a76080edc",
   "name": "hosts.equiv Trust File Empty or Absent",
-  "description": "Ensures /etc/hosts.equiv does not exist or contains no active entries. Entries grant password-less rsh/rlogin trust to whole hosts.",
+  "description": "Ensures /etc/hosts.equiv does not exist or contains no active entries. Entries grant password-less rsh/rlogin trust to whole hosts. The remedy renames /etc/hosts.equiv to /etc/hosts.equiv.lea-disabled, so password-less rsh/rlogin access from the listed hosts stops working. Parameter REMEDY_SUDO chooses how the remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY this exact command without a password: lea ALL=(root) NOPASSWD: /bin/mv -f /etc/hosts.equiv /etc/hosts.equiv.lea-disabled",
   "active": true,
   "category": "authentication",
   "cycle": 3600,
@@ -31,10 +31,24 @@
         "label": "hosts.equiv trust file in use"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; $s mv -f /etc/hosts.equiv /etc/hosts.equiv.lea-disabled",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:NIST_800-53:AC-17",
     "std:NIST_800-53:IA-2",

@@ -1,7 +1,7 @@
 {
   "uid": "300b016a-5be3-4845-9f9e-95d1205ea175",
   "name": "Boot Loader Configuration Permissions Restricted",
-  "description": "Ensures the GRUB configuration (/boot/grub/grub.cfg or /boot/grub2/grub.cfg) is owned by root and readable only by root (mode 600 or 400), so boot parameters and password hashes are not exposed to or changed by other users. stat reads metadata only.",
+  "description": "Ensures the GRUB configuration (/boot/grub/grub.cfg or /boot/grub2/grub.cfg) is owned by root and readable only by root (mode 600 or 400), so boot parameters and password hashes are not exposed to or changed by other users. stat reads metadata only. The remedy sets the existing grub.cfg files to root:root and removes execute, group and other access. update-grub/grub2-mkconfig can write the file again with a wider mode (Debian and Ubuntu use 444) after kernel updates, so the remedy may run again. Parameter REMEDY_SUDO chooses how the remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY these exact commands without a password: lea ALL=(root) NOPASSWD: /bin/chown root\\:root /boot/grub/grub.cfg, /bin/chmod u+r-xs\\,g-rwxs\\,o-rwxt /boot/grub/grub.cfg, /bin/chown root\\:root /boot/grub2/grub.cfg, /bin/chmod u+r-xs\\,g-rwxs\\,o-rwxt /boot/grub2/grub.cfg",
   "active": true,
   "category": "kernel_security",
   "cycle": 3600,
@@ -34,10 +34,24 @@
         "label": "Boot loader config permissions too open"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; if [ -f /boot/grub/grub.cfg ]; then $s chown root:root /boot/grub/grub.cfg && $s chmod u+r-xs,g-rwxs,o-rwxt /boot/grub/grub.cfg; fi; if [ -f /boot/grub2/grub.cfg ]; then $s chown root:root /boot/grub2/grub.cfg && $s chmod u+r-xs,g-rwxs,o-rwxt /boot/grub2/grub.cfg; fi",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:CIS",
     "std:CIS_Controls_v8:3.3",

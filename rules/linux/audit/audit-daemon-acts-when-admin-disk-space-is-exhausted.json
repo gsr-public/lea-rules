@@ -1,7 +1,7 @@
 {
   "uid": "dc04375b-6e51-46b6-88ee-f0489b9b026b",
   "name": "Audit Daemon Acts When Admin Disk Space Is Exhausted",
-  "description": "Ensures admin_space_left_action is single or halt, so the system stops processing rather than continuing without an audit trail.\nRequired sudo rule: allow user lea to run ONLY this exact command without a password: lea ALL=(root) NOPASSWD: /bin/cat /etc/audit/auditd.conf",
+  "description": "Ensures admin_space_left_action is single or halt, so the system stops processing rather than continuing without an audit trail. The remedy sets admin_space_left_action = single in /etc/audit/auditd.conf (replacing or adding the line) and signals auditd to reload. When the audit partition reaches admin_space_left, the host then drops to single-user mode and stops its services: size the audit partition and exclude hosts where availability outweighs the audit trail. Parameter REMEDY_SUDO chooses how the remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing. With REMEDY_SUDO set to yes, the sudo rule below effectively grants the agent root: write access to /etc/audit/auditd.conf lets it make auditd run any program as root (space_left_action = exec). Prefer running this remedy with an agent that runs as root, or leave it disabled.\nRequired sudo rule: allow user lea to run ONLY this exact command without a password: lea ALL=(root) NOPASSWD: /bin/cat /etc/audit/auditd.conf\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY these exact commands without a password: lea ALL=(root) NOPASSWD: /bin/cat /etc/audit/auditd.conf, /usr/bin/tee /etc/audit/auditd.conf, /usr/bin/tee -a /etc/audit/auditd.conf, /usr/bin/pkill -HUP -x auditd",
   "active": true,
   "category": "audit",
   "cycle": 3600,
@@ -31,10 +31,24 @@
         "label": "Audit daemon takes no action on exhausted admin space"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; if c=$($s cat /etc/audit/auditd.conf); then if printf '%s\\n' \"$c\" | grep -Eq '^[ \\t]*admin_space_left_action[ \\t]*='; then printf '%s\\n' \"$c\" | sed -E 's/^[ \\t]*admin_space_left_action[ \\t]*=.*/admin_space_left_action = single/' | $s tee /etc/audit/auditd.conf >/dev/null; else echo 'admin_space_left_action = single' | $s tee -a /etc/audit/auditd.conf >/dev/null; fi; $s pkill -HUP -x auditd || :; fi",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:CIS",
     "std:CIS_Controls_v8:8.2",

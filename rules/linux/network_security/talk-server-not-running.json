@@ -1,7 +1,7 @@
 {
   "uid": "d0a04259-f5ab-4bfa-bf3f-cb8aef876482",
   "name": "talk Server Not Running",
-  "description": "Ensures the talk/ntalk chat server is not running (process names read from /proc/*/comm).",
+  "description": "Ensures the talk/ntalk chat server is not running (process names read from /proc/*/comm). The remedy stops and disables talk.socket and ntalk.socket (RHEL-family) and ends the running talk server processes. It also stops and disables the xinetd and inetd super-servers (unit names xinetd, inetd, inetutils-inetd), which start these servers on Debian and Ubuntu, so every other service they start stops too; units that do not exist are skipped. Parameter REMEDY_SUDO chooses how the remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY these exact commands without a password: lea ALL=(root) NOPASSWD: /bin/systemctl stop talk.socket, /bin/systemctl disable talk.socket, /bin/systemctl stop ntalk.socket, /bin/systemctl disable ntalk.socket, /bin/systemctl stop xinetd.service, /bin/systemctl disable xinetd.service, /bin/systemctl stop inetd.service, /bin/systemctl disable inetd.service, /bin/systemctl stop inetutils-inetd.service, /bin/systemctl disable inetutils-inetd.service, /usr/bin/pkill -x talkd|in.talkd|ntalkd|in.ntalkd",
   "active": true,
   "category": "network_security",
   "cycle": 3600,
@@ -34,10 +34,24 @@
         "label": "talk server running"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; $s systemctl stop talk.socket >/dev/null 2>&1; $s systemctl disable talk.socket >/dev/null 2>&1; $s systemctl stop ntalk.socket >/dev/null 2>&1; $s systemctl disable ntalk.socket >/dev/null 2>&1; $s systemctl stop xinetd.service >/dev/null 2>&1; $s systemctl disable xinetd.service >/dev/null 2>&1; $s systemctl stop inetd.service >/dev/null 2>&1; $s systemctl disable inetd.service >/dev/null 2>&1; $s systemctl stop inetutils-inetd.service >/dev/null 2>&1; $s systemctl disable inetutils-inetd.service >/dev/null 2>&1; $s pkill -x 'talkd|in.talkd|ntalkd|in.ntalkd'; sleep 1",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:CIS",
     "std:CIS_Controls_v8:4.6",

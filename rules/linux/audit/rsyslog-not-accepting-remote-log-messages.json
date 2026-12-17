@@ -1,7 +1,7 @@
 {
   "uid": "1fd8f1f5-1264-470f-9eae-fc4d76e13650",
   "name": "rsyslog Not Accepting Remote Log Messages",
-  "description": "Ensures rsyslog does not load the TCP or UDP network input modules (imtcp, imudp, imrelp) on hosts that are not designated log collectors, so attackers cannot flood or forge local logs over the network. Passes with LEA_RULE_no_service when rsyslogd is not running.",
+  "description": "Ensures rsyslog does not load the TCP or UDP network input modules (imtcp, imudp, imrelp) on hosts that are not designated log collectors, so attackers cannot flood or forge local logs over the network. Passes with LEA_RULE_no_service when rsyslogd is not running. The remedy comments out the lines that load or start the imtcp, imudp and imrelp inputs in /etc/rsyslog.conf, checks the result with rsyslogd -N1 (restoring the file if it fails) and restarts rsyslog. Inputs configured in files under /etc/rsyslog.d are not changed and keep the check failing. Exclude designated log collectors and hosts that receive logs from local devices: they stop receiving network log messages. Parameter REMEDY_SUDO chooses how the remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing. With REMEDY_SUDO set to yes, the sudo rule below effectively grants the agent root: write access to /etc/rsyslog.conf lets it make rsyslog run any program as root (omprog). Prefer running this remedy with an agent that runs as root, or leave it disabled.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY these exact commands without a password: lea ALL=(root) NOPASSWD: /usr/bin/tee /etc/rsyslog.conf, /usr/sbin/rsyslogd -N1, /bin/systemctl restart rsyslog",
   "active": true,
   "category": "audit",
   "cycle": 3600,
@@ -34,10 +34,24 @@
         "label": "rsyslog accepts remote log messages"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; if grep -Eiq '^[ \\t]*(\\$ModLoad[ \\t]+im(tcp|udp|relp)\\b|\\$(InputTCPServerRun|UDPServerRun)\\b|module\\([^)]*load[ \\t]*=[ \\t]*\"im(tcp|udp|relp)\"|input\\([^)]*type[ \\t]*=[ \\t]*\"im(tcp|udp|relp)\")' /etc/rsyslog.conf && o=$(cat /etc/rsyslog.conf) && n=$(sed -E '/^[ \\t]*(\\$ModLoad[ \\t]+im(tcp|udp|relp)\\b|\\$(InputTCPServerRun|UDPServerRun)\\b|module\\([^)]*load[ \\t]*=[ \\t]*\"im(tcp|udp|relp)\"|input\\([^)]*type[ \\t]*=[ \\t]*\"im(tcp|udp|relp)\")/Is/^/#/' /etc/rsyslog.conf); then printf '%s\\n' \"$n\" | $s tee /etc/rsyslog.conf >/dev/null; if $s rsyslogd -N1 >/dev/null 2>&1; then $s systemctl restart rsyslog >/dev/null 2>&1; else printf '%s\\n' \"$o\" | $s tee /etc/rsyslog.conf >/dev/null; fi; fi",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:CIS",
     "std:CIS_Controls_v8:4.4",

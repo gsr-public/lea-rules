@@ -1,7 +1,7 @@
 {
   "uid": "247c6bfe-9424-48d5-bf1d-eb96b6278c86",
   "name": "Bluetooth Stack Not Loaded",
-  "description": "Ensures the Bluetooth protocol stack (servers and hosts without Bluetooth peripherals) is not loaded (checked in the first column of /proc/modules). A driver compiled into the kernel is not detected. Recent flaws in L2CAP let a nearby attacker bypass connection security requirements or manipulate channels: CVE-2026-99793 (CVSS 8.1) and CVE-2026-99794 (CVSS 8.3). CVE-2026-142907 (CVSS 8.8) is a use-after-free in L2CAP connection-response handling that lets an unauthenticated attacker in Bluetooth range crash the kernel and possibly run code in it; L2CAP is part of the bluetooth module, so a host without it loaded is not exposed. CVE-2026-139082 (CVSS 8.0, L2CAP enhanced-credit deferred connection response accesses the channel list without conn->lock) and CVE-2026-139085 (CVSS 7.8, l2cap_sock_shutdown() closes a channel without the connection lock, reachable by a local user through Bluetooth sockets) are races in the same module. The module can still be loaded on demand unless loading is blocked with 'install bluetooth /bin/true' in /etc/modprobe.d: 'blacklist bluetooth' only stops loading through module aliases, not an explicit modprobe or a module that depends on it. The rule does not check the kernel version, so a patched host with Bluetooth loaded still fails.",
+  "description": "Ensures the Bluetooth protocol stack (servers and hosts without Bluetooth peripherals) is not loaded (checked in the first column of /proc/modules). A driver compiled into the kernel is not detected. Recent flaws in L2CAP let a nearby attacker bypass connection security requirements or manipulate channels: CVE-2026-99793 (CVSS 8.1) and CVE-2026-99794 (CVSS 8.3). CVE-2026-142907 (CVSS 8.8) is a use-after-free in L2CAP connection-response handling that lets an unauthenticated attacker in Bluetooth range crash the kernel and possibly run code in it; L2CAP is part of the bluetooth module, so a host without it loaded is not exposed. CVE-2026-139082 (CVSS 8.0, L2CAP enhanced-credit deferred connection response accesses the channel list without conn->lock) and CVE-2026-139085 (CVSS 7.8, l2cap_sock_shutdown() closes a channel without the connection lock, reachable by a local user through Bluetooth sockets) are races in the same module. The module can still be loaded on demand unless loading is blocked with 'install bluetooth /bin/true' in /etc/modprobe.d: 'blacklist bluetooth' only stops loading through module aliases, not an explicit modprobe or a module that depends on it. The rule does not check the kernel version, so a patched host with Bluetooth loaded still fails. The remedy stops bluetooth.service and unloads the Bluetooth protocol modules (rfcomm, bnep, hidp, cmtp, bluetooth_6lowpan), the common adapter drivers (btusb, hci_uart, btsdio, btmrvl_sdio, btmtksdio, btmtkuart, btnxpuart, hci_vhci, virtio_bt, bfusb, bcm203x, bpa10x, ath3k) and then bluetooth in one modprobe -r call with a fixed module list (modules that are not loaded are reported on stderr and skipped); it fails while a program keeps a Bluetooth socket open or an adapter driver missing from the list holds the stack. Laptops and desktops lose Bluetooth keyboards, mice and headsets: enable it only for servers and hosts without Bluetooth peripherals, and block loading with the install line above. Parameter REMEDY_SUDO chooses how the remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY these exact commands without a password: lea ALL=(root) NOPASSWD: /bin/systemctl stop bluetooth.service, /sbin/modprobe -r rfcomm bnep hidp cmtp bluetooth_6lowpan btusb hci_uart btsdio btmrvl_sdio btmtksdio btmtkuart btnxpuart hci_vhci virtio_bt bfusb bcm203x bpa10x ath3k bluetooth",
   "active": true,
   "category": "network_security",
   "cycle": 3600,
@@ -34,10 +34,24 @@
         "label": "Bluetooth stack loaded"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; $s systemctl stop bluetooth.service >/dev/null 2>&1; $s modprobe -r rfcomm bnep hidp cmtp bluetooth_6lowpan btusb hci_uart btsdio btmrvl_sdio btmtksdio btmtkuart btnxpuart hci_vhci virtio_bt bfusb bcm203x bpa10x ath3k bluetooth",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:CIS",
     "std:CIS_Controls_v8:4.8",

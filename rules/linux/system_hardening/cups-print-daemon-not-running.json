@@ -5,7 +5,7 @@
     "CIS - CUPS Disabled",
     "CUPS Service Disabled"
   ],
-  "description": "Ensures the CUPS printing service daemon is not running on Linux hosts where printing is not required.",
+  "description": "Ensures the CUPS printing service daemon is not running on Linux hosts where printing is not required. The remedy stops and masks cups.socket, cups.path and cups.service so CUPS is not started again at boot or on demand (systemctl unmask reverts it); local printing and print queues stop. Hosts that serve printing (print servers) or that print themselves must be excluded from this rule (for example with LEA groups) before the remedy is enabled: it does not check the host's role, and stopping the service there stops all printing from and through the host. Parameter REMEDY_SUDO chooses how the remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY these exact commands without a password: lea ALL=(root) NOPASSWD: /bin/systemctl mask --now cups.socket, /bin/systemctl mask --now cups.path, /bin/systemctl mask --now cups.service",
   "active": true,
   "category": "system_hardening",
   "cycle": 3600,
@@ -38,10 +38,24 @@
         "label": "CUPS running"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; $s systemctl mask --now cups.socket >/dev/null 2>&1; $s systemctl mask --now cups.path >/dev/null 2>&1; $s systemctl mask --now cups.service >/dev/null 2>&1",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:CIS",
     "std:CIS_Controls_v8:4.8",

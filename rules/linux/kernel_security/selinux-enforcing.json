@@ -4,7 +4,7 @@
   "former_names": [
     "CIS - SELinux Enforcing Mode"
   ],
-  "description": "Checks that Security-Enhanced Linux (SELinux) is enabled and in enforcing mode. The remedy switches a permissive system to enforcing at runtime (setenforce 1). It cannot enable SELinux that is disabled and does not change /etc/selinux/config (see SELinux Enforcing at Boot). Review the AVC denials logged in permissive mode before enabling it: services that cause denials stop working in enforcing mode.\nRequired sudo rule (remedy only): allow user lea to run ONLY this exact command without a password: lea ALL=(root) NOPASSWD: /usr/sbin/setenforce 1",
+  "description": "Checks that Security-Enhanced Linux (SELinux) is enabled and in enforcing mode. The remedy switches a permissive system to enforcing at runtime (setenforce 1). It cannot enable SELinux that is disabled and does not change /etc/selinux/config (see SELinux Enforcing at Boot). Review the AVC denials logged in permissive mode before enabling it: services that cause denials stop working in enforcing mode. Parameter REMEDY_SUDO chooses how the remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY this exact command without a password: lea ALL=(root) NOPASSWD: /usr/sbin/setenforce 1",
   "active": true,
   "category": "kernel_security",
   "cycle": 3600,
@@ -54,7 +54,7 @@
     ],
     "_remedy": [
       {
-        "command": "setenforce 1",
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; $s setenforce 1",
         "system": [
           "Linux"
         ],
@@ -72,7 +72,13 @@
     ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:CIS",
     "std:CIS_Controls_v8:4.1",

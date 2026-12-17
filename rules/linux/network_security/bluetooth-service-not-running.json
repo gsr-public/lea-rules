@@ -1,7 +1,7 @@
 {
   "uid": "77286a69-6315-49d5-851f-0a6652ce9773",
   "name": "Bluetooth Service Not Running",
-  "description": "Ensures the Bluetooth daemon (bluetoothd) is not running (process names read from /proc/*/comm).",
+  "description": "Ensures the Bluetooth daemon (bluetoothd) is not running (process names read from /proc/*/comm). The remedy stops and masks bluetooth.service so it is not started again at boot or through D-Bus (systemctl unmask reverts it); Bluetooth keyboards, mice and headsets stop working. Enable it only for servers and hosts without Bluetooth peripherals. Parameter REMEDY_SUDO chooses how the remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY this exact command without a password: lea ALL=(root) NOPASSWD: /bin/systemctl mask --now bluetooth.service",
   "active": true,
   "category": "network_security",
   "cycle": 3600,
@@ -34,10 +34,24 @@
         "label": "Bluetooth service running"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; $s systemctl mask --now bluetooth.service >/dev/null 2>&1",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:CIS",
     "std:CIS_Controls_v8:4.8",

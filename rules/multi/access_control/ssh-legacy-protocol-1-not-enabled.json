@@ -1,7 +1,7 @@
 {
   "uid": "ba917f7c-0f57-463b-8b6b-9998fcb56528",
   "name": "SSH Legacy Protocol 1 Not Enabled",
-  "description": "Ensures no sshd configuration file enables the obsolete SSH protocol version 1. OpenSSH 7.4 and later ignore the Protocol keyword and only speak version 2, so a missing Protocol line passes; an explicit Protocol line that lists 1 fails. The remedy comments out every Protocol line, so sshd uses its default (protocol 2 only), and reloads sshd on Linux (macOS starts sshd for each connection and reads the change on the next one). It edits sshd configuration files, so it needs root.\nPrivilege: reads /etc/ssh/sshd_config and its drop-in directory. Debian and Ubuntu ship these files world-readable; RHEL-family systems ship sshd_config as mode 0600, so the agent needs read access to it there (an unreadable file reports Could not check instead of a result). On Linux the rule passes with LEA_RULE_no_service when no sshd process is running.",
+  "description": "Ensures no sshd configuration file enables the obsolete SSH protocol version 1. OpenSSH 7.4 and later ignore the Protocol keyword and only speak version 2, so a missing Protocol line passes; an explicit Protocol line that lists 1 fails. The remedy comments out every Protocol line, so sshd uses its default (protocol 2 only), and reloads sshd on Linux (macOS starts sshd for each connection and reads the change on the next one). Parameter REMEDY_SUDO chooses how the Linux remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing.\nPrivilege: reads /etc/ssh/sshd_config and its drop-in directory. Debian and Ubuntu ship these files world-readable; RHEL-family systems ship sshd_config as mode 0600, so the agent needs read access to it there (an unreadable file reports Could not check instead of a result). On Linux the rule passes with LEA_RULE_no_service when no sshd process is running.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY these exact commands without a password: lea ALL=(root) NOPASSWD: /usr/bin/test -f /etc/ssh/sshd_config, /bin/sed -i s/^\\[\\[\\:space\\:\\]\\]\\*\\[Pp\\]\\[Rr\\]\\[Oo\\]\\[Tt\\]\\[Oo\\]\\[Cc\\]\\[Oo\\]\\[Ll\\]\\[\\[\\:space\\:\\]\\]/\\#&/ /etc/ssh/sshd_config, /usr/bin/test -d /etc/ssh/sshd_config.d, /usr/bin/find -L /etc/ssh/sshd_config.d -maxdepth 1 -name \\*.conf ! -name .\\* -type f -exec sed --follow-symlinks -i s/^\\[\\[\\:space\\:\\]\\]\\*\\[Pp\\]\\[Rr\\]\\[Oo\\]\\[Tt\\]\\[Oo\\]\\[Cc\\]\\[Oo\\]\\[Ll\\]\\[\\[\\:space\\:\\]\\]/\\#&/ {} +, /bin/systemctl reload sshd, /bin/systemctl reload ssh (sudoers needs the backslashes shown here: they make sudoers read : # [ ] and * literally instead of as separators or wildcards, and four backslashes stand for one; without them the find and sed entries would accept extra arguments such as -exec)",
   "active": true,
   "category": "access_control",
   "cycle": 3600,
@@ -59,7 +59,7 @@
     ],
     "_remedy": [
       {
-        "command": "for f in /etc/ssh/sshd_config /etc/ssh/sshd_config.d/*.conf; do if [ -f \"$f\" ]; then sed -i 's/^[[:space:]]*[Pp][Rr][Oo][Tt][Oo][Cc][Oo][Ll][[:space:]]/#&/' \"$f\"; fi; done; systemctl reload sshd >/dev/null || systemctl reload ssh >/dev/null",
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; if $s test -f /etc/ssh/sshd_config; then $s sed -i 's/^[[:space:]]*[Pp][Rr][Oo][Tt][Oo][Cc][Oo][Ll][[:space:]]/#&/' /etc/ssh/sshd_config; fi; if $s test -d /etc/ssh/sshd_config.d; then $s find -L /etc/ssh/sshd_config.d -maxdepth 1 -name '*.conf' ! -name '.*' -type f -exec sed --follow-symlinks -i 's/^[[:space:]]*[Pp][Rr][Oo][Tt][Oo][Cc][Oo][Ll][[:space:]]/#&/' {} +; fi; $s systemctl reload sshd >/dev/null || $s systemctl reload ssh >/dev/null",
         "system": [
           "Linux"
         ],
@@ -75,7 +75,13 @@
     ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:CIS",
     "std:CIS_Controls_v8:4.1",

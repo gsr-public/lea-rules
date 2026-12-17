@@ -1,7 +1,7 @@
 {
   "uid": "3c9f6e2a-8d41-4b7e-a5c3-1f0e9d27b864",
   "name": "NVMe over Fabrics Target Module Not Loaded",
-  "description": "Ensures the in-kernel NVMe over Fabrics target (nvmet, used by nvmet_tcp, nvmet_rdma, nvmet_fc and nvme_loop) is not loaded (checked in the first column of /proc/modules; the NVMe host-side drivers nvme and nvme_core are not affected). The NVMe target exports block devices to the network from inside the kernel. CVE-2026-143286 (CVSS 8.1, kernels 6.0 and later): when the DH-HMAC-CHAP host secret of a target is changed and the new secret fails to decode (a typo is enough, configfs accepts any string starting with 'DHHC-1:'), the old host key has already been freed and the controller stops enforcing authentication, so any host connected to the admin queue can reach the exported namespaces. Fixed upstream in Linux 6.18.66, 7.3.7 and 7.4-rc2; no distribution errata were published when this rule was written. A driver compiled into the kernel is not detected. Targets without in-band authentication are not affected by this specific flaw but accept any host that can reach the port. Hosts that deliberately serve NVMe-oF storage fail; exclude them or accept the finding, restrict the target ports to the storage network, and install the patched kernel from the vendor errata and reboot. Do not unload nvmet on a serving target: connected hosts lose their storage.",
+  "description": "Ensures the in-kernel NVMe over Fabrics target (nvmet, used by nvmet_tcp, nvmet_rdma, nvmet_fc and nvme_loop) is not loaded (checked in the first column of /proc/modules; the NVMe host-side drivers nvme and nvme_core are not affected). The NVMe target exports block devices to the network from inside the kernel. CVE-2026-143286 (CVSS 8.1, kernels 6.0 and later): when the DH-HMAC-CHAP host secret of a target is changed and the new secret fails to decode (a typo is enough, configfs accepts any string starting with 'DHHC-1:'), the old host key has already been freed and the controller stops enforcing authentication, so any host connected to the admin queue can reach the exported namespaces. Fixed upstream in Linux 6.18.66, 7.3.7 and 7.4-rc2; no distribution errata were published when this rule was written. A driver compiled into the kernel is not detected. Targets without in-band authentication are not affected by this specific flaw but accept any host that can reach the port. Hosts that deliberately serve NVMe-oF storage fail; exclude them or accept the finding, restrict the target ports to the storage network, and install the patched kernel from the vendor errata and reboot. Do not unload nvmet on a serving target: connected hosts lose their storage. The remedy unloads the target transports and then nvmet in one modprobe -r call (modules that are not loaded are reported on stderr and skipped); it fails while a target port is enabled, but enable it only for hosts that are not NVMe-oF targets. Parameter REMEDY_SUDO chooses how the remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY this exact command without a password: lea ALL=(root) NOPASSWD: /sbin/modprobe -r nvme_fcloop nvmet_tcp nvmet_rdma nvmet_fc nvme_loop nvmet_pci_epf nvmet",
   "active": true,
   "category": "network_security",
   "cycle": 3600,
@@ -34,10 +34,24 @@
         "label": "NVMe target module loaded"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; $s modprobe -r nvme_fcloop nvmet_tcp nvmet_rdma nvmet_fc nvme_loop nvmet_pci_epf nvmet",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:CIS",
     "std:CIS_Controls_v8:4.8",

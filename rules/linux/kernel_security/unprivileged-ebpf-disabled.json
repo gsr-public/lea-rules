@@ -4,7 +4,7 @@
   "former_names": [
     "Linux Unprivileged BPF Disabled"
   ],
-  "description": "Ensures kernel.unprivileged_bpf_disabled is 1 or 2, preventing unprivileged processes from loading eBPF programs (a recurring kernel privilege-escalation vector). Ubuntu defaults to 2; RHEL 8 and 9 disable unprivileged eBPF by default. Recent example: CVE-2026-143305 (CVSS 7.8, wrong precision tracking of stack argument slots lets a crafted program bypass the eBPF verifier, leading to kernel memory access and privilege escalation). This setting only removes the unprivileged path: users or services with CAP_BPF or CAP_SYS_ADMIN can still load programs, so the kernel update from your vendor is still needed for a full fix. CVE-2026-143351 (CVSS 7.8, out-of-bounds read and write in the BPF skb helpers bpf_skb_generic_push/pop) is also reached by loading eBPF programs; this setting removes only the unprivileged path, so processes with CAP_BPF and CAP_NET_ADMIN (root, privileged containers) still need the fixed kernel. CVE-2026-143717 (CVSS 4.4, Red Hat: Moderate) lets a BPF_PROG_TYPE_SOCKET_FILTER program loaded with expected_attach_type BPF_SK_REUSEPORT_SELECT_OR_MIGRATE run with the wrong context on the SO_REUSEPORT migration path when a TCP listener with queued connections closes (stack out-of-bounds access, crash or memory corruption); reaching it without CAP_BPF requires kernel.unprivileged_bpf_disabled=0, so this setting removes the unprivileged path, and the fixed kernel (upstream 6.1.194, 6.6.164, 6.12.121, 6.18.67, 7.3.8, 7.4-rc5 or the vendor kernel) is still needed for privileged users. This setting does not mitigate CVE-2026-52910 (reuseport classic BPF use-after-free): classic BPF programs attached with SO_ATTACH_REUSEPORT_CBPF are not gated by it; see rule Running Kernel Fixes Reuseport cBPF Use-After-Free (CVE-2026-52910).\nRequired sudo rule (remedy only): allow user lea to run ONLY this exact command without a password: lea ALL=(root) NOPASSWD: /sbin/sysctl -w kernel.unprivileged_bpf_disabled=1",
+  "description": "Ensures kernel.unprivileged_bpf_disabled is 1 or 2, preventing unprivileged processes from loading eBPF programs (a recurring kernel privilege-escalation vector). Ubuntu defaults to 2; RHEL 8 and 9 disable unprivileged eBPF by default. Recent example: CVE-2026-143305 (CVSS 7.8, wrong precision tracking of stack argument slots lets a crafted program bypass the eBPF verifier, leading to kernel memory access and privilege escalation). This setting only removes the unprivileged path: users or services with CAP_BPF or CAP_SYS_ADMIN can still load programs, so the kernel update from your vendor is still needed for a full fix. CVE-2026-143351 (CVSS 7.8, out-of-bounds read and write in the BPF skb helpers bpf_skb_generic_push/pop) is also reached by loading eBPF programs; this setting removes only the unprivileged path, so processes with CAP_BPF and CAP_NET_ADMIN (root, privileged containers) still need the fixed kernel. CVE-2026-143717 (CVSS 4.4, Red Hat: Moderate) lets a BPF_PROG_TYPE_SOCKET_FILTER program loaded with expected_attach_type BPF_SK_REUSEPORT_SELECT_OR_MIGRATE run with the wrong context on the SO_REUSEPORT migration path when a TCP listener with queued connections closes (stack out-of-bounds access, crash or memory corruption); reaching it without CAP_BPF requires kernel.unprivileged_bpf_disabled=0, so this setting removes the unprivileged path, and the fixed kernel (upstream 6.1.194, 6.6.164, 6.12.121, 6.18.67, 7.3.8, 7.4-rc5 or the vendor kernel) is still needed for privileged users. This setting does not mitigate CVE-2026-52910 (reuseport classic BPF use-after-free): classic BPF programs attached with SO_ATTACH_REUSEPORT_CBPF are not gated by it; see rule Running Kernel Fixes Reuseport cBPF Use-After-Free (CVE-2026-52910). The remedy sets the value at runtime (sysctl -w); persist it in /etc/sysctl.d. The value 1 cannot be changed back until reboot, and unprivileged users can no longer load BPF programs. Parameter REMEDY_SUDO chooses how the remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY this exact command without a password: lea ALL=(root) NOPASSWD: /sbin/sysctl -w kernel.unprivileged_bpf_disabled=1",
   "active": true,
   "category": "kernel_security",
   "cycle": 3600,
@@ -36,7 +36,7 @@
     ],
     "_remedy": [
       {
-        "command": "sysctl -w kernel.unprivileged_bpf_disabled=1 >/dev/null",
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; $s sysctl -w kernel.unprivileged_bpf_disabled=1 >/dev/null",
         "system": [
           "Linux"
         ],
@@ -45,7 +45,13 @@
     ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:CIS",
     "std:CIS_Controls_v8:10.5",

@@ -1,7 +1,7 @@
 {
   "uid": "3f7d9dba-7fac-40ba-9671-977b44c55965",
   "name": "/dev/shm Mounted with noexec",
-  "description": "Ensures /dev/shm is mounted with the noexec option, so binaries cannot be executed directly from it. Reads /proc/mounts; fails if /dev/shm is not a separate mount.",
+  "description": "Ensures /dev/shm is mounted with the noexec option, so binaries cannot be executed directly from it. Reads /proc/mounts; fails if /dev/shm is not a separate mount. The remedy adds noexec to the /dev/shm entry in /etc/fstab or, without one, appends tmpfs /dev/shm tmpfs defaults,nodev,nosuid,noexec 0 0 (backup in /etc/fstab.lea.bak, made once), then remounts /dev/shm with noexec. Applications that run files from /dev/shm stop working; test before enabling it. Parameter REMEDY_SUDO chooses how the remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing. With REMEDY_SUDO set to yes, the sudo rule below lets the agent user write arbitrary content to /etc/fstab (for example a mount with suid and exec), which amounts to root on this host, so prefer an agent running as root or leave the remedy off.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY these exact commands without a password: lea ALL=(root) NOPASSWD: /bin/cp -p /etc/fstab /etc/fstab.lea.bak, /usr/bin/tee /etc/fstab, /usr/bin/tee -a /etc/fstab, /bin/systemctl daemon-reload, /bin/mount -o remount\\,noexec /dev/shm",
   "active": true,
   "category": "system_hardening",
   "cycle": 3600,
@@ -31,10 +31,24 @@
         "label": "/dev/shm missing noexec"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; if awk -v mp=/dev/shm '$1 !~ /^#/ && $2 == mp {f = 1} END {exit !f}' /etc/fstab; then [ -e /etc/fstab.lea.bak ] || $s cp -p /etc/fstab /etc/fstab.lea.bak; t=$(mktemp) && awk -v mp=/dev/shm -v opts=noexec 'BEGIN {OFS = \"\\t\"} $1 !~ /^#/ && $2 == mp {if ($4 == \"\") $4 = \"defaults\"; n = split(opts, a, \",\"); for (i = 1; i <= n; i++) if (index(\",\" $4 \",\", \",\" a[i] \",\") == 0) $4 = $4 \",\" a[i]} {print}' /etc/fstab > \"$t\" && $s tee /etc/fstab < \"$t\" >/dev/null; rm -f \"$t\"; elif awk -v mp=/dev/shm '$2 == mp && $3 == \"tmpfs\" {f = 1} END {exit !f}' /proc/mounts; then [ -e /etc/fstab.lea.bak ] || $s cp -p /etc/fstab /etc/fstab.lea.bak; printf 'tmpfs\\t/dev/shm\\ttmpfs\\tdefaults,nodev,nosuid,noexec\\t0\\t0\\n' | $s tee -a /etc/fstab >/dev/null; fi; $s systemctl daemon-reload >/dev/null 2>&1; $s mount -o remount,noexec /dev/shm",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:CIS",
     "std:CIS_Controls_v8:4.1",

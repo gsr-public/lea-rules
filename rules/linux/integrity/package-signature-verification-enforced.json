@@ -1,7 +1,7 @@
 {
   "uid": "5a755fd6-0c07-4ac2-afd1-81a65d4b1bbd",
   "name": "Package Signature Verification Enforced",
-  "description": "Ensures the package manager verifies repository signatures. Debian and Ubuntu: no APT source is marked trusted=yes (one-line or deb822 'Trusted: yes') and AllowUnauthenticated is not enabled. RHEL family: gpgcheck=1 is set and no repository sets gpgcheck=0.",
+  "description": "Ensures the package manager verifies repository signatures. Debian and Ubuntu: no APT source is marked trusted=yes (one-line or deb822 'Trusted: yes') and AllowUnauthenticated is not enabled. RHEL family: gpgcheck=1 is set and no repository sets gpgcheck=0. The RHEL-family remedy sets gpgcheck=1 in /etc/dnf/dnf.conf (or /etc/yum.conf) and changes every gpgcheck=0 in the main configuration and in /etc/yum.repos.d to gpgcheck=1; packages from repositories without a signing key (gpgkey) then fail to install until the key is imported. There is no Debian/Ubuntu remedy: a source marked trusted=yes usually has no signing key, so removing the flag needs the repository's key first. Parameter REMEDY_SUDO chooses how the remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY these exact commands without a password: lea ALL=(root) NOPASSWD: /bin/sed -i --follow-symlinks -E s/^\\[\\[\\:space\\:\\]\\]\\*gpgcheck\\[\\[\\:space\\:\\]\\]\\*\\=\\[\\[\\:space\\:\\]\\]\\*(0|false|no)\\\\b.\\*/gpgcheck\\=1/I /etc/dnf/dnf.conf, /bin/sed -i --follow-symlinks -E s/^\\[\\[\\:space\\:\\]\\]\\*gpgcheck\\[\\[\\:space\\:\\]\\]\\*\\=\\[\\[\\:space\\:\\]\\]\\*(0|false|no)\\\\b.\\*/gpgcheck\\=1/I /etc/yum.conf, /bin/sed -i --follow-symlinks /^\\\\\\[main\\\\\\]/a\\ gpgcheck\\=1 /etc/dnf/dnf.conf, /usr/bin/tee -a /etc/dnf/dnf.conf, /bin/sed -i --follow-symlinks /^\\\\\\[main\\\\\\]/a\\ gpgcheck\\=1 /etc/yum.conf, /usr/bin/tee -a /etc/yum.conf, /usr/bin/find /etc/yum.repos.d -maxdepth 1 -type f -name \\*.repo -exec sed -i -E s/^\\[\\[\\:space\\:\\]\\]\\*gpgcheck\\[\\[\\:space\\:\\]\\]\\*\\=\\[\\[\\:space\\:\\]\\]\\*(0|false|no)\\\\b.\\*/gpgcheck\\=1/I {} + (sudoers needs the backslashes shown before , : = * [ ] and \\ characters)",
   "active": true,
   "category": "integrity",
   "cycle": 3600,
@@ -81,10 +81,33 @@
         "label": "Package signature check not enforced"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; if [ -f /etc/dnf/dnf.conf ]; then $s sed -i --follow-symlinks -E 's/^[[:space:]]*gpgcheck[[:space:]]*=[[:space:]]*(0|false|no)\\b.*/gpgcheck=1/I' /etc/dnf/dnf.conf; fi; if [ -f /etc/yum.conf ]; then $s sed -i --follow-symlinks -E 's/^[[:space:]]*gpgcheck[[:space:]]*=[[:space:]]*(0|false|no)\\b.*/gpgcheck=1/I' /etc/yum.conf; fi; if [ -f /etc/dnf/dnf.conf ]; then if ! grep -Eqi '^[[:space:]]*gpgcheck[[:space:]]*=[[:space:]]*(1|true|yes)\\b' /etc/dnf/dnf.conf; then if grep -q '^\\[main\\]' /etc/dnf/dnf.conf; then $s sed -i --follow-symlinks '/^\\[main\\]/a gpgcheck=1' /etc/dnf/dnf.conf; else printf '[main]\\ngpgcheck=1\\n' | $s tee -a /etc/dnf/dnf.conf >/dev/null; fi; fi; elif [ -f /etc/yum.conf ]; then if ! grep -Eqi '^[[:space:]]*gpgcheck[[:space:]]*=[[:space:]]*(1|true|yes)\\b' /etc/yum.conf; then if grep -q '^\\[main\\]' /etc/yum.conf; then $s sed -i --follow-symlinks '/^\\[main\\]/a gpgcheck=1' /etc/yum.conf; else printf '[main]\\ngpgcheck=1\\n' | $s tee -a /etc/yum.conf >/dev/null; fi; fi; fi; $s find /etc/yum.repos.d -maxdepth 1 -type f -name '*.repo' -exec sed -i -E 's/^[[:space:]]*gpgcheck[[:space:]]*=[[:space:]]*(0|false|no)\\b.*/gpgcheck=1/I' '{}' +",
+        "system": [
+          "Linux"
+        ],
+        "distribution": [
+          "Red Hat Enterprise Linux",
+          "CentOS Linux",
+          "CentOS Stream",
+          "Fedora Linux",
+          "Oracle Linux Server",
+          "Amazon Linux",
+          "Rocky Linux",
+          "AlmaLinux"
+        ]
+      }
+    ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:NIST_800-53:CM-14",
     "std:NIST_800-53:SI-7",

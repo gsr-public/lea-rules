@@ -1,7 +1,7 @@
 {
   "uid": "f1402a47-2fff-469a-853e-5d054b5fc569",
   "name": "Backup passwd and group Files Permissions 644 or Stricter",
-  "description": "Ensures the backup account files /etc/passwd- and /etc/group- are owned by root:root and not writable by group or others. Passes with LEA_RULE_no_service when neither backup exists.",
+  "description": "Ensures the backup account files /etc/passwd- and /etc/group- are owned by root:root and not writable by group or others. Passes with LEA_RULE_no_service when neither backup exists. The remedy sets the existing backups to root:root and removes execute and group and other write access. Parameter REMEDY_SUDO chooses how the remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY these exact commands without a password: lea ALL=(root) NOPASSWD: /bin/chown root\\:root /etc/passwd-, /bin/chmod u+r-xs\\,g-wxs\\,o-wxt /etc/passwd-, /bin/chown root\\:root /etc/group-, /bin/chmod u+r-xs\\,g-wxs\\,o-wxt /etc/group-",
   "active": true,
   "category": "system_hardening",
   "cycle": 3600,
@@ -34,10 +34,24 @@
         "label": "Backup passwd or group file permissions too open"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; if [ -f /etc/passwd- ]; then $s chown root:root /etc/passwd- && $s chmod u+r-xs,g-wxs,o-wxt /etc/passwd-; fi; if [ -f /etc/group- ]; then $s chown root:root /etc/group- && $s chmod u+r-xs,g-wxs,o-wxt /etc/group-; fi",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:CIS",
     "std:CIS_Controls_v8:3.3",

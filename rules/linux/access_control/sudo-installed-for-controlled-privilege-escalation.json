@@ -5,7 +5,7 @@
     "CIS - Ensure sudo is Installed",
     "Linux Sudo Installed"
   ],
-  "description": "Ensures the sudo binary is installed on Linux hosts to support controlled privilege escalation.",
+  "description": "Ensures the sudo binary is installed on Linux hosts to support controlled privilege escalation. The remedy installs the sudo package with apt-get, dnf or zypper (Debian/Ubuntu, RHEL family, SUSE; no remedy on other distributions). The distribution's default sudoers grants nothing beyond root and the admin group. With REMEDY_SUDO set to yes the remedy cannot help, because it needs sudo itself. Parameter REMEDY_SUDO chooses how the remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY these exact commands without a password: lea ALL=(root) NOPASSWD: /usr/bin/apt-get -y -q install sudo, /usr/bin/dnf -y -q install sudo, /usr/bin/zypper -n -q in sudo",
   "active": true,
   "category": "access_control",
   "cycle": 3600,
@@ -27,7 +27,7 @@
         ],
         "distribution": [],
         "re": {
-          "stdout": "(?m)\\b(/usr/bin/sudo|/bin/sudo)\\b"
+          "stdout": "(?m)^(?:/usr/bin/sudo|/bin/sudo)$"
         },
         "unknown_re": {
           "stderr": "Permission denied|Operation not permitted"
@@ -35,10 +35,54 @@
         "label": "Sudo not installed"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; $s apt-get -y -q install sudo </dev/null >/dev/null 2>&1",
+        "system": [
+          "Linux"
+        ],
+        "distribution": [
+          "Ubuntu",
+          "Debian GNU/Linux"
+        ]
+      },
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; $s dnf -y -q install sudo >/dev/null 2>&1",
+        "system": [
+          "Linux"
+        ],
+        "distribution": [
+          "Red Hat Enterprise Linux",
+          "CentOS Linux",
+          "CentOS Stream",
+          "Fedora Linux",
+          "Oracle Linux Server",
+          "Amazon Linux",
+          "Rocky Linux",
+          "AlmaLinux"
+        ]
+      },
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; $s zypper -n -q in sudo >/dev/null 2>&1",
+        "system": [
+          "Linux"
+        ],
+        "distribution": [
+          "SLES",
+          "openSUSE Leap",
+          "openSUSE Tumbleweed"
+        ]
+      }
+    ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:CIS",
     "std:CIS_Controls_v8:5.4",

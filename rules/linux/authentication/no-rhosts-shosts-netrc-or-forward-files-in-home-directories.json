@@ -1,7 +1,7 @@
 {
   "uid": "0d234266-0b86-4f1e-aed8-a650169dc269",
   "name": "No .rhosts, .shosts, .netrc or .forward Files in Home Directories",
-  "description": "Ensures no home directory contains .rhosts or .shosts (host-based trust), .netrc (clear-text credentials for FTP and other clients) or .forward (mail forwarding that can execute commands). Without root, unreadable home directories report Could not check.",
+  "description": "Ensures no home directory contains .rhosts or .shosts (host-based trust), .netrc (clear-text credentials for FTP and other clients) or .forward (mail forwarding that can execute commands). Without root, unreadable home directories report Could not check. The remedy renames every file the check reports to <name>.lea-disabled instead of deleting it (mv -T renames in place: a <name>.lea-disabled symlink a user planted is replaced, never followed). Scripts that read ~/.netrc lose their stored credentials and mail is no longer forwarded for users with a ~/.forward (root included), so review the reported files first; the credentials stay on disk in the renamed files until they are deleted. Parameter REMEDY_SUDO chooses how the remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY this exact command without a password: lea ALL=(root) NOPASSWD: /usr/bin/find /home /root -maxdepth 2 ( -name .rhosts -o -name .shosts -o -name .netrc -o -name .forward ) -exec sh -c for f do mv -fT \"$f\" \"$f.lea-disabled\"; done sh {} +",
   "active": true,
   "category": "authentication",
   "cycle": 43200,
@@ -31,10 +31,24 @@
         "label": ".rhosts, .shosts, .netrc or .forward file found"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; $s find /home /root -maxdepth 2 \\( -name .rhosts -o -name .shosts -o -name .netrc -o -name .forward \\) -exec sh -c 'for f do mv -fT \"$f\" \"$f.lea-disabled\"; done' sh {} +",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:NIST_800-53:IA-2",
     "std:NIST_800-53:IA-5",

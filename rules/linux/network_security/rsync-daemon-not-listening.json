@@ -1,7 +1,7 @@
 {
   "uid": "60ecaab8-d774-4bcb-baa4-d9d030d154b3",
   "name": "rsync Daemon Not Listening",
-  "description": "Ensures nothing listens for the rsync daemon on TCP port 873, which transfers data in clear text. Reads the raw kernel socket tables /proc/net/tcp and /proc/net/tcp6 (state 0A = LISTEN).",
+  "description": "Ensures nothing listens for the rsync daemon on TCP port 873, which transfers data in clear text. Reads the raw kernel socket tables /proc/net/tcp and /proc/net/tcp6 (state 0A = LISTEN). The remedy stops and disables the rsync daemon units (rsyncd.socket, rsyncd.service on RHEL-family and SUSE, rsync.service on Debian and Ubuntu; units that do not exist are skipped); rsync over SSH keeps working. Hosts that serve rsync modules (backup targets, mirrors) must be excluded from this rule (for example with LEA groups) before the remedy is enabled: it does not check the host's role, and stopping the service there breaks the backups and mirrors that pull from or push to it. Parameter REMEDY_SUDO chooses how the remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY these exact commands without a password: lea ALL=(root) NOPASSWD: /bin/systemctl stop rsyncd.socket, /bin/systemctl disable rsyncd.socket, /bin/systemctl stop rsync.socket, /bin/systemctl disable rsync.socket, /bin/systemctl stop rsyncd.service, /bin/systemctl disable rsyncd.service, /bin/systemctl stop rsync.service, /bin/systemctl disable rsync.service",
   "active": true,
   "category": "network_security",
   "cycle": 3600,
@@ -34,10 +34,24 @@
         "label": "rsync daemon listening"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; $s systemctl stop rsyncd.socket >/dev/null 2>&1; $s systemctl disable rsyncd.socket >/dev/null 2>&1; $s systemctl stop rsync.socket >/dev/null 2>&1; $s systemctl disable rsync.socket >/dev/null 2>&1; $s systemctl stop rsyncd.service >/dev/null 2>&1; $s systemctl disable rsyncd.service >/dev/null 2>&1; $s systemctl stop rsync.service >/dev/null 2>&1; $s systemctl disable rsync.service >/dev/null 2>&1",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:CIS",
     "std:CIS_Controls_v8:4.6",

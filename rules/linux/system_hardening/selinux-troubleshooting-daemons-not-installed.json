@@ -1,7 +1,7 @@
 {
   "uid": "5ed1cc49-5946-4a36-a5e6-1e30e4f33bc5",
   "name": "SELinux Troubleshooting Daemons Not Installed",
-  "description": "Ensures setroubleshoot and mcstrans, which are not needed on servers and run with elevated privileges, is not installed (/usr/sbin/setroubleshootd, /usr/sbin/mcstransd absent).",
+  "description": "Ensures setroubleshoot and mcstrans, which are not needed on servers and run with elevated privileges, is not installed (/usr/sbin/setroubleshootd, /usr/sbin/mcstransd absent). The remedy removes setroubleshoot, setroubleshoot-plugins, setroubleshoot-server and mcstrans (mcstrans on Debian and Ubuntu); AVC denials are still logged by auditd. It removes only these packages with dpkg --purge or rpm -e, which refuse when another installed package depends on them (nothing else is removed; the rule then keeps failing until that package is dealt with); packages installed under other names or software installed outside the package manager are not removed. Cockpit's SELinux page depends on setroubleshoot-server, which keeps it installed. Parameter REMEDY_SUDO chooses how the remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY these exact commands without a password: lea ALL=(root) NOPASSWD: /usr/bin/dpkg --purge mcstrans, /usr/bin/rpm -e --allmatches setroubleshoot, /usr/bin/rpm -e --allmatches setroubleshoot-server setroubleshoot-plugins, /usr/bin/rpm -e --allmatches setroubleshoot-plugins, /usr/bin/rpm -e --allmatches mcstrans",
   "active": true,
   "category": "system_hardening",
   "cycle": 3600,
@@ -34,10 +34,24 @@
         "label": "SELinux troubleshooting daemon installed"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; if command -v dpkg >/dev/null; then $s dpkg --purge mcstrans >/dev/null 2>&1; fi; if rpm -q setroubleshoot >/dev/null 2>&1; then $s rpm -e --allmatches setroubleshoot >/dev/null; fi; if rpm -q setroubleshoot-server >/dev/null 2>&1; then $s rpm -e --allmatches setroubleshoot-server setroubleshoot-plugins >/dev/null; fi; if rpm -q setroubleshoot-plugins >/dev/null 2>&1; then $s rpm -e --allmatches setroubleshoot-plugins >/dev/null; fi; if rpm -q mcstrans >/dev/null 2>&1; then $s rpm -e --allmatches mcstrans >/dev/null; fi",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:CIS",
     "std:CIS_Controls_v8:4.8",

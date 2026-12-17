@@ -1,7 +1,7 @@
 {
   "uid": "3c0ba986-76bb-4210-8f6a-24b1bc2b1e3c",
   "name": "IMAP and POP3 Servers Not Running",
-  "description": "Ensures an IMAP or POP3 mail server (Dovecot, Cyrus, UW-IMAP) is not running (process names read from /proc/*/comm).",
+  "description": "Ensures an IMAP or POP3 mail server (Dovecot, Cyrus, UW-IMAP) is not running (process names read from /proc/*/comm). The remedy stops and disables Dovecot (dovecot.socket, dovecot.service) and Cyrus (cyrus-imapd.service); units that do not exist are skipped, and UW-IMAP started by inetd is not stopped. Hosts that serve mail (IMAP or POP3) must be excluded from this rule (for example with LEA groups) before the remedy is enabled: it does not check the host's role, and stopping the service there cuts users off from their mailboxes. Parameter REMEDY_SUDO chooses how the remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY these exact commands without a password: lea ALL=(root) NOPASSWD: /bin/systemctl stop dovecot.socket, /bin/systemctl disable dovecot.socket, /bin/systemctl stop dovecot.service, /bin/systemctl disable dovecot.service, /bin/systemctl stop cyrus-imapd.service, /bin/systemctl disable cyrus-imapd.service",
   "active": true,
   "category": "network_security",
   "cycle": 3600,
@@ -34,10 +34,24 @@
         "label": "IMAP or POP3 server running"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; $s systemctl stop dovecot.socket >/dev/null 2>&1; $s systemctl disable dovecot.socket >/dev/null 2>&1; $s systemctl stop dovecot.service >/dev/null 2>&1; $s systemctl disable dovecot.service >/dev/null 2>&1; $s systemctl stop cyrus-imapd.service >/dev/null 2>&1; $s systemctl disable cyrus-imapd.service >/dev/null 2>&1",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:CIS",
     "std:CIS_Controls_v8:4.6",

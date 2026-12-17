@@ -5,7 +5,7 @@
     "Avahi Service Disabled",
     "CIS - Avahi Server Disabled"
   ],
-  "description": "Ensures the Avahi/mDNS discovery service is not running on Linux hosts, reducing unnecessary local network exposure.",
+  "description": "Ensures the Avahi/mDNS discovery service is not running on Linux hosts, reducing unnecessary local network exposure. The remedy stops and masks avahi-daemon.socket and avahi-daemon.service so they are not started again at boot, by socket or by D-Bus (systemctl unmask reverts it). Name resolution of .local host names and discovery of printers and other network services through mDNS stop; exclude desktops that rely on them. Parameter REMEDY_SUDO chooses how the remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY these exact commands without a password: lea ALL=(root) NOPASSWD: /bin/systemctl mask --now avahi-daemon.socket, /bin/systemctl mask --now avahi-daemon.service",
   "active": true,
   "category": "system_hardening",
   "cycle": 3600,
@@ -38,10 +38,24 @@
         "label": "Avahi daemon running"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; $s systemctl mask --now avahi-daemon.socket >/dev/null 2>&1; $s systemctl mask --now avahi-daemon.service >/dev/null 2>&1",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:CIS",
     "std:CIS_Controls_v8:4.8",

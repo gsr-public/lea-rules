@@ -1,7 +1,7 @@
 {
   "uid": "9f54476d-360e-4bf0-8f00-e8a34a9f34aa",
   "name": "Default umask 027 or Stricter",
-  "description": "Ensures the default UMASK in /etc/login.defs removes write access for the group and all access for others (027, 077 or stricter), so new files are not world-readable by default.",
+  "description": "Ensures the default UMASK in /etc/login.defs removes write access for the group and all access for others (027, 077 or stricter), so new files are not world-readable by default. The remedy sets UMASK 027 in /etc/login.defs (replacing the existing line or adding one). New home directories, and new sessions where pam_umask reads login.defs (Debian, Ubuntu), then get umask 027, so new files are no longer group-writable or readable by others. Parameter REMEDY_SUDO chooses how the remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing. With REMEDY_SUDO set to yes, the sudo rule below lets the agent user write arbitrary content to /etc/login.defs (for example USERDEL_CMD, which userdel runs as root), which amounts to root on this host, so prefer an agent running as root or leave the remedy off.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY these exact commands without a password: lea ALL=(root) NOPASSWD: /usr/bin/tee /etc/login.defs, /usr/bin/tee -a /etc/login.defs",
   "active": true,
   "category": "system_hardening",
   "cycle": 3600,
@@ -31,10 +31,24 @@
         "label": "Default umask too open"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; if grep -qiE '^[[:blank:]]*UMASK[[:blank:]]' /etc/login.defs; then t=$(mktemp) && sed -E 's/^([[:blank:]]*UMASK[[:blank:]]+).*/\\1027/I' /etc/login.defs > \"$t\" && $s tee /etc/login.defs < \"$t\" >/dev/null; rm -f \"$t\"; else printf 'UMASK 027\\n' | $s tee -a /etc/login.defs >/dev/null; fi",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:CIS",
     "std:CIS_Controls_v8:3.3",

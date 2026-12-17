@@ -1,7 +1,7 @@
 {
   "uid": "1924ac25-74c4-4b0e-9dc6-90671c1ed69a",
   "name": "USBGuard Daemon Running",
-  "description": "Ensures the USBGuard daemon is running, so only authorized USB devices are accepted by the kernel.",
+  "description": "Ensures the USBGuard daemon is running, so only authorized USB devices are accepted by the kernel. The remedy installs usbguard (Debian/Ubuntu, RHEL family, SUSE; no remedy on other distributions), generates a policy that allows the USB devices attached at that moment when /etc/usbguard/rules.conf is missing or empty, and enables and starts usbguard. Every USB device plugged in later (keyboards, security keys, storage, docking stations) is blocked until allowed in the policy: exclude workstations and hosts whose USB devices change. Parameter REMEDY_SUDO chooses how the remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY these exact commands without a password: lea ALL=(root) NOPASSWD: /usr/bin/apt-get -y -q install usbguard, /usr/bin/dnf -y -q install usbguard, /usr/bin/zypper -n -q in usbguard, /usr/bin/test -s /etc/usbguard/rules.conf, /usr/bin/usbguard generate-policy, /usr/bin/tee /etc/usbguard/rules.conf, /bin/chmod 0600 /etc/usbguard/rules.conf, /bin/systemctl enable --now usbguard",
   "active": true,
   "category": "kernel_security",
   "cycle": 3600,
@@ -31,10 +31,54 @@
         "label": "USBGuard not running"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; $s apt-get -y -q install usbguard </dev/null >/dev/null 2>&1; if ! $s test -s /etc/usbguard/rules.conf; then p=$($s usbguard generate-policy) && [ -n \"$p\" ] && printf '%s\\n' \"$p\" | $s tee /etc/usbguard/rules.conf >/dev/null && $s chmod 0600 /etc/usbguard/rules.conf; fi; $s test -s /etc/usbguard/rules.conf && $s systemctl enable --now usbguard >/dev/null 2>&1",
+        "system": [
+          "Linux"
+        ],
+        "distribution": [
+          "Ubuntu",
+          "Debian GNU/Linux"
+        ]
+      },
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; $s dnf -y -q install usbguard >/dev/null 2>&1; if ! $s test -s /etc/usbguard/rules.conf; then p=$($s usbguard generate-policy) && [ -n \"$p\" ] && printf '%s\\n' \"$p\" | $s tee /etc/usbguard/rules.conf >/dev/null && $s chmod 0600 /etc/usbguard/rules.conf; fi; $s test -s /etc/usbguard/rules.conf && $s systemctl enable --now usbguard >/dev/null 2>&1",
+        "system": [
+          "Linux"
+        ],
+        "distribution": [
+          "Red Hat Enterprise Linux",
+          "CentOS Linux",
+          "CentOS Stream",
+          "Fedora Linux",
+          "Oracle Linux Server",
+          "Amazon Linux",
+          "Rocky Linux",
+          "AlmaLinux"
+        ]
+      },
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; $s zypper -n -q in usbguard >/dev/null 2>&1; if ! $s test -s /etc/usbguard/rules.conf; then p=$($s usbguard generate-policy) && [ -n \"$p\" ] && printf '%s\\n' \"$p\" | $s tee /etc/usbguard/rules.conf >/dev/null && $s chmod 0600 /etc/usbguard/rules.conf; fi; $s test -s /etc/usbguard/rules.conf && $s systemctl enable --now usbguard >/dev/null 2>&1",
+        "system": [
+          "Linux"
+        ],
+        "distribution": [
+          "SLES",
+          "openSUSE Leap",
+          "openSUSE Tumbleweed"
+        ]
+      }
+    ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:CIS",
     "std:CIS_Controls_v8:10.3",

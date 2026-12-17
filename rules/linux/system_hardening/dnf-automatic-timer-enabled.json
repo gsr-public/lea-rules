@@ -1,7 +1,7 @@
 {
   "uid": "61ce9ae1-ab61-4c53-be6d-2bfec09ff46c",
   "name": "dnf-automatic Timer Enabled",
-  "description": "Ensures dnf-automatic is scheduled (dnf-automatic.timer or dnf-automatic-install.timer enabled), so updates are downloaded and, with apply_updates, installed automatically.",
+  "description": "Ensures dnf-automatic is scheduled (dnf-automatic.timer or dnf-automatic-install.timer enabled), so updates are downloaded and, with apply_updates, installed automatically. The remedy installs dnf-automatic and enables and starts dnf-automatic.timer. With the default configuration updates are only downloaded, not installed (apply_updates = no). Where the installed package (dnf5 on recent Fedora) does not provide dnf-automatic.timer, the check keeps failing. Parameter REMEDY_SUDO chooses how the remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY these exact commands without a password: lea ALL=(root) NOPASSWD: /usr/bin/dnf -y -q install dnf-automatic, /bin/systemctl enable --now dnf-automatic.timer",
   "active": true,
   "category": "system_hardening",
   "cycle": 3600,
@@ -49,10 +49,33 @@
         "label": "dnf-automatic timer not enabled"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; $s dnf -y -q install dnf-automatic >/dev/null 2>&1 && $s systemctl enable --now dnf-automatic.timer >/dev/null 2>&1",
+        "system": [
+          "Linux"
+        ],
+        "distribution": [
+          "Red Hat Enterprise Linux",
+          "CentOS Linux",
+          "CentOS Stream",
+          "Fedora Linux",
+          "Oracle Linux Server",
+          "Amazon Linux",
+          "Rocky Linux",
+          "AlmaLinux"
+        ]
+      }
+    ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:CIS",
     "std:CIS_Controls_v8:7.3",

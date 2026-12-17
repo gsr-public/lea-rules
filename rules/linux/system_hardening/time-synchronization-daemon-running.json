@@ -4,7 +4,7 @@
   "former_names": [
     "CIS - NTP Configured"
   ],
-  "description": "Ensures a time synchronization daemon is running: chronyd, ntpd, openntpd or systemd-timesyncd (process name truncated by the kernel to systemd-timesyn). Accurate time is required to correlate audit records.",
+  "description": "Ensures a time synchronization daemon is running: chronyd, ntpd, openntpd or systemd-timesyncd (process name truncated by the kernel to systemd-timesyn). Accurate time is required to correlate audit records. The remedy installs chrony and enables and starts it (Debian/Ubuntu, RHEL family, SUSE; no remedy on other distributions). On Debian and Ubuntu installing chrony removes systemd-timesyncd. chrony uses the distribution's default public NTP pool: set internal time servers in its configuration on hosts without internet access. Containers cannot set the clock: exclude them. Parameter REMEDY_SUDO chooses how the remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY these exact commands without a password: lea ALL=(root) NOPASSWD: /usr/bin/apt-get -y -q install chrony, /bin/systemctl enable --now chrony, /usr/bin/dnf -y -q install chrony, /bin/systemctl enable --now chronyd, /usr/bin/zypper -n -q in chrony",
   "active": true,
   "category": "system_hardening",
   "cycle": 3600,
@@ -34,10 +34,54 @@
         "label": "Time synchronization daemon not running"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; $s apt-get -y -q install chrony </dev/null >/dev/null 2>&1 && $s systemctl enable --now chrony >/dev/null 2>&1",
+        "system": [
+          "Linux"
+        ],
+        "distribution": [
+          "Ubuntu",
+          "Debian GNU/Linux"
+        ]
+      },
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; $s dnf -y -q install chrony >/dev/null 2>&1 && $s systemctl enable --now chronyd >/dev/null 2>&1",
+        "system": [
+          "Linux"
+        ],
+        "distribution": [
+          "Red Hat Enterprise Linux",
+          "CentOS Linux",
+          "CentOS Stream",
+          "Fedora Linux",
+          "Oracle Linux Server",
+          "Amazon Linux",
+          "Rocky Linux",
+          "AlmaLinux"
+        ]
+      },
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; $s zypper -n -q in chrony >/dev/null 2>&1 && $s systemctl enable --now chronyd >/dev/null 2>&1",
+        "system": [
+          "Linux"
+        ],
+        "distribution": [
+          "SLES",
+          "openSUSE Leap",
+          "openSUSE Tumbleweed"
+        ]
+      }
+    ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:CIS",
     "std:CIS_Controls_v8:8.4",

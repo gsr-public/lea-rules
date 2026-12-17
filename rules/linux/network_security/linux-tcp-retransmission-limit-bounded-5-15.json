@@ -4,7 +4,7 @@
   "former_names": [
     "Linux TCP Retries2 Bounded"
   ],
-  "description": "Ensures the Linux kernel parameter net.ipv4.tcp_retries2 is set within an optimal retry range (5–15) for established TCP connections, limiting excessive retry storms while preserving connection robustness.\nRequired sudo rule (remedy only): allow user lea to run ONLY this exact command without a password: lea ALL=(root) NOPASSWD: /sbin/sysctl -w net.ipv4.tcp_retries2=10",
+  "description": "Ensures the Linux kernel parameter net.ipv4.tcp_retries2 is set within an optimal retry range (5–15) for established TCP connections, limiting excessive retry storms while preserving connection robustness. The remedy sets the value at runtime (sysctl -w); persist it in /etc/sysctl.d. Established connections to an unresponsive peer then time out after roughly 7 minutes instead of about 15 with the kernel default of 15. Parameter REMEDY_SUDO chooses how the remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY this exact command without a password: lea ALL=(root) NOPASSWD: /sbin/sysctl -w net.ipv4.tcp_retries2=10",
   "active": true,
   "category": "network_security",
   "cycle": 3600,
@@ -36,7 +36,7 @@
     ],
     "_remedy": [
       {
-        "command": "sysctl -w net.ipv4.tcp_retries2=10 >/dev/null",
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; $s sysctl -w net.ipv4.tcp_retries2=10 >/dev/null",
         "system": [
           "Linux"
         ],
@@ -45,7 +45,13 @@
     ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:CIS",
     "std:CIS_Controls_v8:4.1",

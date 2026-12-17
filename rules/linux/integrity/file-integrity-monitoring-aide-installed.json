@@ -5,7 +5,7 @@
     "CIS - AIDE Installed",
     "Linux AIDE Installed"
   ],
-  "description": "Ensures the Advanced Intrusion Detection Environment (AIDE) binary is installed on the Linux host for file integrity monitoring.",
+  "description": "Ensures the Advanced Intrusion Detection Environment (AIDE) binary is installed on the Linux host for file integrity monitoring. The remedy installs the aide package with apt-get (without recommended packages), dnf or zypper (no remedy on other distributions). It does not create the baseline database (see File Integrity Baseline Initialized (AIDE)) or schedule checks. Parameter REMEDY_SUDO chooses how the remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY these exact commands without a password: lea ALL=(root) NOPASSWD: /usr/bin/apt-get -y -q --no-install-recommends install aide, /usr/bin/dnf -y -q install aide, /usr/bin/zypper -n -q in aide",
   "active": true,
   "category": "integrity",
   "cycle": 3600,
@@ -27,7 +27,7 @@
         ],
         "distribution": [],
         "re": {
-          "stdout": "(?m)\\b(/usr/bin/aide|/usr/sbin/aide)\\b"
+          "stdout": "(?m)^(?:/usr/bin/aide|/usr/sbin/aide)$"
         },
         "unknown_re": {
           "stderr": "Permission denied|Operation not permitted"
@@ -35,10 +35,54 @@
         "label": "AIDE not installed"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; $s apt-get -y -q --no-install-recommends install aide </dev/null >/dev/null 2>&1",
+        "system": [
+          "Linux"
+        ],
+        "distribution": [
+          "Ubuntu",
+          "Debian GNU/Linux"
+        ]
+      },
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; $s dnf -y -q install aide >/dev/null 2>&1",
+        "system": [
+          "Linux"
+        ],
+        "distribution": [
+          "Red Hat Enterprise Linux",
+          "CentOS Linux",
+          "CentOS Stream",
+          "Fedora Linux",
+          "Oracle Linux Server",
+          "Amazon Linux",
+          "Rocky Linux",
+          "AlmaLinux"
+        ]
+      },
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; $s zypper -n -q in aide >/dev/null 2>&1",
+        "system": [
+          "Linux"
+        ],
+        "distribution": [
+          "SLES",
+          "openSUSE Leap",
+          "openSUSE Tumbleweed"
+        ]
+      }
+    ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:CIS",
     "std:NIST_800-53:SI-7",

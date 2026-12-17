@@ -1,7 +1,7 @@
 {
   "uid": "fb39743a-4625-4199-9a06-265ac55d87c3",
   "name": "GDM Last User List Disabled",
-  "description": "Ensures the GNOME login screen does not list user accounts (disable-user-list=true), so account names are not disclosed. Passes with LEA_RULE_no_service when GDM is not installed.",
+  "description": "Ensures the GNOME login screen does not list user accounts (disable-user-list=true), so account names are not disclosed. Passes with LEA_RULE_no_service when GDM is not installed. The remedy writes disable-user-list=true to /etc/dconf/db/gdm.d/60-lea-user-list, creates /etc/dconf/profile/gdm when the system has no gdm dconf profile, and runs dconf update. The login screen then asks for a user name, from the next time it starts (GDM is not restarted, since that ends graphical sessions). Parameter REMEDY_SUDO chooses how the remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing. With REMEDY_SUDO set to yes, the sudo rule below lets the agent user write arbitrary content to the dconf profile and database files, which amounts to root on this host, so prefer an agent running as root or leave the remedy off.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY these exact commands without a password: lea ALL=(root) NOPASSWD: /bin/mkdir -p /etc/dconf/profile /etc/dconf/db/gdm.d, /usr/bin/tee /etc/dconf/profile/gdm, /bin/chmod 644 /etc/dconf/profile/gdm, /usr/bin/tee /etc/dconf/db/gdm.d/60-lea-user-list, /usr/bin/dconf update",
   "active": true,
   "category": "access_control",
   "cycle": 3600,
@@ -31,10 +31,24 @@
         "label": "GDM shows the last user list"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; $s mkdir -p /etc/dconf/profile /etc/dconf/db/gdm.d; [ -f /etc/dconf/profile/gdm ] || [ -f /usr/share/dconf/profile/gdm ] || { printf 'user-db:user\\nsystem-db:gdm\\nfile-db:/usr/share/gdm/greeter-dconf-defaults\\n' | $s tee /etc/dconf/profile/gdm >/dev/null && $s chmod 644 /etc/dconf/profile/gdm; }; printf '[org/gnome/login-screen]\\ndisable-user-list=true\\n' | $s tee /etc/dconf/db/gdm.d/60-lea-user-list >/dev/null; $s dconf update >/dev/null",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:NIST_800-53:AC-8",
     "std:NIST_800-53:IA-2",

@@ -1,7 +1,7 @@
 {
   "uid": "9bb03844-368b-4bc3-9806-ed2b787cec13",
   "name": "Shell Idle Timeout (TMOUT) 15 Minutes or Less",
-  "description": "Ensures system-wide shell profiles set TMOUT to between 1 and 900 seconds and mark it readonly, so idle interactive shells, including root shells, are terminated automatically.",
+  "description": "Ensures system-wide shell profiles set TMOUT to between 1 and 900 seconds and mark it readonly, so idle interactive shells, including root shells, are terminated automatically. The remedy changes every TMOUT value below 1 or above 900 in /etc/profile, /etc/profile.d/*.sh, /etc/bashrc and /etc/bash.bashrc to 900 and writes /etc/profile.d/60-lea-tmout.sh (TMOUT=900, readonly and exported, unless an earlier file already made TMOUT readonly, which then keeps its value of 900 or less). A profile file read later that assigns TMOUT again then prints \"TMOUT: readonly variable\" at login; package updates can restore the distribution profile files. New login shells, root shells included, then end after 15 minutes without input, which also ends idle shells kept open for interactive work; shells already open are not affected. Parameter REMEDY_SUDO chooses how the remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing. With REMEDY_SUDO set to yes, the sudo rule below lets the agent user write arbitrary content to /etc/profile.d/60-lea-tmout.sh, a script every login shell sources, and to the other profile scripts listed, which amounts to root on this host, so prefer an agent running as root or leave the remedy off.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY these exact commands without a password: lea ALL=(root) NOPASSWD: /usr/bin/tee /etc/profile, /usr/bin/tee /etc/bashrc, /usr/bin/tee /etc/bash.bashrc, /usr/bin/tee FILE, /usr/bin/tee /etc/profile.d/60-lea-tmout.sh, /bin/chmod 644 /etc/profile.d/60-lea-tmout.sh (the first four only for files that set TMOUT below 1 or above 900; FILE stands for each such script in /etc/profile.d; sudoers wildcards also match spaces and further arguments, so a wildcard path in a tee entry would let the agent user write any file: list the host's actual files instead.)",
   "active": true,
   "category": "access_control",
   "cycle": 3600,
@@ -44,10 +44,24 @@
         "label": "TMOUT not read-only"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; for f in /etc/profile /etc/profile.d/*.sh /etc/bashrc /etc/bash.bashrc; do [ -f \"$f\" ] && [ \"$f\" != /etc/profile.d/60-lea-tmout.sh ] && grep -q 'TMOUT=' \"$f\" || continue; c=$(awk '{ o = \"\"; s = $0; while (match(s, /(^|[^A-Za-z0-9_])TMOUT=\"?[0-9]+/)) { m = substr(s, RSTART, RLENGTH); n = m; sub(/.*TMOUT=\"?/, \"\", n); if (n + 0 < 1 || n + 0 > 900) m = substr(m, 1, length(m) - length(n)) \"900\"; o = o substr(s, 1, RSTART - 1) m; s = substr(s, RSTART + RLENGTH) } print o s }' \"$f\") && [ \"$c\" != \"$(cat \"$f\")\" ] && printf '%s\\n' \"$c\" | $s tee \"$f\" >/dev/null; done; printf 'if (TMOUT=900) 2>/dev/null; then\\nTMOUT=900\\nreadonly TMOUT\\nexport TMOUT\\nfi\\n' | $s tee /etc/profile.d/60-lea-tmout.sh >/dev/null && $s chmod 644 /etc/profile.d/60-lea-tmout.sh",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:CIS",
     "std:CIS_Controls_v8:4.3",

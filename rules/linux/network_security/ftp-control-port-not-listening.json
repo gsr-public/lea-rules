@@ -1,7 +1,7 @@
 {
   "uid": "51439cab-4fd8-4ae6-a0f3-880a92688aef",
   "name": "FTP Control Port Not Listening",
-  "description": "Ensures nothing listens for an FTP server on TCP port 21. Reads the raw kernel socket tables /proc/net/tcp and /proc/net/tcp6 (state 0A = LISTEN).",
+  "description": "Ensures nothing listens for an FTP server on TCP port 21. Reads the raw kernel socket tables /proc/net/tcp and /proc/net/tcp6 (state 0A = LISTEN). The remedy stops and disables vsftpd.service, proftpd.service and pure-ftpd.service (units that do not exist are skipped); an FTP server started by inetd or another way is not stopped. Hosts that serve FTP must be excluded from this rule (for example with LEA groups) before the remedy is enabled: it does not check the host's role, and stopping the service there ends transfers and blocks the partners and devices that upload or download files over FTP. Parameter REMEDY_SUDO chooses how the remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY these exact commands without a password: lea ALL=(root) NOPASSWD: /bin/systemctl stop vsftpd.service, /bin/systemctl disable vsftpd.service, /bin/systemctl stop proftpd.service, /bin/systemctl disable proftpd.service, /bin/systemctl stop pure-ftpd.service, /bin/systemctl disable pure-ftpd.service",
   "active": true,
   "category": "network_security",
   "cycle": 3600,
@@ -34,10 +34,24 @@
         "label": "FTP control port listening"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; $s systemctl stop vsftpd.service >/dev/null 2>&1; $s systemctl disable vsftpd.service >/dev/null 2>&1; $s systemctl stop proftpd.service >/dev/null 2>&1; $s systemctl disable proftpd.service >/dev/null 2>&1; $s systemctl stop pure-ftpd.service >/dev/null 2>&1; $s systemctl disable pure-ftpd.service >/dev/null 2>&1",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:CIS",
     "std:CIS_Controls_v8:4.4",

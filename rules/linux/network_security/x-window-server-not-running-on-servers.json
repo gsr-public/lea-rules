@@ -1,7 +1,7 @@
 {
   "uid": "10093665-957d-4333-9f72-9a1085acc8d6",
   "name": "X Window Server Not Running on Servers",
-  "description": "Ensures an X Window System server; assign only to servers without a graphical console is not running (process names read from /proc/*/comm).",
+  "description": "Ensures an X Window System server; assign only to servers without a graphical console is not running (process names read from /proc/*/comm). The remedy sets the default boot target to multi-user.target (text console), stops the display manager (display-manager.service: GDM, LightDM, SDDM and others) and ends the remaining Xorg, X and Xwayland processes, which closes every graphical session without saving its work. Hosts used with a graphical desktop must be excluded from this rule (for example with LEA groups) before the remedy is enabled. Parameter REMEDY_SUDO chooses how the remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY these exact commands without a password: lea ALL=(root) NOPASSWD: /bin/systemctl set-default multi-user.target, /bin/systemctl stop display-manager.service, /usr/bin/pkill -x Xorg|X|Xwayland",
   "active": true,
   "category": "network_security",
   "cycle": 3600,
@@ -34,10 +34,24 @@
         "label": "X server running"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; $s systemctl set-default multi-user.target >/dev/null 2>&1; $s systemctl stop display-manager.service >/dev/null 2>&1; $s pkill -x 'Xorg|X|Xwayland'; sleep 1",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:CIS",
     "std:CIS_Controls_v8:4.8",

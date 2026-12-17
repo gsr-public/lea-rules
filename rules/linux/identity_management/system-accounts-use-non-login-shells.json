@@ -1,7 +1,7 @@
 {
   "uid": "e4f644c9-7947-4415-a0ec-464f219b91eb",
   "name": "System Accounts Use Non-Login Shells",
-  "description": "Ensures service accounts (UID 1-999, except sync, shutdown and halt) have nologin or false as their shell, so they cannot be used for interactive logins. If the LEA agent runs under a dedicated system account, give that account a non-login shell.",
+  "description": "Ensures service accounts (UID 1-999, except sync, shutdown and halt) have nologin or false as their shell, so they cannot be used for interactive logins. If the LEA agent runs under a dedicated system account, give that account a non-login shell. The remedy sets the shell of every account the rule reports whose UID is also below UID_MIN from /etc/login.defs (default 1000) to /usr/sbin/nologin (/sbin/nologin where that is missing); accounts from UID_MIN to 999 are left for review and keep the rule failing. Exclude hosts with service accounts that need a shell: Git over SSH (git, gitlab), su - postgres and init scripts that run su user -c. Parameter REMEDY_SUDO chooses how the remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing. With REMEDY_SUDO set to yes, the sudo rule below lets the agent set a nologin shell on the accounts it names; a wildcard in place of ACCOUNT amounts to root on this host: prefer an agent that runs as root, or leave the remedy off.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY this exact command without a password: lea ALL=(root) NOPASSWD: /usr/sbin/usermod -s /usr/sbin/nologin ACCOUNT (/sbin/nologin on hosts without /usr/sbin/nologin; one entry per account the rule reports, account names in place of ACCOUNT; never use a wildcard for ACCOUNT: it also matches extra usermod options, such as -u 0, and amounts to full root)",
   "active": true,
   "category": "identity_management",
   "cycle": 3600,
@@ -34,10 +34,24 @@
         "label": "System account has a login shell"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; m=$(awk '$1 == \"UID_MIN\" {print $2}' /etc/login.defs); [ -n \"$m\" ] || m=1000; n=/usr/sbin/nologin; [ -x \"$n\" ] || n=/sbin/nologin; awk -F: -v m=\"$m\" '$3 ~ /^[1-9][0-9]?[0-9]?$/ && $3 + 0 < m + 0 && $1 !~ /^(root|sync|shutdown|halt)$/ && $7 !~ /^(\\/usr)?\\/s?bin\\/(nologin|false)[ \\t]*$/ {print $1}' /etc/passwd | while read -r u; do $s usermod -s \"$n\" \"$u\"; done",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:CIS",
     "std:CIS_Controls_v8:4.7",

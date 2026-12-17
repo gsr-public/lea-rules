@@ -116,7 +116,16 @@ The schedule in a pack is the default for deployments that add the rule. A deplo
 5. If the result fails and the rule has an enabled `remedy` (see below), the server returns the remedy commands together with the validation commands. The agent runs the remedy, then the validation, and returns both outputs as one result (remedy output first), which the server evaluates with the same expect blocks. Remedies in this library therefore print nothing themselves (for example `sysctl -w kernel.kptr_restrict=1 >/dev/null`); extra output would be checked together with the validation output and could fail anchored patterns.
 6. The next scheduled validation confirms the state independently.
 
-Remedies are applied at runtime only (for example `sysctl -w` does not persist across reboots).
+Some remedies change only the running system (for example `sysctl -w` and `modprobe -r` do not persist across reboots); others write a configuration file or a drop-in. Each rule's description says which, and what else the remedy changes.
+
+### Running remedies with sudo (`REMEDY_SUDO`)
+
+The LEA agent runs as the unprivileged user `lea`, and most remedies need root. Every Linux remedy therefore starts with `case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac;` and puts `$s` in front of each step that needs root, and the rule carries the parameter `REMEDY_SUDO` (type `internal`, default `no`):
+
+- `no` (default): the remedy runs as the agent user, which works only when the agent runs as root.
+- `yes`: each privileged step runs through `sudo -n`. The description's last line, `Required sudo rule (remedy only, with REMEDY_SUDO set to yes)`, lists the exact commands to allow in sudoers. Without a matching sudo rule, sudo refuses without asking for a password and the check keeps failing. Any other value counts as `no`.
+
+A sudo rule that allows `tee` or `sed -i` on a fixed file still lets the agent write any content to that file. Where that file is run, sourced or trusted by root (sudoers, PAM, fstab, profile scripts and similar), the description says the entry amounts to root, and an agent running as root is the better choice. Where the remedy's arguments vary per host (accounts, files found at run time), the description names the commands per host instead of a wildcard: sudoers wildcards also match spaces and extra arguments.
 
 ### Remediation is disabled by default
 

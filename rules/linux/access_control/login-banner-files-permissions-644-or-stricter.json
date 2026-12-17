@@ -1,7 +1,7 @@
 {
   "uid": "c9d98e9d-69e5-4ab2-bb5a-5b886d77108c",
   "name": "Login Banner Files Permissions 644 or Stricter",
-  "description": "Ensures /etc/issue, /etc/issue.net and /etc/motd (where present) are owned by root:root and not writable by group or others, so the banner cannot be altered by other users.",
+  "description": "Ensures /etc/issue, /etc/issue.net and /etc/motd (where present) are owned by root:root and not writable by group or others, so the banner cannot be altered by other users. The remedy sets the existing files to root:root and removes execute and group and other write access; symbolic links are left alone. Parameter REMEDY_SUDO chooses how the remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY these exact commands without a password: lea ALL=(root) NOPASSWD: /bin/chown root\\:root /etc/issue, /bin/chmod u+r-xs\\,g-wxs\\,o-wxt /etc/issue, /bin/chown root\\:root /etc/issue.net, /bin/chmod u+r-xs\\,g-wxs\\,o-wxt /etc/issue.net, /bin/chown root\\:root /etc/motd, /bin/chmod u+r-xs\\,g-wxs\\,o-wxt /etc/motd",
   "active": true,
   "category": "access_control",
   "cycle": 3600,
@@ -34,10 +34,24 @@
         "label": "Login banner file permissions too open"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; if [ -f /etc/issue ] && [ ! -L /etc/issue ]; then $s chown root:root /etc/issue && $s chmod u+r-xs,g-wxs,o-wxt /etc/issue; fi; if [ -f /etc/issue.net ] && [ ! -L /etc/issue.net ]; then $s chown root:root /etc/issue.net && $s chmod u+r-xs,g-wxs,o-wxt /etc/issue.net; fi; if [ -f /etc/motd ] && [ ! -L /etc/motd ]; then $s chown root:root /etc/motd && $s chmod u+r-xs,g-wxs,o-wxt /etc/motd; fi",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:CIS",
     "std:CIS_Controls_v8:3.3",

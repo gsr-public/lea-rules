@@ -1,7 +1,7 @@
 {
   "uid": "29d6fe9a-2dc7-4d1a-9486-6595bfa6f07f",
   "name": "BSD r-Services Ports Not Listening",
-  "description": "Ensures nothing listens for rexec, rlogin or rsh on TCP ports 512-514. Reads the raw kernel socket tables /proc/net/tcp and /proc/net/tcp6 (state 0A = LISTEN).",
+  "description": "Ensures nothing listens for rexec, rlogin or rsh on TCP ports 512-514. Reads the raw kernel socket tables /proc/net/tcp and /proc/net/tcp6 (state 0A = LISTEN). The remedy stops and disables the systemd socket units of the rsh, rlogin and rexec servers (rsh.socket, rlogin.socket, rexec.socket on RHEL-family systems). It also stops and disables the xinetd and inetd super-servers (unit names xinetd, inetd, inetutils-inetd), which start these servers on Debian and Ubuntu, so every other service they start stops too; units that do not exist are skipped. A listener started any other way is not stopped. Parameter REMEDY_SUDO chooses how the remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY these exact commands without a password: lea ALL=(root) NOPASSWD: /bin/systemctl stop rsh.socket, /bin/systemctl disable rsh.socket, /bin/systemctl stop rlogin.socket, /bin/systemctl disable rlogin.socket, /bin/systemctl stop rexec.socket, /bin/systemctl disable rexec.socket, /bin/systemctl stop xinetd.service, /bin/systemctl disable xinetd.service, /bin/systemctl stop inetd.service, /bin/systemctl disable inetd.service, /bin/systemctl stop inetutils-inetd.service, /bin/systemctl disable inetutils-inetd.service",
   "active": true,
   "category": "network_security",
   "cycle": 3600,
@@ -34,10 +34,24 @@
         "label": "BSD r-services port listening"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; $s systemctl stop rsh.socket >/dev/null 2>&1; $s systemctl disable rsh.socket >/dev/null 2>&1; $s systemctl stop rlogin.socket >/dev/null 2>&1; $s systemctl disable rlogin.socket >/dev/null 2>&1; $s systemctl stop rexec.socket >/dev/null 2>&1; $s systemctl disable rexec.socket >/dev/null 2>&1; $s systemctl stop xinetd.service >/dev/null 2>&1; $s systemctl disable xinetd.service >/dev/null 2>&1; $s systemctl stop inetd.service >/dev/null 2>&1; $s systemctl disable inetd.service >/dev/null 2>&1; $s systemctl stop inetutils-inetd.service >/dev/null 2>&1; $s systemctl disable inetutils-inetd.service >/dev/null 2>&1",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:CIS",
     "std:CIS_Controls_v8:4.4",

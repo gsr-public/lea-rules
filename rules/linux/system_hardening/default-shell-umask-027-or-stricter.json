@@ -1,7 +1,7 @@
 {
   "uid": "57e6c817-5e5e-4bae-8f0d-1b87ced4058f",
   "name": "Default Shell umask 027 or Stricter",
-  "description": "Ensures system-wide shell profiles set umask 027 (or stricter) and no profile sets a weaker umask, so files created in interactive sessions are not world-readable.",
+  "description": "Ensures system-wide shell profiles set umask 027 (or stricter) and no profile sets a weaker umask, so files created in interactive sessions are not world-readable. The remedy changes every umask weaker than 027 in /etc/profile, /etc/profile.d/*.sh, /etc/bashrc and /etc/bash.bashrc to 027 and writes /etc/profile.d/60-lea-umask.sh with umask 027. Files created in new interactive shells are then no longer readable by others or writable by the group, which can break shared group directories; package updates can restore the distribution profile files. Parameter REMEDY_SUDO chooses how the remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing. With REMEDY_SUDO set to yes, the sudo rule below lets the agent user write arbitrary content to shell profile scripts that every login shell sources, which amounts to root on this host, so prefer an agent running as root or leave the remedy off.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY these exact commands without a password: lea ALL=(root) NOPASSWD: /usr/bin/tee /etc/profile, /usr/bin/tee /etc/bashrc, /usr/bin/tee /etc/bash.bashrc, /usr/bin/tee FILE, /usr/bin/tee /etc/profile.d/60-lea-umask.sh, /bin/chmod 644 /etc/profile.d/60-lea-umask.sh (FILE stands for each script in /etc/profile.d that sets a weaker umask (needed only then); sudoers wildcards also match spaces and further arguments, so a wildcard path in a tee entry would let the agent user write any file: list the host's actual files instead.)",
   "active": true,
   "category": "system_hardening",
   "cycle": 3600,
@@ -34,10 +34,24 @@
         "label": "Default shell umask too open"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; for f in /etc/profile /etc/profile.d/*.sh /etc/bashrc /etc/bash.bashrc; do [ -f \"$f\" ] && grep -qE '^[[:blank:]]*umask[[:blank:]]+0?[0-7]([0145][0-7]|[0-7][0-6])\\b' \"$f\" || continue; t=$(mktemp) && sed -E 's/^([[:blank:]]*umask[[:blank:]]+)0?[0-7]([0145][0-7]|[0-7][0-6])\\b/\\1027/' \"$f\" > \"$t\" && $s tee \"$f\" < \"$t\" >/dev/null; rm -f \"$t\"; done; printf 'umask 027\\n' | $s tee /etc/profile.d/60-lea-umask.sh >/dev/null && $s chmod 644 /etc/profile.d/60-lea-umask.sh",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:CIS",
     "std:CIS_Controls_v8:3.3",

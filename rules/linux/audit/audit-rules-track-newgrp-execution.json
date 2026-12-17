@@ -1,7 +1,7 @@
 {
   "uid": "c07cb8f8-aa76-4e94-9c9e-ad43ce5e8082",
   "name": "Audit Rules Track newgrp Execution",
-  "description": "Ensures the audit rules record every execution of /usr/bin/newgrp (-a always,exit -F path=/usr/bin/newgrp -F perm=x or -w /usr/bin/newgrp -p x), giving an independent record of privileged command use.\nRequired sudo rule: allow user lea to run ONLY this exact command without a password: lea ALL=(root) NOPASSWD: /bin/cat /etc/audit/audit.rules /etc/audit/rules.d/*.rules",
+  "description": "Ensures the audit rules record every execution of /usr/bin/newgrp (-a always,exit -F path=/usr/bin/newgrp -F perm=x or -w /usr/bin/newgrp -p x), giving an independent record of privileged command use. The remedy writes /etc/audit/rules.d/50-lea-newgrp-exec.rules with the CIS rule for executions of /usr/bin/newgrp by users with auid>=1000 (-F path=/usr/bin/newgrp -F perm=x) and loads it with auditctl -R; it does not rewrite /etc/audit/audit.rules or touch other rules, and does nothing when auditd is not installed (no /etc/audit/rules.d). With an immutable audit configuration (-e 2) the new rules take effect after the next reboot. Parameter REMEDY_SUDO chooses how the remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing.\nRequired sudo rule: allow user lea to run ONLY this exact command without a password: lea ALL=(root) NOPASSWD: /bin/cat /etc/audit/audit.rules /etc/audit/rules.d/*.rules\nCaveat: with REMEDY_SUDO set to yes, the tee entry lets the agent write any audit rules to /etc/audit/rules.d/50-lea-newgrp-exec.rules (for example -D or -e 0), which can switch auditing off; sites that rely on audit integrity should prefer an agent running as root.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY these exact commands without a password: lea ALL=(root) NOPASSWD: /usr/bin/test -d /etc/audit/rules.d, /usr/bin/tee /etc/audit/rules.d/50-lea-newgrp-exec.rules, /bin/chmod 0640 /etc/audit/rules.d/50-lea-newgrp-exec.rules, /sbin/auditctl -R /etc/audit/rules.d/50-lea-newgrp-exec.rules",
   "active": true,
   "category": "audit",
   "cycle": 3600,
@@ -31,10 +31,24 @@
         "label": "newgrp execution not audited"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; if $s test -d /etc/audit/rules.d; then printf '%s\\n' '-a always,exit -F path=/usr/bin/newgrp -F perm=x -F auid>=1000 -F auid!=unset -k privileged' | $s tee /etc/audit/rules.d/50-lea-newgrp-exec.rules >/dev/null && $s chmod 0640 /etc/audit/rules.d/50-lea-newgrp-exec.rules && { $s auditctl -R /etc/audit/rules.d/50-lea-newgrp-exec.rules >/dev/null 2>&1 || true; }; fi",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:CIS",
     "std:CIS_Controls_v8:8.2",

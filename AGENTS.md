@@ -7,6 +7,13 @@
 - `schema/rule.schema.json` requires `_remedy` in `cmd`; keep schema, README ("Remediation is disabled by default") and CONTRIBUTING in sync with this convention
 - Enabling remediation = renaming `_remedy` to `remedy` at import time, done by the user, not in this repository
 
+## Remedies and sudo: `REMEDY_SUDO`
+- Every rule with a Linux remedy has the parameter `{"name": "REMEDY_SUDO", "value": "no", "type": "internal"}`; rules without a remedy do not
+- Every Linux remedy command starts with `case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; ` and puts `$s` before each step that needs root, including reads of root-only paths; files are written with `| $s tee`, never `>`; never wrap the whole remedy in `$s sh -c`
+- The agent runs as `lea` without sudo rights (`../LEA/client/deploy/deploy.sh`); `no` = run as the agent user (works with a root agent), `yes` = `sudo -n` per step
+- The description explains REMEDY_SUDO and ends with `Required sudo rule (remedy only, with REMEDY_SUDO set to yes): ...` listing every `$s` command with full path and exact, sudoers-escaped arguments; it warns when the entry amounts to root (write access to a file root runs or trusts) and never suggests wildcards for varying arguments
+- The remedy must print nothing and make the check pass on the validation run right after it (README "How evaluation works")
+
 ## Could not check: `unknown_re`, keep stderr
 - Every expect block carries `unknown_re` (Linux/macOS `{"stderr": "Permission denied|Operation not permitted"}`, Windows the PowerShell access-denied pattern, see CONTRIBUTING); the LEA server records a match as *Could not check*, never a failure (`server/routes_client.py`)
 - Commands keep stderr: no `2>/dev/null` except in the `cat /proc/*/comm 2>/dev/null | grep -q` service guard

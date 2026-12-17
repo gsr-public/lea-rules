@@ -1,7 +1,7 @@
 {
   "uid": "97088513-9474-468f-8e99-d1b6525b70be",
   "name": "Samba File Server Not Running",
-  "description": "Ensures the Samba file and print server (smbd, nmbd); assign only to hosts that are not file servers is not running (process names read from /proc/*/comm).",
+  "description": "Ensures the Samba file and print server (smbd, nmbd); assign only to hosts that are not file servers is not running (process names read from /proc/*/comm). The remedy stops and disables the Samba file server units (smbd and nmbd on Debian and Ubuntu, smb and nmb on RHEL-family and SUSE; units that do not exist are skipped). It does not stop a Samba Active Directory domain controller, so the rule keeps failing there. Hosts that serve files or printers over SMB must be excluded from this rule (for example with LEA groups) before the remedy is enabled: it does not check the host's role, and stopping the service there disconnects every client from its shares. Parameter REMEDY_SUDO chooses how the remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY these exact commands without a password: lea ALL=(root) NOPASSWD: /bin/systemctl stop smbd.service, /bin/systemctl disable smbd.service, /bin/systemctl stop nmbd.service, /bin/systemctl disable nmbd.service, /bin/systemctl stop smb.service, /bin/systemctl disable smb.service, /bin/systemctl stop nmb.service, /bin/systemctl disable nmb.service",
   "active": true,
   "category": "network_security",
   "cycle": 3600,
@@ -34,10 +34,24 @@
         "label": "Samba file server running"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; $s systemctl stop smbd.service >/dev/null 2>&1; $s systemctl disable smbd.service >/dev/null 2>&1; $s systemctl stop nmbd.service >/dev/null 2>&1; $s systemctl disable nmbd.service >/dev/null 2>&1; $s systemctl stop smb.service >/dev/null 2>&1; $s systemctl disable smb.service >/dev/null 2>&1; $s systemctl stop nmb.service >/dev/null 2>&1; $s systemctl disable nmb.service >/dev/null 2>&1",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:CIS",
     "std:CIS_Controls_v8:4.8",

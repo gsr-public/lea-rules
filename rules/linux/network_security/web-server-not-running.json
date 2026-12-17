@@ -1,7 +1,7 @@
 {
   "uid": "26bc7dab-5911-4b34-80a8-2dbdd72e3f5a",
   "name": "Web Server Not Running",
-  "description": "Ensures a web server (Apache httpd, nginx, lighttpd); assign only to hosts that are not web servers is not running (process names read from /proc/*/comm). An Apache httpd left running on such a host is exposed to flaws like CVE-2026-137827 and CVE-2026-119618 (critical remote code execution in mod_http2, fixed in 2.4.72 and 2.4.71); hosts that must run Apache are covered by Apache httpd Version Fixes CVE-2026-137827 and CVE-2026-119618.",
+  "description": "Ensures a web server (Apache httpd, nginx, lighttpd); assign only to hosts that are not web servers is not running (process names read from /proc/*/comm). An Apache httpd left running on such a host is exposed to flaws like CVE-2026-137827 and CVE-2026-119618 (critical remote code execution in mod_http2, fixed in 2.4.72 and 2.4.71); hosts that must run Apache are covered by Apache httpd Version Fixes CVE-2026-137827 and CVE-2026-119618. The remedy stops and disables httpd.service, apache2.service, nginx.service and lighttpd.service (units that do not exist are skipped); web servers started another way or running in containers (whose processes this rule also sees) are not stopped. Hosts that serve web sites or applications (including reverse proxies) must be excluded from this rule (for example with LEA groups) before the remedy is enabled: it does not check the host's role, and stopping the service there takes those sites and applications offline. Parameter REMEDY_SUDO chooses how the remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY these exact commands without a password: lea ALL=(root) NOPASSWD: /bin/systemctl stop httpd.service, /bin/systemctl disable httpd.service, /bin/systemctl stop apache2.service, /bin/systemctl disable apache2.service, /bin/systemctl stop nginx.service, /bin/systemctl disable nginx.service, /bin/systemctl stop lighttpd.service, /bin/systemctl disable lighttpd.service",
   "active": true,
   "category": "network_security",
   "cycle": 3600,
@@ -34,10 +34,24 @@
         "label": "Web server running"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; $s systemctl stop httpd.service >/dev/null 2>&1; $s systemctl disable httpd.service >/dev/null 2>&1; $s systemctl stop apache2.service >/dev/null 2>&1; $s systemctl disable apache2.service >/dev/null 2>&1; $s systemctl stop nginx.service >/dev/null 2>&1; $s systemctl disable nginx.service >/dev/null 2>&1; $s systemctl stop lighttpd.service >/dev/null 2>&1; $s systemctl disable lighttpd.service >/dev/null 2>&1",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:CIS",
     "std:CIS_Controls_v8:4.8",

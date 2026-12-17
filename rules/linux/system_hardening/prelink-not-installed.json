@@ -1,7 +1,7 @@
 {
   "uid": "3497c104-03d0-4206-993d-40e497ebe319",
   "name": "prelink Not Installed",
-  "description": "Ensures prelink, which rewrites binaries and breaks file integrity monitoring baselines, is not installed (/usr/sbin/prelink, /usr/bin/prelink absent).",
+  "description": "Ensures prelink, which rewrites binaries and breaks file integrity monitoring baselines, is not installed (/usr/sbin/prelink, /usr/bin/prelink absent). The remedy removes the prelink package; binaries that are already prelinked stay as they are (undo with prelink -ua before removing it if file integrity baselines matter). It removes only these packages with dpkg --purge or rpm -e, which refuse when another installed package depends on them (nothing else is removed; the rule then keeps failing until that package is dealt with); packages installed under other names or software installed outside the package manager are not removed. Parameter REMEDY_SUDO chooses how the remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY these exact commands without a password: lea ALL=(root) NOPASSWD: /usr/bin/dpkg --purge prelink, /usr/bin/rpm -e --allmatches prelink",
   "active": true,
   "category": "system_hardening",
   "cycle": 3600,
@@ -34,10 +34,24 @@
         "label": "prelink installed"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; if command -v dpkg >/dev/null; then $s dpkg --purge prelink >/dev/null 2>&1; fi; if rpm -q prelink >/dev/null 2>&1; then $s rpm -e --allmatches prelink >/dev/null; fi",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:NIST_800-53:SI-7",
     "std:ISO27001:A.8.16",

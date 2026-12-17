@@ -1,7 +1,7 @@
 {
   "uid": "0ed2915f-403c-4437-a9f3-0daedc721270",
   "name": "Log Files Not Accessible by Other Users",
-  "description": "Ensures files under /var/log are not writable by others and not readable by others, except the login accounting files lastlog, wtmp and btmp (and their rotations). Without root, unreadable directories report Could not check.",
+  "description": "Ensures files under /var/log are not writable by others and not readable by others, except the login accounting files lastlog, wtmp and btmp (and their rotations). Without root, unreadable directories report Could not check. The remedy removes other write from every file under /var/log and other read from all but the excepted files. Tools that read logs as unprivileged users outside the log's group (log shippers, monitoring agents, web log viewers) lose access; give them group adm or ACLs first. Log rotation and the logging daemons recreate files with their own modes (logrotate create, rsyslog FileCreateMode), so correct those settings too. Parameter REMEDY_SUDO chooses how the remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY these exact commands without a password: lea ALL=(root) NOPASSWD: /usr/bin/find /var/log -type f -perm -o+w -exec chmod o-w {} +, /usr/bin/find /var/log -type f -perm -o+r ! -name lastlog\\* ! -name wtmp\\* ! -name btmp\\* ! -name README -exec chmod o-r {} + (the escaped \\* matches a literal asterisk)",
   "active": true,
   "category": "audit",
   "cycle": 43200,
@@ -31,10 +31,24 @@
         "label": "Log files accessible by other users"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; $s find /var/log -type f -perm -o+w -exec chmod o-w '{}' +; $s find /var/log -type f -perm -o+r '!' -name 'lastlog*' '!' -name 'wtmp*' '!' -name 'btmp*' '!' -name README -exec chmod o-r '{}' +",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:CIS",
     "std:CIS_Controls_v8:3.3",

@@ -1,7 +1,7 @@
 {
   "uid": "d34fc12e-bacf-4417-b134-fe183e91819b",
   "name": "Cron and at Access Restricted to Allow Lists",
-  "description": "Ensures /etc/cron.allow exists, is owned by root (group root or crontab) and is mode 640 or stricter, and that /etc/cron.deny, /etc/at.allow and /etc/at.deny, where present, are equally restricted, so only listed users can schedule jobs. stat reads metadata only.",
+  "description": "Ensures /etc/cron.allow exists, is owned by root (group root or crontab) and is mode 640 or stricter, and that /etc/cron.deny, /etc/at.allow and /etc/at.deny, where present, are equally restricted, so only listed users can schedule jobs. stat reads metadata only. The remedy creates an empty /etc/cron.allow when it is missing (group crontab where that group exists, so the setgid crontab command can read it), makes the four files owned by root and removes execute, group write and other access. With an empty cron.allow only root can use crontab: list the accounts that need cron in it before enabling the remedy. Parameter REMEDY_SUDO chooses how the remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY these exact commands without a password: lea ALL=(root) NOPASSWD: /bin/touch /etc/cron.allow, /bin/chgrp crontab /etc/cron.allow, /bin/chown root /etc/cron.allow, /bin/chown root\\:crontab /etc/cron.allow, /bin/chown root\\:root /etc/cron.allow, /bin/chmod u-xs\\,g-wxs\\,o-rwxt /etc/cron.allow, /bin/chown root /etc/cron.deny, /bin/chown root\\:root /etc/cron.deny, /bin/chmod u-xs\\,g-wxs\\,o-rwxt /etc/cron.deny, /bin/chown root /etc/at.allow, /bin/chown root\\:root /etc/at.allow, /bin/chmod u-xs\\,g-wxs\\,o-rwxt /etc/at.allow, /bin/chown root /etc/at.deny, /bin/chown root\\:root /etc/at.deny, /bin/chmod u-xs\\,g-wxs\\,o-rwxt /etc/at.deny",
   "active": true,
   "category": "access_control",
   "cycle": 3600,
@@ -34,10 +34,24 @@
         "label": "cron or at not restricted to allow lists"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; if [ ! -e /etc/cron.allow ]; then $s touch /etc/cron.allow && if getent group crontab >/dev/null; then $s chgrp crontab /etc/cron.allow; fi; fi; if [ -f /etc/cron.allow ]; then case $(stat -c %G /etc/cron.allow) in root|crontab) $s chown root /etc/cron.allow ;; *) if getent group crontab >/dev/null; then $s chown root:crontab /etc/cron.allow; else $s chown root:root /etc/cron.allow; fi ;; esac && $s chmod u-xs,g-wxs,o-rwxt /etc/cron.allow; fi; if [ -f /etc/cron.deny ]; then case $(stat -c %G /etc/cron.deny) in root|crontab|daemon) $s chown root /etc/cron.deny ;; *) $s chown root:root /etc/cron.deny ;; esac && $s chmod u-xs,g-wxs,o-rwxt /etc/cron.deny; fi; if [ -f /etc/at.allow ]; then case $(stat -c %G /etc/at.allow) in root|crontab|daemon) $s chown root /etc/at.allow ;; *) $s chown root:root /etc/at.allow ;; esac && $s chmod u-xs,g-wxs,o-rwxt /etc/at.allow; fi; if [ -f /etc/at.deny ]; then case $(stat -c %G /etc/at.deny) in root|crontab|daemon) $s chown root /etc/at.deny ;; *) $s chown root:root /etc/at.deny ;; esac && $s chmod u-xs,g-wxs,o-rwxt /etc/at.deny; fi",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:CIS",
     "std:CIS_Controls_v8:5.4",

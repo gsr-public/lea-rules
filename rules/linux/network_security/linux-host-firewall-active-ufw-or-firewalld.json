@@ -4,7 +4,7 @@
   "former_names": [
     "Linux Firewall Service Running"
   ],
-  "description": "Ensures a host-based firewall is active: ufw is enabled (ENABLED=yes in /etc/ufw/ufw.conf) on Debian and Ubuntu, and the firewalld daemon is running on RHEL-family and SUSE distributions. Hosts managed with plain nftables rules should use 'Linux Firewall Default Deny Policy (iptables)' instead. The remedy enables ufw after allowing SSH on port 22/tcp, or starts and enables firewalld (its default zone allows SSH). Both then block incoming connections to every other service that has no firewall rule yet (web servers, databases, monitoring agents): add those rules before enabling the remedy. It needs root.",
+  "description": "Ensures a host-based firewall is active: ufw is enabled (ENABLED=yes in /etc/ufw/ufw.conf) on Debian and Ubuntu, and the firewalld daemon is running on RHEL-family and SUSE distributions. Hosts managed with plain nftables rules should use 'Linux Firewall Default Deny Policy (iptables)' instead. The remedy enables ufw after allowing SSH on port 22/tcp, or starts and enables firewalld (its default zone allows SSH). Both then block incoming connections to every other service that has no firewall rule yet (web servers, databases, monitoring agents): add those rules before enabling the remedy. Parameter REMEDY_SUDO chooses how the remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY these exact commands without a password: lea ALL=(root) NOPASSWD: /usr/sbin/ufw allow 22/tcp, /usr/sbin/ufw --force enable, /bin/systemctl enable --now firewalld",
   "active": true,
   "category": "network_security",
   "cycle": 3600,
@@ -86,7 +86,7 @@
     ],
     "_remedy": [
       {
-        "command": "ufw allow 22/tcp >/dev/null && ufw --force enable >/dev/null",
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; $s ufw allow 22/tcp >/dev/null && $s ufw --force enable >/dev/null",
         "system": [
           "Linux"
         ],
@@ -96,7 +96,7 @@
         ]
       },
       {
-        "command": "systemctl enable --now firewalld >/dev/null",
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; $s systemctl enable --now firewalld >/dev/null",
         "system": [
           "Linux"
         ],
@@ -117,7 +117,13 @@
     ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:CIS",
     "std:CIS_Controls_v8:4.4",
