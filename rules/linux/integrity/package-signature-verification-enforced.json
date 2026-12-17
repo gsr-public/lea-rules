@@ -9,7 +9,7 @@
   "cmd": {
     "validation": [
       {
-        "command": "cat /etc/apt/sources.list /etc/apt/sources.list.d/* /etc/apt/apt.conf.d/*",
+        "command": "cat /etc/apt/sources.list /etc/apt/sources.list.d/* /etc/apt/apt.conf.d/* | sed -E 's#(://)[^/@[:space:]\"]+@#\\1REDACTED@#g; s/([?&](auth|pass|password)=)[^&\"[:space:]]*/\\1REDACTED/gI; s/^([[:space:]]*\"?[^=:#;[:space:]\"]*(pass|passwd|password|secret|token|_pw|apikey|api_key)[^=:[:space:]\"]*\"?[[:space:]]*[=:][[:space:]]*).*/\\1REDACTED/I'",
         "system": [
           "Linux"
         ],
@@ -19,7 +19,7 @@
         ]
       },
       {
-        "command": "cat /etc/dnf/dnf.conf /etc/yum.conf /etc/yum.repos.d/*.repo",
+        "command": "cat /etc/dnf/dnf.conf /etc/yum.conf /etc/yum.repos.d/*.repo | sed -E 's#(://)[^/@[:space:]\"]+@#\\1REDACTED@#g; s/([?&](auth|pass|password)=)[^&\"[:space:]]*/\\1REDACTED/gI; s/^([[:space:]]*\"?[^=:#;[:space:]\"]*(pass|passwd|password|secret|token|_pw|apikey|api_key)[^=:[:space:]\"]*\"?[[:space:]]*[=:][[:space:]]*).*/\\1REDACTED/I'",
         "system": [
           "Linux"
         ],

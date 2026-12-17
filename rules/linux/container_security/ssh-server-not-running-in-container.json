@@ -12,7 +12,7 @@
   "cmd": {
     "validation": [
       {
-        "command": "cat /proc/*/comm",
+        "command": "if [ -r /proc/1/comm ]; then cat /proc/*/comm; else echo 'LEA_RULE_proc_hidden: /proc/1/comm: Permission denied (hidepid)' >&2; fi",
         "system": [
           "Linux"
         ],

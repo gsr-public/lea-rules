@@ -1,7 +1,7 @@
 {
   "uid": "411f6c84-94a1-48e6-919a-a4c6bfcfb0b3",
   "name": "macOS Sudo Timestamp Separated per Terminal",
-  "description": "Ensures sudoers does not switch the sudo authentication timestamp to global or per-parent-process records (timestamp_type=global/ppid or !tty_tickets), so one authenticated terminal does not elevate another. The macOS default is per terminal.\nRequired sudo rule: allow user lea to run ONLY this exact command without a password: lea ALL=(root) NOPASSWD: /bin/cat /etc/sudoers /private/etc/sudoers.d/*",
+  "description": "Ensures sudoers does not switch the sudo authentication timestamp to global or per-parent-process records (timestamp_type=global/ppid or !tty_tickets), so one authenticated terminal does not elevate another. The macOS default is per terminal.\nRequired sudo rule: allow user lea to run ONLY this exact command without a password: lea ALL=(root) NOPASSWD: /bin/cat /etc/sudoers FILES, where FILES are the files /private/etc/sudoers.d/* expands to on the host, in alphabetical order as the shell passes them (update the entry when files are added or removed). Never put the wildcard itself in sudoers: there * also matches spaces and /, so the entry would let lea read any file as root.",
   "active": true,
   "category": "access_control",
   "cycle": 3600,

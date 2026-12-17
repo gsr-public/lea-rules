@@ -10,7 +10,7 @@
   "cmd": {
     "validation": [
       {
-        "command": "ps -e -ww -o pid=,user=,args=",
+        "command": "ps -e -ww -o pid=,user=,args= | awk -v m=LEA_RULE_scan_complete '$1 == 1 || (index($0, m) == 0 && tolower($0) ~ /artx5v|jiwoochris|artex|antifox|harvest_static|spider_mpa|runtime_harvest|extract_route_map|build_perm_tree|strix|pentagi|hexstrike|pentestgpt|cyberstrike|hermes|auto_jailbreak|godmode|parseltongue/)'",
         "system": [
           "Linux"
         ],

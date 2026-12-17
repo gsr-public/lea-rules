@@ -1,1 +1,22 @@
-[]
+[
+  {
+    "uid": "6cde47ef-5119-4920-bb54-564b3df8e661",
+    "name": "PHP2Shell - Disable fatal error backtraces",
+    "reason": "Demonstration rule, withdrawn in v1.9.1: active every 60 seconds on every Linux host without a service check, failed patched PHP 8.2 to 8.4 hosts, and its remedy installed binaries without verifying them. PHP Version Fixes CVE-2026-109618 and CVE-2026-109619, PHP Session Upload Progress Disabled (CVE-2026-109619 Mitigation), PHP Memory Limit Unlimited (CVE-2026-109618 Mitigation) and PHP 8.5 Fatal Error Backtraces Disabled (CVE-2026-109619 Mitigation) cover the same issues."
+  },
+  {
+    "uid": "82da10ba-b9ca-4ac0-b195-9b1c9bf92992",
+    "name": "PHP2Shell - Disable session upload progress",
+    "reason": "Demonstration rule, withdrawn in v1.9.1: active every 60 seconds on every Linux host without a service check, failed patched PHP 8.2 to 8.4 hosts, and its remedy installed binaries without verifying them. PHP Version Fixes CVE-2026-109618 and CVE-2026-109619, PHP Session Upload Progress Disabled (CVE-2026-109619 Mitigation), PHP Memory Limit Unlimited (CVE-2026-109618 Mitigation) and PHP 8.5 Fatal Error Backtraces Disabled (CVE-2026-109619 Mitigation) cover the same issues."
+  },
+  {
+    "uid": "8c64f5c6-ff39-4177-b7da-f22bcf7c8540",
+    "name": "PHP2Shell - Memory limit with cgroup cap",
+    "reason": "Demonstration rule, withdrawn in v1.9.1: active every 60 seconds on every Linux host without a service check, failed patched PHP 8.2 to 8.4 hosts, and its remedy installed binaries without verifying them. PHP Version Fixes CVE-2026-109618 and CVE-2026-109619, PHP Session Upload Progress Disabled (CVE-2026-109619 Mitigation), PHP Memory Limit Unlimited (CVE-2026-109618 Mitigation) and PHP 8.5 Fatal Error Backtraces Disabled (CVE-2026-109619 Mitigation) cover the same issues."
+  },
+  {
+    "uid": "0bbd2052-3e43-46fc-8902-63842149617e",
+    "name": "PHP2Shell - Patched PHP runtime",
+    "reason": "Demonstration rule, withdrawn in v1.9.1: active every 60 seconds on every Linux host without a service check, failed patched PHP 8.2 to 8.4 hosts, and its remedy installed binaries without verifying them. PHP Version Fixes CVE-2026-109618 and CVE-2026-109619, PHP Session Upload Progress Disabled (CVE-2026-109619 Mitigation), PHP Memory Limit Unlimited (CVE-2026-109618 Mitigation) and PHP 8.5 Fatal Error Backtraces Disabled (CVE-2026-109619 Mitigation) cover the same issues."
+  }
+]

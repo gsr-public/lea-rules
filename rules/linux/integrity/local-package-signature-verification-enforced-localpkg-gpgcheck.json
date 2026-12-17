@@ -9,7 +9,7 @@
   "cmd": {
     "validation": [
       {
-        "command": "cat /etc/dnf/dnf.conf /etc/yum.conf",
+        "command": "cat /etc/dnf/dnf.conf /etc/yum.conf | sed -E 's#(://)[^/@[:space:]\"]+@#\\1REDACTED@#g; s/([?&](auth|pass|password)=)[^&\"[:space:]]*/\\1REDACTED/gI; s/^([[:space:]]*\"?[^=:#;[:space:]\"]*(pass|passwd|password|secret|token|_pw|apikey|api_key)[^=:[:space:]\"]*\"?[[:space:]]*[=:][[:space:]]*).*/\\1REDACTED/I'",
         "system": [
           "Linux"
         ],

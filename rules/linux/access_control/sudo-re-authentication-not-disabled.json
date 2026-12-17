@@ -1,7 +1,7 @@
 {
   "uid": "b55d5d2a-f2e8-4fd1-8a37-2691a7841596",
   "name": "Sudo Re-authentication Not Disabled",
-  "description": "Ensures no sudoers entry uses !authenticate, which would let users run commands as root without re-entering a password.\nRequired sudo rule: allow user lea to run ONLY this exact command without a password: lea ALL=(root) NOPASSWD: /bin/cat /etc/sudoers /etc/sudoers.d/*",
+  "description": "Ensures no sudoers entry uses !authenticate, which would let users run commands as root without re-entering a password.\nRequired sudo rule: allow user lea to run ONLY this exact command without a password: lea ALL=(root) NOPASSWD: /bin/cat /etc/sudoers FILES, where FILES are the files /etc/sudoers.d/* expands to on the host, in alphabetical order as the shell passes them (update the entry when files are added or removed). Never put the wildcard itself in sudoers: there * also matches spaces and /, so the entry would let lea read any file as root.",
   "active": true,
   "category": "access_control",
   "cycle": 3600,

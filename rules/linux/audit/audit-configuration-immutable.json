@@ -1,7 +1,7 @@
 {
   "uid": "091114a8-f482-401a-8877-84aafd8057ed",
   "name": "Audit Configuration Immutable",
-  "description": "Ensures the audit rules end with '-e 2', which locks the audit configuration until reboot so an attacker with root cannot silently disable auditing.\nRequired sudo rule: allow user lea to run ONLY this exact command without a password: lea ALL=(root) NOPASSWD: /bin/cat /etc/audit/audit.rules /etc/audit/rules.d/*.rules",
+  "description": "Ensures the audit rules end with '-e 2', which locks the audit configuration until reboot so an attacker with root cannot silently disable auditing.\nRequired sudo rule: allow user lea to run ONLY this exact command without a password: lea ALL=(root) NOPASSWD: /bin/cat /etc/audit/audit.rules FILES, where FILES are the files /etc/audit/rules.d/*.rules expands to on the host, in alphabetical order as the shell passes them (update the entry when rule files are added or removed). Never put the wildcard itself in sudoers: there * also matches spaces and /, so the entry would let lea read any file as root.",
   "active": true,
   "category": "audit",
   "cycle": 3600,

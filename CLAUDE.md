@@ -18,6 +18,12 @@
 - Every expect block carries `unknown_re` (Linux/macOS `{"stderr": "Permission denied|Operation not permitted"}`, Windows the PowerShell access-denied pattern, see CONTRIBUTING); the LEA server records a match as *Could not check*, never a failure (`server/routes_client.py`)
 - Commands keep stderr: no `2>/dev/null` except in the `cat /proc/*/comm 2>/dev/null | grep -q` service guard
 - Never put an access marker (`Permission denied`, `LEA_RULE_no_access`) in `not_re`: a `not_re` match is a proven violation and wins over `unknown_re`
+- Linux `/proc/*/comm` reads test `[ -r /proc/1/comm ]` first and otherwise print `LEA_RULE_proc_hidden: /proc/1/comm: Permission denied (hidepid)` to stderr, never `LEA_RULE_no_service` (guard form in CONTRIBUTING): with `hidepid` a non-root agent sees only its own processes
+
+## Secrets never leave the host
+- Output is stored as signed evidence: never send password hashes, passwords, keys or tokens; pipe the read through `sed`/`awk` that replaces only the secret values with `REDACTED` and keeps the lines and keys the regexes test (e.g. `cat /etc/shadow | sed -E ...`, so the sudo rule stays `/bin/cat <file>`)
+- Files read from paths other users can write (web roots, home directories, `find` results there) contribute only the lines the check needs (version line), so a planted symlink cannot exfiltrate another file
+- No wildcard in any sudoers entry a description suggests, validation or remedy: name the files the glob expands to (`FILES, where FILES are the files <glob> expands to ...`)
 
 ## Rule identity: `uid`
 - Every rule has a `uid` (UUID v4). Never change or reuse it; LEA deployments track rules and their versions by uid

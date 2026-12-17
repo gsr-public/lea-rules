@@ -1,5 +1,43 @@
 # Changelog
 
+## v1.9.1 - 2026-12-18
+
+892 rules, distributed as a signed LEA rule pack. Security release: update promptly.
+
+### Security
+
+- Secrets no longer leave the host. Several rules sent password hashes, passwords and keys to the LEA server, where they were stored as evidence. The commands now replace only the secret values with `REDACTED` on the host and keep every line and key the checks test, so results are unchanged. Affected rules:
+  - The six /etc/shadow rules: No Accounts with Empty Passwords, Last Password Change Dates Not in the Future, Password Expiration Applied to Existing Accounts, Password Minimum Age Applied to Existing Accounts, Password Inactivity Lock Applied to Existing Accounts and System Accounts Have Locked Passwords. Account names, lock markers and the numeric fields stay; the hash does not.
+  - Winlogon Clear-Text DefaultPassword Not Stored (Windows) sent the clear-text autologon password whenever the rule failed. It now reports only whether the value is set.
+  - Redis RESTORE Command Restricted: `requirepass`, `masterauth`, TLS key passphrases and ACL passwords or hashes.
+  - 389 Directory Server replication exposure (CVE-2026-121847): the Directory Manager password hash, agreement credentials, `userPassword` and `nsSymmetricKey`.
+  - MariaDB Galera Node Version Fixes CVE-2026-144663: `wsrep_sst_auth` and other password options.
+  - Boot Loader Password Configured and the GRUB networking rule (CVE-2026-92728): GRUB `grub.pbkdf2` hashes and plain `password` lines.
+  - The AI offensive-security tool process rule now sends only PID 1 and lines that name a listed tool, not every command line on the host.
+  - The AI tooling filesystem rule now sends only matching image names from the Docker and Podman image indexes, not the whole file.
+  - The six Docker daemon.json rules, the apt, dnf and yum package-signature and update rules, and the PHP configuration rules no longer send proxy and repository credentials, password, secret or token settings, or `auth=` parameters.
+- Sites that ran earlier versions should delete stored results of these rules: the shadow, DefaultPassword, Redis, 389 Directory Server, MariaDB Galera and Boot Loader Password rules above. Their evidence may hold the secrets listed.
+- Files in directories other users can write no longer reach the server. Movable Type, Drupal and TYPO3 version rules read files under web roots and /home/*/public_html. A local user could point such a path at another file with a symlink, for example /etc/shadow, and a root agent sent its first lines. These rules now send only the version line.
+- Wildcard sudo rules removed from 48 descriptions. Descriptions suggested sudoers entries such as `/bin/cat /etc/sudoers /etc/sudoers.d/*` (7 sudo rules, 2 macOS sudo rules) and `/bin/cat /etc/audit/audit.rules /etc/audit/rules.d/*.rules` (34 audit rules), plus GRUB, Redis, 389 Directory Server, audit log and sudo timeout entries. In sudoers `*` also matches spaces and `/`, so these entries let the agent read any file as root. The descriptions now name the files to list instead. **Review existing sudoers entries for the `lea` account and replace any that contain `*`.**
+- hidepid no longer turns checks into passes. 94 Linux rules decide whether a service runs from /proc/*/comm. With /proc mounted with `hidepid` and a non-root agent, they saw only the agent's own processes and passed: vulnerable services counted as not running and "X not running" checks passed. These rules now report *Could not check* when the agent cannot see other users' processes.
+- Sudo Requires Password for Privilege Escalation (No NOPASSWD): entries for the agent account `lea` were ignored entirely, so `lea ALL=(ALL) NOPASSWD: ALL` passed. A `lea` entry that grants ALL commands now fails; exact command lists for `lea` are still accepted.
+
+### Removed
+
+- PHP2Shell demo rules (4): PHP2Shell - Disable fatal error backtraces, Disable session upload progress, Memory limit with cgroup cap and Patched PHP runtime.
+  - Why: they were active every 60 seconds on all Linux hosts without a service check, failed patched PHP 8.2 to 8.4 hosts, and their remedy installed PHP binaries from /opt/lea-remediation without verifying them.
+  - Status: listed in retired.json. The PHP CVE-2026-109618 and CVE-2026-109619 rules cover the same issues.
+
+### Changed
+
+- AI tooling filesystem rule: an image index without a final newline (the usual Podman images.json) was joined to the next output line. That broke the scan-complete check, so the rule failed. Fixed by the change above.
+- README, CONTRIBUTING, AGENTS.md and CLAUDE.md describe the new conventions:
+  - redact secrets on the host;
+  - read only the needed lines from directories other users can write;
+  - test hidepid in the service guard;
+  - never put a wildcard in any suggested sudoers entry.
+- Same uids; the changed rules get new rule versions.
+
 ## v1.9.0 - 2026-12-17
 
 896 rules, distributed as a signed LEA rule pack.
