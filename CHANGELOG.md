@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.9.2 - 2026-12-19
+
+892 rules, distributed as a signed LEA rule pack.
+
+### Fixed
+
+- 389 Directory Server replication exposure (CVE-2026-121847): the check no longer slows down on large input. Its time grew with the square of the output size (3 seconds for 92 KB); it is linear now, with the same results.
+
 ## v1.9.1 - 2026-12-18
 
 892 rules, distributed as a signed LEA rule pack. Security release: update promptly.
