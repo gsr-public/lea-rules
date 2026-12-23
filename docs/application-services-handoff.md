@@ -19,6 +19,7 @@ Engines, in this order: PostgreSQL, MariaDB, Redis, OpenBao, SQL Server, Oracle,
 - Oracle, 14 rules (`oracle.py`, `oracle_setup.sql`, `test_oracle.py`), tested on 2026-12-24 against 26ai Free and 18c XE. Together they cover pass, fail and *Could not check* of every rule: 10G hashes and an unsupported release need 18c, a backup needs the regular image (the slim one has no `rman`). Still open: 19c, a database without containers, TCPS, wallet login.
 - GitLab, 12 rules (`gitlab.py`, `test_gitlab.py`), tested on 2026-12-24 against 19.7.0 Community Edition. Still open: HTTPS with a CA file, an old GitLab release (the release rule failed only through its parameter).
 - SAP HANA, 10 rules (`hana.py`, `hana_setup.sql`, `test_hana.py`). **Not tested against a live server.** View and column names, the ini parameters and the release dates come from SAP documents (SQL Reference 2.0 SPS07, Security Checklists 2.0 SPS07, Release and Maintenance Strategy). The `hdbsql` options are from memory and community pages. The test uses a stand-in for `hdbsql`.
+- Default logins, 5 rules (`logins.py`), and column names, 5 rules (`columns.py`, `columns_setup.sql`). `test_optin.py` tests both on all engines; the SAP HANA one only with the stand-in.
 - `origin/main` with the post-quantum rules is merged in.
 - The `Validate rules` checks pass.
 
@@ -44,6 +45,7 @@ python3 test_mssql.py mcr.microsoft.com/mssql/server:2022-latest powershell-linu
 python3 test_oracle.py gvenzl/oracle-free:slim    # also gvenzl/oracle-free:latest and gvenzl/oracle-xe:18-slim (amd64)
 python3 test_gitlab.py gitlab/gitlab-ce:latest      # --reuse keeps the server for the next run
 python3 test_hana.py                            # stand-in for hdbsql, no server
+python3 test_optin.py powershell-linux-x64.tar.gz    # all engines at once
 ```
 
 "coverage gap" lines for version, checksum and TLS rules are expected: each needs another server version, and together the versions cover them.
@@ -51,7 +53,7 @@ python3 test_hana.py                            # stand-in for hdbsql, no server
 ## Decisions
 
 - Missing client, refused login or missing right: *Could not check*. Service not running: pass.
-- Checks that try anonymous or vendor-default logins, and the scan for sensitive column names: wanted, inactive, not written yet.
+- Checks that try anonymous or vendor-default logins, and the scan for sensitive column names: inactive; they need explicit activation.
 - No rule per engine for the post-quantum handshake: Local TLS Services Negotiate Hybrid Post-Quantum Key Exchange already tests it. Only PostgreSQL has a rule for the configured groups.
 - Approved accounts are `internal` parameters used as a regular expression in the expect block.
 
@@ -66,7 +68,6 @@ python3 test_hana.py                            # stand-in for hdbsql, no server
 
 ## Next
 
-7. The inactive login attempts and the column-name scan (see Decisions).
 8. Run all rules through a real LEA agent and server with the rule harness of the LEA repository. So far they ran only in the test runner here.
 9. Regenerate `MAPPINGS.md`, add the `CHANGELOG.md` entry and update the rule count. Add `cat:application_services` to the tag catalog of the LEA repository.
 10. Review: the tag sets in `lib.py` include controls no other rule uses yet (for example `CIS_Controls_v8:11.2`, `NIST_800-53:CP-9`, `DORA:Art12`, `SOC2:A1.2`), and the end-of-support dates in the version rules, above all MariaDB 12.x, were written from memory and need checking against the vendors' pages.

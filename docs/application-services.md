@@ -334,3 +334,37 @@ hdbuserstore SET LEA "localhost:30015" LEA
 ```
 
 `CATALOG READ` shows the system views unfiltered, but no table data. Without it SAP HANA hides rows and reports no error, so the rules test for it and report *Could not check*. One key covers one database: use the port of the tenant, or of the system database.
+
+## Default logins
+
+Five rules try anonymous and well-known default logins: Default Logins Refused by PostgreSQL, MariaDB, Redis and SQL Server, and Default Tokens Refused by OpenBao. Oracle Database has its own rule that needs no login attempt (Oracle Database Accounts Without Default Passwords). GitLab and SAP HANA are not covered.
+
+- **They need no check account**, only the client program and the connection parameters of the engine. PostgreSQL and MariaDB use `APP_PG_LOGIN_HOST` and `APP_MARIADB_LOGIN_HOST` (default `127.0.0.1`) instead of the socket, because the agent could log in there as itself.
+- **Every run causes up to four failed logins.** Tell the people who watch the server's log first. On Windows the account policy may lock `sa`.
+- They stop at the first accepted login and print which attempt it was, never the password. The passwords they try are in the rule and are public knowledge.
+
+## Sensitive column names
+
+Five rules named Columns With Sensitive Names Reviewed in ... (PostgreSQL, MariaDB, SQL Server, Oracle Database, SAP HANA) list columns whose names suggest personal data, payment data or secrets. They read the catalog, never a table. A rule fails until every column found is on the reviewed list. The SAP HANA rule was not tested against a live server.
+
+| Rule parameter | Meaning |
+|---|---|
+| `SENSITIVE_COLUMN_WORDS` | Words that match anywhere in a name, comma-separated, lower case; underscores are ignored |
+| `SENSITIVE_COLUMN_PARTS` | Short words that match only a whole part between underscores: `ssn` finds `customer_ssn`, not `classname` |
+| `SENSITIVE_COLUMNS_REVIEWED` | Reviewed columns as a regular expression on the full name in the output, for example `shop\.public\.users\..*` |
+
+The check account of the engine needs one more right, except for PostgreSQL and SAP HANA. These rights show the names of all tables and columns, so grant them only when you use the rule:
+
+```sql
+-- MariaDB, as root
+CREATE SQL SECURITY DEFINER VIEW lea_check.`columns` AS
+  SELECT TABLE_SCHEMA AS table_schema, TABLE_NAME AS table_name, COLUMN_NAME AS column_name FROM information_schema.COLUMNS;
+
+-- SQL Server, as an administrator
+GRANT CONNECT ANY DATABASE, VIEW ANY DEFINITION TO lea;
+
+-- Oracle Database, in the root container as SYSDBA
+GRANT SELECT ON sys.cdb_tab_columns TO c##lea CONTAINER = ALL;
+```
+
+On SQL Server `CONNECT ANY DATABASE` lets the login enter every database but not read tables.

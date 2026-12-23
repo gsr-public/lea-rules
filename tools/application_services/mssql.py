@@ -45,9 +45,9 @@ def need(*conds): return 'IF ' + ' OR '.join(conds) + " BEGIN RAISERROR('LEA_RUL
 def c(e): return f"REPLACE(REPLACE({e}, CHAR(10), ' '), CHAR(13), ' ')"
 def A(name, sev, tags, what, query, bad, label, rights=(DEF,), **k): E.add(name, sev, tags, what, (need(*rights) if rights else '') + query, bad, label, **k)
 A("SQL Server Check Login Has Least Privilege", 'medium', 'priv',
- "Logs in to SQL Server with the LEA check login and verifies that it can do no more than look: server rights other than CONNECT SQL and the VIEW rights from the setup script, or membership in a server role, fail. A monitoring login with more rights turns a stolen agent credential into control over the data. Activate this rule first: while it reports Could not check, the other SQL Server rules cannot check either.",
+ "Logs in to SQL Server with the LEA check login and verifies that it can do no more than look: server rights other than CONNECT SQL, CONNECT ANY DATABASE (needed by the scan for sensitive column names) and VIEW rights, or membership in a server role, fail. A monitoring login with more rights turns a stolen agent credential into control over the data. Activate this rule first: while it reports Could not check, the other SQL Server rules cannot check either.",
  f"""SELECT CONCAT('account=', {c('SUSER_SNAME()')}, ' server_version=', CAST(SERVERPROPERTY('ProductVersion') AS varchar(40)));
-SELECT CONCAT('excess=', permission_name) FROM sys.fn_my_permissions(NULL, 'SERVER') WHERE permission_name NOT LIKE 'VIEW %' AND permission_name <> 'CONNECT SQL' ORDER BY 1;
+SELECT CONCAT('excess=', permission_name) FROM sys.fn_my_permissions(NULL, 'SERVER') WHERE permission_name NOT LIKE 'VIEW %' AND permission_name NOT IN ('CONNECT SQL', 'CONNECT ANY DATABASE') ORDER BY 1;
 SELECT CONCAT('excess=role ', name) FROM sys.server_principals WHERE type = 'R' AND name <> 'public' AND name NOT LIKE '##MS[_]%Reader##' AND IS_SRVROLEMEMBER(name) = 1 ORDER BY 1;
 {need(DEF, STATE)}""",
  r"(?m)^excess=", "Check login has excess rights", need='account=', rights=())

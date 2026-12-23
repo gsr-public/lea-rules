@@ -1,6 +1,6 @@
 """There is no SAP HANA test system. This runs the commands against a stand-in for hdbsql with invented answers: it tests the shell code and the patterns, not the SQL."""
 from t import *
-C = 'lea-app-hana-stub'; R = rules('SAP HANA ')
+C = 'lea-app-hana-stub'; R = rules('SAP HANA '); R['Column names'] = rules('Columns With Sensitive Names Reviewed in ')['SAP HANA']
 STUB = r'''#!/bin/sh
 for s; do :; done
 [ "$MODE" = login ] && { echo '* 10: authentication failed SQLSTATE: 28000' >&2; exit 3; }
@@ -19,6 +19,7 @@ case "$s" in
 *sslEnforce*) w ssl_enforce=unset ssl_enforce=true;; *listeninterface*) w listeninterface=.global listeninterface=.local;;
 *GRANTED_PRIVILEGES*) w 'critical=BOB type=USER privilege=DATA ADMIN';; *GRANTED_ROLES*) w 'critical=BOB type=USER role=CONTENT_ADMIN';;
 *M_BACKUP*) case "$s" in *'* 48)'*) ;; *) exit 9;; esac; w 'last_backup=never too_old' 'last_backup=2026-12-24 01:00 ok';;
+*too_many*) ;; *matches=*) echo '"matches=1"';; *column=*) w 'column=SHOP.PEOPLE.SSN';;
 *server_version*) w server_version=2.00.059.03.1600000000 server_version=2.00.077.00.1700000000;;
 *) echo "unknown query: $s" >&2; exit 9;; esac
 '''

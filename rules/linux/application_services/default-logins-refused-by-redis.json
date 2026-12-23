@@ -1,0 +1,87 @@
+{
+  "uid": "407c9f61-be06-49f3-8878-018595bf6c5d",
+  "name": "Default Logins Refused by Redis",
+  "description": "Connects to Redis without a password and with three common passwords. An open Redis gives everyone who reaches the port all data and often a way to run commands on the host. A server on a loopback address without a password fails too, because every local user and every web application with a request forgery bug reaches it. Ships inactive, because every run causes failed logins in the server's log and may lock an account or trigger alarms. Tell the people who watch these logs, then activate the rule. It needs no check account. Passes with LEA_RULE_no_service when Redis does not run on the host; reports Could not check when the client program is missing or the server gives another answer than accepted or refused. Limits: one Redis instance per host. Connection parameters (type environment; LEA environment variables of the same name on the host or group win over the rule's values): APP_REDIS_BIN = client program, name or full path (valkey-cli works) (default redis-cli); APP_REDIS_HOST = host name (default 127.0.0.1); APP_REDIS_PORT = port (default 6379); APP_REDIS_TLS = yes connects with TLS (default no); APP_REDIS_CACERT = CA file for TLS (default empty).",
+  "active": false,
+  "category": "application_services",
+  "severity": "critical",
+  "cycle": 86400,
+  "cmd_info_key": null,
+  "cmd": {
+    "validation": [
+      {
+        "command": "if cat /proc/*/comm 2>/dev/null | grep -qE '^(redis-server|valkey-server)$'; then\nbin=${APP_REDIS_BIN:-redis-cli}\nif ! command -v \"$bin\" >/dev/null; then echo \"LEA_RULE_no_access: Redis client $bin not found\" >&2; exit 0; fi\nset -- -h \"${APP_REDIS_HOST:-127.0.0.1}\" -p \"${APP_REDIS_PORT:-6379}\"\ncase \"$APP_REDIS_TLS\" in yes) set -- \"$@\" --tls; if [ -n \"$APP_REDIS_CACERT\" ]; then set -- \"$@\" --cacert \"$APP_REDIS_CACERT\"; fi;; esac\nlimit=; if command -v timeout >/dev/null; then limit='timeout 15'; fi\nattempt() {\nif [ -n \"$2\" ]; then export REDISCLI_AUTH=\"$2\"; else unset REDISCLI_AUTH; fi\nshift 2; v=$($limit \"$bin\" \"$@\" PING 2>&1 </dev/null)\ncase \"$v\" in PONG) r=accepted;; *NOAUTH*|*WRONGPASS*|*DENIED*|*NOPERM*) r=refused;; *) printf '%s\\n' \"$v\" >&2; exit 1;; esac\n}\nout=$(while IFS='|' read -r label user pw; do\nif [ -z \"$label\" ]; then continue; fi\nattempt \"$user\" \"$pw\" \"$@\"\necho \"login=$label user=${user:-none} result=$r\"\nif [ \"$r\" = accepted ]; then break; fi\ndone <<'LEA_LOGINS'\nno password||\ndefault 1||foobared\ndefault 2||redis\ndefault 3||password\nLEA_LOGINS\necho 'LEA_RULE_query_ok'\n)\nprintf '%s\\n' \"$out\"\ncase \"$out\" in *LEA_RULE_query_ok*) ;; *) echo 'LEA_RULE_no_access: Redis login or query failed' >&2;; esac\nelif [ -r /proc/1/comm ]; then echo 'LEA_RULE_no_service'; else echo 'LEA_RULE_proc_hidden: /proc/1/comm: Permission denied (hidepid)' >&2; fi",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
+    "expect": [
+      {
+        "system": [
+          "Linux"
+        ],
+        "distribution": [],
+        "re": {
+          "stdout": "(?m)^LEA_RULE_no_service\\r?$|^login=[\\s\\S]*^LEA_RULE_query_ok\\r?$"
+        },
+        "not_re": {
+          "stdout": "(?m)^login=.* result=accepted$"
+        },
+        "unknown_re": {
+          "stderr": "Permission denied|Operation not permitted|LEA_RULE_no_access"
+        },
+        "label": "Default login accepted"
+      }
+    ],
+    "_remedy": [],
+    "system": []
+  },
+  "parameters": [
+    {
+      "name": "APP_REDIS_BIN",
+      "value": "redis-cli",
+      "type": "environment"
+    },
+    {
+      "name": "APP_REDIS_HOST",
+      "value": "127.0.0.1",
+      "type": "environment"
+    },
+    {
+      "name": "APP_REDIS_PORT",
+      "value": "6379",
+      "type": "environment"
+    },
+    {
+      "name": "APP_REDIS_TLS",
+      "value": "no",
+      "type": "environment"
+    },
+    {
+      "name": "APP_REDIS_CACERT",
+      "value": "",
+      "type": "environment"
+    }
+  ],
+  "tags": [
+    "std:CIS",
+    "std:CIS_Controls_v8:4.7",
+    "std:CIS_Controls_v8:5.2",
+    "std:NIST_800-53:IA-2",
+    "std:NIST_800-53:IA-5",
+    "std:ISO27001:A.8.5",
+    "std:SOC2:CC6.1",
+    "std:CMMC:IA.L2-3.5.2",
+    "std:PCI_DSS_4:8.3.1",
+    "std:NIS2:Art21.2(i)",
+    "std:DORA:Art9",
+    "std:HIPAA:164.312(d)",
+    "std:NIST_CSF_2:PR.AA-03",
+    "cat:application_services",
+    "env:linux",
+    "env:host_level",
+    "risk:high"
+  ]
+}

@@ -97,5 +97,15 @@
  "SAP HANA Internal Services Not on All Interfaces": "1213dcd3-abf0-405d-9c48-d36428ed03da",
  "SAP HANA Critical Privileges Limited to Approved Grantees": "1dc13412-d6b2-46e1-b53d-0df08711bb05",
  "SAP HANA Backed Up Recently": "fd4d6966-b20e-4c4d-baf5-98e084682f74",
- "SAP HANA Release Supported": "e2558730-0ea9-4afa-8fb0-4e860489a534"
+ "SAP HANA Release Supported": "e2558730-0ea9-4afa-8fb0-4e860489a534",
+ "Default Logins Refused by PostgreSQL": "b7179f26-64ad-44cc-834a-abba5566eb43",
+ "Default Logins Refused by MariaDB": "24d8db0c-5909-487e-897b-960c0abbaa8a",
+ "Default Logins Refused by Redis": "407c9f61-be06-49f3-8878-018595bf6c5d",
+ "Default Tokens Refused by OpenBao": "5589839e-4a50-4b86-83ef-7a2e389268e1",
+ "Default Logins Refused by SQL Server": "dabd67ec-8f98-4ff6-81e2-d832b89e758c",
+ "Columns With Sensitive Names Reviewed in PostgreSQL": "ca3cbe77-e0fc-4758-a573-0469b6cda6b8",
+ "Columns With Sensitive Names Reviewed in MariaDB": "43c42611-f3eb-4cb7-a500-600645dbe383",
+ "Columns With Sensitive Names Reviewed in SQL Server": "b3317146-c12f-419b-9852-0969faad7800",
+ "Columns With Sensitive Names Reviewed in Oracle Database": "11fde734-c543-4aec-8a92-02ca4dd1406e",
+ "Columns With Sensitive Names Reviewed in SAP HANA": "8c7bf527-412c-4a20-ae7e-e6a63a8f620f"
 }

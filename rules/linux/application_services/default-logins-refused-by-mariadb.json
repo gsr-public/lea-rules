@@ -1,0 +1,77 @@
+{
+  "uid": "24d8db0c-5909-487e-897b-960c0abbaa8a",
+  "name": "Default Logins Refused by MariaDB",
+  "description": "Tries to log in to MariaDB over TCP with a user name that does not exist (an anonymous account would accept it) and as root without a password and with two common passwords. An accepted login means that everyone who reaches the port gets a session. Ships inactive, because every run causes failed logins in the server's log and may lock an account or trigger alarms. Tell the people who watch these logs, then activate the rule. It needs no check account. Passes with LEA_RULE_no_service when MariaDB does not run on the host; reports Could not check when the client program is missing or the server gives another answer than accepted or refused. Limits: one MariaDB instance per host. Connection parameters (type environment; LEA environment variables of the same name on the host or group win over the rule's values): APP_MARIADB_BIN = client program, name or full path (mysql on old releases) (default mariadb); APP_MARIADB_LOGIN_HOST = host name for the login attempts (default 127.0.0.1); APP_MARIADB_PORT = port (default 3306).",
+  "active": false,
+  "category": "application_services",
+  "severity": "critical",
+  "cycle": 86400,
+  "cmd_info_key": null,
+  "cmd": {
+    "validation": [
+      {
+        "command": "if cat /proc/*/comm 2>/dev/null | grep -qE '^(mariadbd|mysqld)$'; then\nbin=${APP_MARIADB_BIN:-mariadb}\nif ! command -v \"$bin\" >/dev/null; then echo \"LEA_RULE_no_access: MariaDB client $bin not found\" >&2; exit 0; fi\nattempt() {\nexport MYSQL_PWD=\"$2\"\nv=$(\"$bin\" --no-defaults --loose-skip-ssl-verify-server-cert -N -B --connect-timeout=10 --protocol=TCP -h \"${APP_MARIADB_LOGIN_HOST:-127.0.0.1}\" -P \"${APP_MARIADB_PORT:-3306}\" -u \"$1\" -e \"SELECT 'login_ok'\" 2>&1 </dev/null)\ncase \"$v\" in *login_ok*) r=accepted;; *'ERROR 1045 '*|*'ERROR 1698 '*|*'ERROR 1130 '*|*'ERROR 1820 '*|*'ERROR 4151 '*|*'ERROR 1862 '*) r=refused;; *) printf '%s\\n' \"$v\" >&2; exit 1;; esac\n}\nout=$(while IFS='|' read -r label user pw; do\nif [ -z \"$label\" ]; then continue; fi\nattempt \"$user\" \"$pw\" \"$@\"\necho \"login=$label user=${user:-none} result=$r\"\nif [ \"$r\" = accepted ]; then break; fi\ndone <<'LEA_LOGINS'\nanonymous|lea_nobody|\nno password|root|\ndefault 1|root|root\ndefault 2|root|password\nLEA_LOGINS\necho 'LEA_RULE_query_ok'\n)\nprintf '%s\\n' \"$out\"\ncase \"$out\" in *LEA_RULE_query_ok*) ;; *) echo 'LEA_RULE_no_access: MariaDB login or query failed' >&2;; esac\nelif [ -r /proc/1/comm ]; then echo 'LEA_RULE_no_service'; else echo 'LEA_RULE_proc_hidden: /proc/1/comm: Permission denied (hidepid)' >&2; fi",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
+    "expect": [
+      {
+        "system": [
+          "Linux"
+        ],
+        "distribution": [],
+        "re": {
+          "stdout": "(?m)^LEA_RULE_no_service\\r?$|^login=[\\s\\S]*^LEA_RULE_query_ok\\r?$"
+        },
+        "not_re": {
+          "stdout": "(?m)^login=.* result=accepted$"
+        },
+        "unknown_re": {
+          "stderr": "Permission denied|Operation not permitted|LEA_RULE_no_access"
+        },
+        "label": "Default login accepted"
+      }
+    ],
+    "_remedy": [],
+    "system": []
+  },
+  "parameters": [
+    {
+      "name": "APP_MARIADB_BIN",
+      "value": "mariadb",
+      "type": "environment"
+    },
+    {
+      "name": "APP_MARIADB_LOGIN_HOST",
+      "value": "127.0.0.1",
+      "type": "environment"
+    },
+    {
+      "name": "APP_MARIADB_PORT",
+      "value": "3306",
+      "type": "environment"
+    }
+  ],
+  "tags": [
+    "std:CIS",
+    "std:CIS_Controls_v8:4.7",
+    "std:CIS_Controls_v8:5.2",
+    "std:NIST_800-53:IA-2",
+    "std:NIST_800-53:IA-5",
+    "std:ISO27001:A.8.5",
+    "std:SOC2:CC6.1",
+    "std:CMMC:IA.L2-3.5.2",
+    "std:PCI_DSS_4:8.3.1",
+    "std:NIS2:Art21.2(i)",
+    "std:DORA:Art9",
+    "std:HIPAA:164.312(d)",
+    "std:NIST_CSF_2:PR.AA-03",
+    "cat:application_services",
+    "env:linux",
+    "env:host_level",
+    "risk:high"
+  ]
+}

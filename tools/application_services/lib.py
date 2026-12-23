@@ -16,6 +16,7 @@ T = {
  'backup': "CIS CIS_Controls_v8:11.2 NIST_800-53:CP-9 ISO27001:A.8.13 SOC2:A1.2 NIS2:Art21.2(c) DORA:Art12 HIPAA:164.308(a)(7)(ii)(A) NIST_CSF_2:PR.DS-11",
  'acct': "CIS CIS_Controls_v8:5.1 CIS_Controls_v8:5.3 NIST_800-53:AC-2 ISO27001:A.5.18 SOC2:CC6.2 CMMC:AC.L2-3.1.1 PCI_DSS_4:8.2.6 NIS2:Art21.2(i) DORA:Art9 HIPAA:164.308(a)(4)(ii)(C) NIST_CSF_2:PR.AA-01",
  'mfa': "CIS CIS_Controls_v8:6.5 NIST_800-53:IA-2 ISO27001:A.8.5 SOC2:CC6.1 PCI_DSS_4:8.4.2 NIS2:Art21.2(j) DORA:Art9 HIPAA:164.312(d) NIST_CSF_2:PR.AA-03",
+ 'data': "CIS CIS_Controls_v8:3.2 NIST_800-53:CM-12 ISO27001:A.5.9 ISO27001:A.5.12 NIS2:Art21.2(i) HIPAA:164.308(a)(1)(ii)(A) NIST_CSF_2:ID.AM-07",
  'pqc': "NIST_800-53:SC-12 NIST_800-53:SC-13 ISO27001:A.8.24 SOC2:CC6.7 PCI_DSS_4:12.3.3 NIS2:Art21.2(h) DORA:Art9 NIST_CSF_2:PR.DS-02 NIST_PQC:FIPS-203 NIST_PQC:transition NCSC:PQC_readiness",
 }
 RISK = {'critical': 'high', 'high': 'high', 'medium': 'medium', 'low': 'low', 'informative': 'low'}
@@ -35,13 +36,13 @@ class Engine:
                 f"case \"$out\" in *LEA_RULE_query_ok*) ;; *) echo 'LEA_RULE_no_access: {s.title} login or query failed' >&2;; esac\n"
                 "elif [ -r /proc/1/comm ]; then echo 'LEA_RULE_no_service'; "
                 "else echo 'LEA_RULE_proc_hidden: /proc/1/comm: Permission denied (hidepid)' >&2; fi")
-    def add(s, name, sev, tags, what, query, bad, label, need='', unknown='', internal=(), more_tags='', only=''):
+    def add(s, name, sev, tags, what, query, bad, label, need='', unknown='', internal=(), more_tags='', only='', intro=''):
         ok = r"(?m)^LEA_RULE_no_service\r?$|" + (f"^{need}[\\s\\S]*" if need else '') + r"^LEA_RULE_query_ok\r?$"
         params = [{"name": n, "value": v, "type": "environment", **({"secret": True} if sec else {})} for n, v, sec, _ in s.params]
         params += [{"name": n, "value": v, "type": "internal"} for n, v, _ in internal]
         extra = ''.join(f" Rule parameter {n} (type internal, default {v}): {d}." for n, v, d in internal)
-        text = (what + extra + f" Ships inactive: create the check account first (script and parameters in docs/application-services.md), then activate the rule. "
-                f"Passes with LEA_RULE_no_service when {s.title} does not run on the host; reports Could not check when the client program is missing, the login is refused or a right is missing. "
+        text = (what + extra + (intro or " Ships inactive: create the check account first (script and parameters in docs/application-services.md), then activate the rule. ") +
+                f"Passes with LEA_RULE_no_service when {s.title} does not run on the host; reports Could not check when the client program is missing{" or the server gives another answer than accepted or refused" if "failed logins" in intro else ", the login is refused or a right is missing"}. "
                 f"Limits: one {s.title} instance per host.{(' ' + s.limits) if s.limits else ''} "
                 "Connection parameters (type environment; LEA environment variables of the same name on the host or group win over the rule's values): "
                 + '; '.join(f"{n} = {d}{', secret' if sec else ''} (default {v or 'empty'})" for n, v, sec, d in s.params) + '.')

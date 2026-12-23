@@ -52,6 +52,7 @@ def done(R):
         if not {'PASS', 'FAIL', 'UNKNOWN'} <= s: print('coverage gap:', r['name'], sorted({'PASS','FAIL','UNKNOWN'} - s))
     print(f'checks {n}, problems {bad}')
 def up(name, *args):
+    assert name.startswith('lea-app-'), name  # never replace a container of someone else
     sh('docker', 'rm', '-fv', name); r = sh('docker', 'run', '-d', '--pull', 'never', '--name', name, *args); assert r.returncode == 0, r.stderr
 def wait(f, secs=60):
     for _ in range(secs * 2):

@@ -1,0 +1,123 @@
+{
+  "uid": "11fde734-c543-4aec-8a92-02ca4dd1406e",
+  "name": "Columns With Sensitive Names Reviewed in Oracle Database",
+  "description": "Lists columns in Oracle Database whose names suggest personal data, payment data or secrets, and fails while one of them is not on the reviewed list. Use it to find out where such data lies, then decide on encryption, access and retention, and add the column to the list. It reads names from the catalog, never table contents, so it misses data in columns with other names and reports harmless columns with similar names. Checks tables and views of all accounts that Oracle does not maintain; the first part of a name is the container number. Prints at most 500 columns; more than 500 fail, so narrow the word list. Rule parameter SENSITIVE_COLUMN_WORDS (type internal, default password,passwd,secret,apikey,accesstoken,privatekey,creditcard,cardnumber,bankaccount,socialsecurity,nationalid,taxid,passport,birthdate,dateofbirth,birthday,salary,diagnosis,religion,ethnicity): comma-separated words in lower case that match anywhere in a column name, underscores ignored. Rule parameter SENSITIVE_COLUMN_PARTS (type internal, default ssn,iban,dob,cvv,pan,pin,pwd): comma-separated short words that match only a whole part of the name between underscores, so ssn finds customer_ssn but not classname. Rule parameter SENSITIVE_COLUMNS_REVIEWED (type internal, default none): columns that are known and protected, as a regular expression on the full name shown in the output, for example shop\\.public\\.users\\..*|shop\\.hr\\..*. Ships inactive: it needs the check account of the engine and, for MariaDB, SQL Server and Oracle Database, an extra right (scripts and parameters in docs/application-services.md). Passes with LEA_RULE_no_service when Oracle Database does not run on the host; reports Could not check when the client program is missing, the login is refused or a right is missing. Limits: one Oracle Database instance per host. Covers Oracle Database 12.2 and later; pluggable databases that are not open are not seen. Connection parameters (type environment; LEA environment variables of the same name on the host or group win over the rule's values): APP_ORACLE_BIN = client program, name or full path (default sqlplus); APP_ORACLE_HOME = Oracle home; when set, its bin and lib directories are used (default empty); APP_ORACLE_HOST = host name (default localhost); APP_ORACLE_PORT = listener port (default 1521); APP_ORACLE_SERVICE = service name of the root container or the database; empty = local connection to APP_ORACLE_SID (default empty); APP_ORACLE_SID = instance name for a local connection (default empty); APP_ORACLE_CONNECT = connect identifier from tnsnames.ora, for TCPS or a wallet; used instead of host, port and service (default empty); APP_ORACLE_TNS_ADMIN = directory with tnsnames.ora and sqlnet.ora (default empty); APP_ORACLE_USER = database user (default c##lea); APP_ORACLE_PASSWORD = password without double quotes; empty = external login or wallet, secret (default empty).",
+  "active": false,
+  "category": "application_services",
+  "severity": "informative",
+  "cycle": 86400,
+  "cmd_info_key": null,
+  "cmd": {
+    "validation": [
+      {
+        "command": "if cat /proc/*/comm 2>/dev/null | grep -qE '^(ora|db)_pmon_'; then\nif [ -n \"$APP_ORACLE_HOME\" ]; then export ORACLE_HOME=\"$APP_ORACLE_HOME\" LD_LIBRARY_PATH=\"$APP_ORACLE_HOME/lib\" PATH=\"$PATH:$APP_ORACLE_HOME/bin\"; fi\nbin=${APP_ORACLE_BIN:-sqlplus}\nif ! command -v \"$bin\" >/dev/null; then echo \"LEA_RULE_no_access: Oracle Database client $bin not found\" >&2; exit 0; fi\nif [ -n \"$APP_ORACLE_SID\" ]; then export ORACLE_SID=\"$APP_ORACLE_SID\"; fi\nif [ -n \"$APP_ORACLE_TNS_ADMIN\" ]; then export TNS_ADMIN=\"$APP_ORACLE_TNS_ADMIN\"; fi\nunset SQLPATH ORACLE_PATH; export NLS_LANG=.AL32UTF8\nlimit=; if command -v timeout >/dev/null; then limit='timeout 90'; fi\nlogin() {\nif [ -n \"$APP_ORACLE_CONNECT\" ]; then to=\"@$APP_ORACLE_CONNECT\"; elif [ -n \"$APP_ORACLE_SERVICE\" ]; then to=\"@//${APP_ORACLE_HOST:-localhost}:${APP_ORACLE_PORT:-1521}/$APP_ORACLE_SERVICE\"; else to=; fi\nif [ -n \"$APP_ORACLE_PASSWORD\" ]; then printf 'connect %s/\"%s\"%s\\n' \"${APP_ORACLE_USER:-c##lea}\" \"$APP_ORACLE_PASSWORD\" \"$to\"; else printf 'connect /%s\\n' \"$to\"; fi\n}\nout=$({ printf 'set echo off define off\\nwhenever sqlerror exit 1\\nwhenever oserror exit 1\\n'; login; cat <<'LEA_QUERY'\nset heading off feedback off pagesize 0 linesize 4000 trimout on tab off verify off sqlblanklines on\nDECLARE n NUMBER; BEGIN SELECT COUNT(*) INTO n FROM v$containers;\nIF SYS_CONTEXT('USERENV', 'CON_ID') = 1 AND n < 2 THEN RAISE_APPLICATION_ERROR(-20001, 'the check user sees only the root container, see CONTAINER_DATA in the setup script'); END IF; END;\n/\nWITH m AS (SELECT /*+ MATERIALIZE */ DISTINCT TRANSLATE(t.con_id || '.' || t.owner || '.' || t.table_name || '.' || t.column_name, CHR(10) || CHR(13), '  ') AS name FROM cdb_tab_columns t JOIN cdb_users u ON u.con_id = t.con_id AND u.username = t.owner AND u.oracle_maintained = 'N'\n  WHERE REGEXP_LIKE('_' || LOWER(t.column_name) || '_', '_(' || REPLACE(NVL(REPLACE('%SENSITIVE_COLUMN_PARTS%', ' ', ''), '#'), ',', '|') || ')_') OR REGEXP_LIKE(REPLACE(LOWER(t.column_name), '_', ''), '(' || REPLACE(NVL(REPLACE('%SENSITIVE_COLUMN_WORDS%', ' ', ''), '#'), ',', '|') || ')'))\nSELECT x FROM (SELECT 'column=' || name AS x, 1 AS o FROM (SELECT name FROM m ORDER BY name) WHERE ROWNUM <= 500 UNION ALL SELECT 'too_many=' || COUNT(*), 2 FROM m HAVING COUNT(*) > 500 UNION ALL SELECT 'matches=' || COUNT(*), 3 FROM m) ORDER BY o, x;\nSELECT 'LEA_RULE_query_ok' FROM dual;\nexit\nLEA_QUERY\n} | $limit \"$bin\" -S /nolog\n)\nprintf '%s\\n' \"$out\"\ncase \"$out\" in *LEA_RULE_query_ok*) ;; *) echo 'LEA_RULE_no_access: Oracle Database login or query failed' >&2;; esac\nelif [ -r /proc/1/comm ]; then echo 'LEA_RULE_no_service'; else echo 'LEA_RULE_proc_hidden: /proc/1/comm: Permission denied (hidepid)' >&2; fi",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
+    "expect": [
+      {
+        "system": [
+          "Linux"
+        ],
+        "distribution": [],
+        "re": {
+          "stdout": "(?m)^LEA_RULE_no_service\\r?$|^(?:(?:column|too_many)=.*\\r?\\n)*matches=[\\s\\S]*^LEA_RULE_query_ok\\r?$"
+        },
+        "not_re": {
+          "stdout": "(?m)^column=(?!(?:%SENSITIVE_COLUMNS_REVIEWED%)$)|^too_many="
+        },
+        "unknown_re": {
+          "stderr": "Permission denied|Operation not permitted|LEA_RULE_no_access"
+        },
+        "label": "Column name suggests sensitive data"
+      }
+    ],
+    "_remedy": [],
+    "system": []
+  },
+  "parameters": [
+    {
+      "name": "APP_ORACLE_BIN",
+      "value": "sqlplus",
+      "type": "environment"
+    },
+    {
+      "name": "APP_ORACLE_HOME",
+      "value": "",
+      "type": "environment"
+    },
+    {
+      "name": "APP_ORACLE_HOST",
+      "value": "localhost",
+      "type": "environment"
+    },
+    {
+      "name": "APP_ORACLE_PORT",
+      "value": "1521",
+      "type": "environment"
+    },
+    {
+      "name": "APP_ORACLE_SERVICE",
+      "value": "",
+      "type": "environment"
+    },
+    {
+      "name": "APP_ORACLE_SID",
+      "value": "",
+      "type": "environment"
+    },
+    {
+      "name": "APP_ORACLE_CONNECT",
+      "value": "",
+      "type": "environment"
+    },
+    {
+      "name": "APP_ORACLE_TNS_ADMIN",
+      "value": "",
+      "type": "environment"
+    },
+    {
+      "name": "APP_ORACLE_USER",
+      "value": "c##lea",
+      "type": "environment"
+    },
+    {
+      "name": "APP_ORACLE_PASSWORD",
+      "value": "",
+      "type": "environment",
+      "secret": true
+    },
+    {
+      "name": "SENSITIVE_COLUMN_WORDS",
+      "value": "password,passwd,secret,apikey,accesstoken,privatekey,creditcard,cardnumber,bankaccount,socialsecurity,nationalid,taxid,passport,birthdate,dateofbirth,birthday,salary,diagnosis,religion,ethnicity",
+      "type": "internal"
+    },
+    {
+      "name": "SENSITIVE_COLUMN_PARTS",
+      "value": "ssn,iban,dob,cvv,pan,pin,pwd",
+      "type": "internal"
+    },
+    {
+      "name": "SENSITIVE_COLUMNS_REVIEWED",
+      "value": "none",
+      "type": "internal"
+    }
+  ],
+  "tags": [
+    "std:CIS",
+    "std:CIS_Controls_v8:3.2",
+    "std:NIST_800-53:CM-12",
+    "std:ISO27001:A.5.9",
+    "std:ISO27001:A.5.12",
+    "std:NIS2:Art21.2(i)",
+    "std:HIPAA:164.308(a)(1)(ii)(A)",
+    "std:NIST_CSF_2:ID.AM-07",
+    "cat:application_services",
+    "env:linux",
+    "env:host_level",
+    "risk:low"
+  ]
+}

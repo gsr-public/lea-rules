@@ -1,0 +1,101 @@
+{
+  "uid": "dabd67ec-8f98-4ff6-81e2-d832b89e758c",
+  "name": "Default Logins Refused by SQL Server",
+  "description": "Tries to log in to SQL Server as sa with four passwords from examples and manuals. An accepted login gives everyone who reaches the port full control of the instance and often of the host. Four failed logins can lock sa on Windows when the account policy allows fewer. Accepts any server certificate, because no secret is sent. Ships inactive, because every run causes failed logins in the server's log and may lock an account or trigger alarms. Tell the people who watch these logs, then activate the rule. It needs no check account. Passes with LEA_RULE_no_service when SQL Server does not run on the host; reports Could not check when the client program is missing or the server gives another answer than accepted or refused. Limits: one SQL Server instance per host. Servers that answer in another language than English report Could not check. Connection parameters (type environment; LEA environment variables of the same name on the host or group win over the rule's values): APP_MSSQL_BIN = client program, name or full path (default sqlcmd); APP_MSSQL_SERVER = host name, with \\instance for a named instance (default localhost); APP_MSSQL_PORT = TCP port; empty = default port or instance name lookup (default empty).",
+  "active": false,
+  "category": "application_services",
+  "severity": "critical",
+  "cycle": 86400,
+  "cmd_info_key": null,
+  "cmd": {
+    "validation": [
+      {
+        "command": "if cat /proc/*/comm 2>/dev/null | grep -qE '^sqlservr$'; then\nbin=${APP_MSSQL_BIN:-sqlcmd}\nif ! command -v \"$bin\" >/dev/null; then echo \"LEA_RULE_no_access: SQL Server client $bin not found\" >&2; exit 0; fi\nserver=\"${APP_MSSQL_SERVER:-localhost}\"; if [ -n \"$APP_MSSQL_PORT\" ]; then server=\"$server,$APP_MSSQL_PORT\"; fi\nattempt() {\nexport SQLCMDPASSWORD=\"$2\"\nv=$(\"$bin\" -S \"$server\" -d master -h -1 -W -b -C -l 10 -U \"$1\" -Q \"SELECT 'login_ok'\" 2>&1 </dev/null)\ncase \"$v\" in *login_ok*) r=accepted;; *'Login failed'*|*'locked out'*) r=refused;; *) printf '%s\\n' \"$v\" >&2; exit 1;; esac\n}\nout=$(while IFS='|' read -r label user pw; do\nif [ -z \"$label\" ]; then continue; fi\nattempt \"$user\" \"$pw\" \"$@\"\necho \"login=$label user=${user:-none} result=$r\"\nif [ \"$r\" = accepted ]; then break; fi\ndone <<'LEA_LOGINS'\ndefault 1|sa|sa\ndefault 2|sa|Password1\ndefault 3|sa|P@ssw0rd\ndefault 4|sa|yourStrong(!)Password\nLEA_LOGINS\necho 'LEA_RULE_query_ok'\n)\nprintf '%s\\n' \"$out\"\ncase \"$out\" in *LEA_RULE_query_ok*) ;; *) echo 'LEA_RULE_no_access: SQL Server login or query failed' >&2;; esac\nelif [ -r /proc/1/comm ]; then echo 'LEA_RULE_no_service'; else echo 'LEA_RULE_proc_hidden: /proc/1/comm: Permission denied (hidepid)' >&2; fi",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      },
+      {
+        "command": "$svc = Get-Service -Name 'MSSQL*' | Where-Object { $_.Name -match '^MSSQL(SERVER$|\\$)' -and $_.Status -eq 'Running' }\nif (-not $svc) { 'LEA_RULE_no_service'; exit 0 }\n$bin = if ($env:APP_MSSQL_BIN) { $env:APP_MSSQL_BIN } else { 'sqlcmd' }\nif (-not (Get-Command $bin -ErrorAction SilentlyContinue)) { [Console]::Error.WriteLine(\"LEA_RULE_no_access: SQL Server client $bin not found\"); exit 0 }\n$server = if ($env:APP_MSSQL_SERVER) { $env:APP_MSSQL_SERVER } else { 'localhost' }\nif ($env:APP_MSSQL_PORT) { $server = $server + ',' + $env:APP_MSSQL_PORT }\n$ErrorActionPreference = 'Continue'; $n = 0\nforeach ($pw in @('sa', 'Password1', 'P@ssw0rd', 'yourStrong(!)Password')) {\n$n++; $env:SQLCMDPASSWORD = $pw\n$v = (& $bin -S $server -d master -h -1 -W -b -C -l 10 -U sa -Q \"SELECT 'login_ok'\" 2>&1) -join ' '\nif ($v -match 'login_ok') { $r = 'accepted' } elseif ($v -match 'Login failed|locked out') { $r = 'refused' } else { [Console]::Error.WriteLine('LEA_RULE_no_access: SQL Server login attempt failed: ' + $v); exit 0 }\n\"login=default $n user=sa result=$r\"\nif ($r -eq 'accepted') { break }\n}\n'LEA_RULE_query_ok'",
+        "system": [
+          "Windows"
+        ],
+        "distribution": []
+      }
+    ],
+    "expect": [
+      {
+        "system": [
+          "Linux"
+        ],
+        "distribution": [],
+        "re": {
+          "stdout": "(?m)^LEA_RULE_no_service\\r?$|^login=[\\s\\S]*^LEA_RULE_query_ok\\r?$"
+        },
+        "not_re": {
+          "stdout": "(?m)^login=.* result=accepted\\r?$"
+        },
+        "unknown_re": {
+          "stderr": "Permission denied|Operation not permitted|LEA_RULE_no_access"
+        },
+        "label": "Default login accepted"
+      },
+      {
+        "system": [
+          "Windows"
+        ],
+        "distribution": [],
+        "re": {
+          "stdout": "(?m)^LEA_RULE_no_service\\r?$|^login=[\\s\\S]*^LEA_RULE_query_ok\\r?$"
+        },
+        "not_re": {
+          "stdout": "(?m)^login=.* result=accepted\\r?$"
+        },
+        "unknown_re": {
+          "stderr": "(?i)Access is denied|Access to the path .* is denied|Requested registry access is not allowed|UnauthorizedAccess|PermissionDenied|LEA_RULE_no_access"
+        },
+        "label": "Default login accepted"
+      }
+    ],
+    "_remedy": [],
+    "system": []
+  },
+  "parameters": [
+    {
+      "name": "APP_MSSQL_BIN",
+      "value": "sqlcmd",
+      "type": "environment"
+    },
+    {
+      "name": "APP_MSSQL_SERVER",
+      "value": "localhost",
+      "type": "environment"
+    },
+    {
+      "name": "APP_MSSQL_PORT",
+      "value": "",
+      "type": "environment"
+    }
+  ],
+  "tags": [
+    "std:CIS",
+    "std:CIS_Controls_v8:4.7",
+    "std:CIS_Controls_v8:5.2",
+    "std:NIST_800-53:IA-2",
+    "std:NIST_800-53:IA-5",
+    "std:ISO27001:A.8.5",
+    "std:SOC2:CC6.1",
+    "std:CMMC:IA.L2-3.5.2",
+    "std:PCI_DSS_4:8.3.1",
+    "std:NIS2:Art21.2(i)",
+    "std:DORA:Art9",
+    "std:HIPAA:164.312(d)",
+    "std:NIST_CSF_2:PR.AA-03",
+    "cat:application_services",
+    "env:linux",
+    "env:windows",
+    "env:host_level",
+    "risk:high"
+  ]
+}
