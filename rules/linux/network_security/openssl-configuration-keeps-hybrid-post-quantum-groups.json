@@ -1,0 +1,64 @@
+{
+  "uid": "a0488c98-246b-4e95-b8ca-aaef32ba26fb",
+  "name": "OpenSSL Configuration Keeps Hybrid Post-Quantum Groups",
+  "description": "Checks that a Groups or Curves line in the system OpenSSL configuration does not leave out the hybrid ML-KEM groups. OpenSSL 3.5 and later offer X25519MLKEM768 by default; an explicit list without an ML-KEM group (or the DEFAULT keyword) turns it off for every program that uses the system configuration. Without such a line the library default applies and the rule passes, so pair it with 'OpenSSL Provides Native ML-KEM (OpenSSL 3.5+)'. Lists set by the RHEL crypto policy are covered by 'System Crypto Policy Allows Post-Quantum Key Exchange'; other included files are not read. Password settings are replaced with REDACTED on the host. A readiness indicator with severity informative: a failure shows a post-quantum migration gap, not a vulnerability.",
+  "active": true,
+  "category": "network_security",
+  "severity": "informative",
+  "cycle": 3600,
+  "cmd_info_key": null,
+  "cmd": {
+    "validation": [
+      {
+        "command": "cat /etc/ssl/openssl.cnf /etc/pki/tls/openssl.cnf | sed -E 's/^([[:space:]]*[A-Za-z_]*(password|secret|pass)[A-Za-z_]*[[:space:]]*=).*/\\1 REDACTED/'",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
+    "expect": [
+      {
+        "system": [
+          "Linux"
+        ],
+        "distribution": [],
+        "re": {
+          "stdout": "\\S"
+        },
+        "not_re": {
+          "stdout": "(?mi)^[ \\t]*(?:Groups|Curves)[ \\t]*=[ \\t]*(?![^\\n]*(?:mlkem|\\bDEFAULT\\b))[^\\s#]"
+        },
+        "unknown_re": {
+          "stderr": "Permission denied|Operation not permitted"
+        },
+        "label": "OpenSSL groups without ML-KEM"
+      }
+    ],
+    "_remedy": [],
+    "system": []
+  },
+  "parameters": [],
+  "tags": [
+    "std:NIST_800-53:SC-12",
+    "std:NIST_800-53:SC-13",
+    "std:ISO27001:A.8.24",
+    "std:SOC2:CC6.7",
+    "std:CMMC:SC.L2-3.13.11",
+    "std:PCI_DSS_4:12.3.3",
+    "std:NIS2:Art21.2(h)",
+    "std:DORA:Art9",
+    "std:HIPAA:164.312(a)(2)(iv)",
+    "std:HIPAA:164.312(e)(2)(ii)",
+    "std:NIST_CSF_2:PR.DS-01",
+    "std:NIST_CSF_2:PR.DS-02",
+    "std:NIST_PQC:FIPS-203",
+    "std:NIST_PQC:transition",
+    "std:NCSC:PQC_readiness",
+    "std:BIS:QuantumRoadmap",
+    "cat:network_security",
+    "env:linux",
+    "env:host_level",
+    "risk:low"
+  ]
+}

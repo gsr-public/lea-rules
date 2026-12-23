@@ -1,0 +1,65 @@
+{
+  "uid": "389ef5f8-a5b0-4cd3-98c4-6bab87f15419",
+  "name": "Java Runtimes Support Hybrid Post-Quantum TLS",
+  "description": "Finds Java runtimes under /usr/lib/jvm, /opt, /usr/local and /srv and checks that each is version 27 or later, the first that offers X25519MLKEM768 in TLS by default (JEP 527). Java brings its own TLS, so the system OpenSSL does not matter to it. Reads the JAVA_VERSION line of each runtime's release file. A vendor that ports hybrid TLS back to an older release is still reported, and an application can turn it off with jdk.tls.namedGroups. Hosts without Java pass. Runs once a day. A readiness indicator with severity informative: a failure shows a post-quantum migration gap, not a vulnerability.",
+  "active": true,
+  "category": "system_hardening",
+  "severity": "informative",
+  "cycle": 86400,
+  "cmd_info_key": null,
+  "cmd": {
+    "validation": [
+      {
+        "command": "for d in /usr/lib/jvm /opt /usr/local /srv; do [ -d \"$d\" ] && find \"$d\" -xdev -maxdepth 8 -type f -path '*/bin/java' -print; done | sort -u | while IFS= read -r f; do r=${f%/bin/java}; r=${r%/jre}/release; [ -f \"$r\" ] || r=${f%/bin/java}/release; if [ -f \"$r\" ]; then echo \"$f $(sed -n 's/^\\(JAVA_VERSION=\"[0-9A-Za-z._+-]*\"\\).*/\\1/p' \"$r\")\"; else echo \"$f JAVA_VERSION=not_found\"; fi; done; echo 'LEA_RULE_end'",
+        "timeout": 120,
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
+    "expect": [
+      {
+        "system": [
+          "Linux"
+        ],
+        "distribution": [],
+        "re": {
+          "stdout": "(?m)^LEA_RULE_end"
+        },
+        "not_re": {
+          "stdout": "(?m)^/[^\\n]* JAVA_VERSION=\"(?:\\d|1\\d|2[0-6])(?:[^0-9]|$)"
+        },
+        "unknown_re": {
+          "stderr": "Permission denied|Operation not permitted"
+        },
+        "label": "Java without hybrid TLS"
+      }
+    ],
+    "_remedy": [],
+    "system": []
+  },
+  "parameters": [],
+  "tags": [
+    "std:NIST_800-53:SC-12",
+    "std:NIST_800-53:SC-13",
+    "std:ISO27001:A.8.24",
+    "std:SOC2:CC6.7",
+    "std:CMMC:SC.L2-3.13.11",
+    "std:PCI_DSS_4:12.3.3",
+    "std:NIS2:Art21.2(h)",
+    "std:DORA:Art9",
+    "std:HIPAA:164.312(a)(2)(iv)",
+    "std:HIPAA:164.312(e)(2)(ii)",
+    "std:NIST_CSF_2:PR.DS-01",
+    "std:NIST_CSF_2:PR.DS-02",
+    "std:NIST_PQC:FIPS-203",
+    "std:NIST_PQC:transition",
+    "std:NCSC:PQC_readiness",
+    "std:BIS:QuantumRoadmap",
+    "cat:system_hardening",
+    "env:linux",
+    "env:host_level",
+    "risk:low"
+  ]
+}

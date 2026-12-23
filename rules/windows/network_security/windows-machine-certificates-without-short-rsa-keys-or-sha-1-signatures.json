@@ -1,0 +1,78 @@
+{
+  "uid": "05489d01-1ace-4d85-a58a-ebd58ad19e00",
+  "name": "Windows Machine Certificates Without Short RSA Keys or SHA-1 Signatures",
+  "description": "Checks the certificates in the computer's personal store (Cert:\\LocalMachine\\My) for RSA keys under 2048 bits and MD5 or SHA-1 signatures. The output lists subject, expiry, key type, RSA key size and signature algorithm of each certificate, which serves as the certificate part of a cryptographic inventory: RSA and elliptic-curve keys of any size need replacing in a post-quantum migration. Private keys are not read.",
+  "active": true,
+  "category": "network_security",
+  "cycle": 3600,
+  "cmd_info_key": null,
+  "cmd": {
+    "validation": [
+      {
+        "command": "Get-ChildItem -Path Cert:\\LocalMachine\\My | ForEach-Object { $k = [System.Security.Cryptography.X509Certificates.RSACertificateExtensions]::GetRSAPublicKey($_); $b = if ($k) { 8 * $k.ExportParameters($false).Modulus.Length } else { '-' }; 'Certificate KeyAlgorithm={0} RsaBits={1} Signature={2} NotAfter={3:yyyy-MM-dd} Subject={4}' -f $_.PublicKey.Oid.FriendlyName, $b, $_.SignatureAlgorithm.FriendlyName, $_.NotAfter, $_.Subject }; 'LEA_RULE_end'",
+        "system": [
+          "Windows"
+        ],
+        "distribution": []
+      }
+    ],
+    "expect": [
+      {
+        "system": [
+          "Windows"
+        ],
+        "distribution": [],
+        "re": {
+          "stdout": "(?m)^LEA_RULE_end"
+        },
+        "not_re": {
+          "stdout": "(?m)^Certificate [^\\n]*? RsaBits=(?:\\d{1,3}|1\\d{3}|20[0-3]\\d|204[0-7]) "
+        },
+        "unknown_re": {
+          "stderr": "(?i)Access is denied|Access to the path .* is denied|Requested registry access is not allowed|UnauthorizedAccess|PermissionDenied"
+        },
+        "label": "Certificate key under 2048 bits"
+      },
+      {
+        "system": [
+          "Windows"
+        ],
+        "distribution": [],
+        "re": {
+          "stdout": "(?m)^LEA_RULE_end"
+        },
+        "not_re": {
+          "stdout": "(?mi)^Certificate [^\\n]*? Signature=(?:md5|sha1)"
+        },
+        "unknown_re": {
+          "stderr": "(?i)Access is denied|Access to the path .* is denied|Requested registry access is not allowed|UnauthorizedAccess|PermissionDenied"
+        },
+        "label": "Certificate signed with MD5 or SHA-1"
+      }
+    ],
+    "_remedy": [],
+    "system": []
+  },
+  "parameters": [],
+  "tags": [
+    "std:NIST_800-53:SC-12",
+    "std:NIST_800-53:SC-13",
+    "std:ISO27001:A.8.24",
+    "std:SOC2:CC6.7",
+    "std:CMMC:SC.L2-3.13.11",
+    "std:PCI_DSS_4:12.3.3",
+    "std:NIS2:Art21.2(h)",
+    "std:DORA:Art9",
+    "std:HIPAA:164.312(a)(2)(iv)",
+    "std:HIPAA:164.312(e)(2)(ii)",
+    "std:NIST_CSF_2:PR.DS-01",
+    "std:NIST_CSF_2:PR.DS-02",
+    "std:NIST_PQC:transition",
+    "std:NCSC:PQC_readiness",
+    "std:BIS:QuantumRoadmap",
+    "cat:network_security",
+    "env:windows",
+    "env:host_level",
+    "risk:medium"
+  ]
+}

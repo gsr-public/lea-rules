@@ -1,0 +1,64 @@
+{
+  "uid": "cfc75327-28bd-4685-8f73-ba5c32b5e1c4",
+  "name": "Windows BitLocker System Drive Uses AES-256",
+  "description": "Checks that an encrypted system drive uses AES with a 256-bit key. BitLocker uses XTS-AES 128 unless a policy sets another method. Symmetric encryption is not broken by quantum computers, but AES-128 keeps a smaller margin and profiles such as CNSA 2.0 require AES-256. Changing the method means decrypting and encrypting the drive again. A drive that is not encrypted passes here; 'Windows BitLocker Protection On for System Drive' covers it. A readiness indicator with severity informative: a failure shows a post-quantum migration gap, not a vulnerability.\nRequired Windows permission: LEA agent account must be allowed to run only: manage-bde -status C: (administrator rights) via a delegated run-as permission, Scheduled Task, or service configuration.",
+  "active": true,
+  "category": "system_hardening",
+  "severity": "informative",
+  "cycle": 3600,
+  "cmd_info_key": null,
+  "cmd": {
+    "validation": [
+      {
+        "command": "manage-bde -status C:",
+        "system": [
+          "Windows"
+        ],
+        "distribution": []
+      }
+    ],
+    "expect": [
+      {
+        "system": [
+          "Windows"
+        ],
+        "distribution": [],
+        "re": {
+          "stdout": "Encryption Method:"
+        },
+        "not_re": {
+          "stdout": "(?i)Encryption Method:[^\\n]*(?:\\b128\\b|Diffuser)"
+        },
+        "unknown_re": {
+          "stderr": "(?i)Access is denied|Access to the path .* is denied|Requested registry access is not allowed|UnauthorizedAccess|PermissionDenied"
+        },
+        "label": "BitLocker with 128-bit key"
+      }
+    ],
+    "_remedy": [],
+    "system": []
+  },
+  "parameters": [],
+  "tags": [
+    "std:CIS",
+    "std:CIS_Controls_v8:3.6",
+    "std:CIS_Controls_v8:3.11",
+    "std:NIST_800-53:SC-28",
+    "std:ISO27001:A.8.24",
+    "std:SOC2:CC6.1",
+    "std:CMMC:SC.L2-3.13.16",
+    "std:PCI_DSS_4:3.5.1",
+    "std:NIS2:Art21.2(h)",
+    "std:DORA:Art9",
+    "std:HIPAA:164.312(a)(2)(iv)",
+    "std:NIST_CSF_2:PR.DS-01",
+    "std:NIST_PQC:transition",
+    "std:NCSC:PQC_readiness",
+    "std:BIS:QuantumRoadmap",
+    "cat:system_hardening",
+    "env:windows",
+    "env:host_level",
+    "risk:low",
+    "priv:required"
+  ]
+}

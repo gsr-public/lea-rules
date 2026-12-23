@@ -64,12 +64,12 @@ Platforms are `linux`, `macos`, `windows`, and `multi` for rules that cover more
 | `description` | What the rule verifies and why. Rules that need elevated rights end with a `Required sudo rule` or `Required Windows permission` line naming the exact command to delegate. |
 | `active` | Whether the rule is scheduled after import. |
 | `category` | Functional group (also used to browse the library in the LEA console). |
-| `cycle` | Seconds between evaluations (3600 by default; 43200 for expensive filesystem scans and signature-age checks). |
+| `cycle` | Seconds between evaluations (3600 by default; 43200 or 86400 for scans of many files and signature-age checks). |
 | `schedule` | Optional: run the rule at set times in each host's local time instead of every `cycle` seconds. See [Rules that run at set times](#rules-that-run-at-set-times). |
 | `cmd_info_key` | Key under which LEA stores the output in the host's metadata (`cmd_info`, used by dynamic groups); `null` except for the built-in platform rules. |
 | `cmd_info_attr` | Optional, needs `cmd_info_key`: `owner`, `contact`, `criticality` or `label:<name>`. The first non-empty output line of a check that ends with exit code 0 also becomes that host attribute (owner and contact up to 200 characters, a label value up to 256, criticality only `low`, `medium`, `high` or `critical`), and the attribute is read-only on the host while the rule is active. LEA releases up to 2.2.1 ignore it. |
 | `cmd.validation` | Commands the agent runs. Each block has a `command`, a `system` filter (`Linux`, `Darwin`, `Windows`, compared with the agent's `uname` system) and a `distribution` filter. Linux and macOS commands run through `sh -c`; Windows commands run through PowerShell. When several blocks apply, their outputs are concatenated with newlines. |
-| `cmd.expect` | Server-side checks on the raw output. `re` must match, `not_re` must not match (per stream: `stdout`, `stderr`), `returncode` must equal the exit code, `md5` must equal the stdout hash, and `function` calls a built-in LEA server check. All applicable blocks must pass. `unknown_re` (per stream) marks output that means the check could not run, for example `Permission denied`: the result is recorded as *Could not check*, neither a pass nor a failure. |
+| `cmd.expect` | Server-side checks on the raw output. `re` must match, `not_re` must not match (per stream: `stdout`, `stderr`), `returncode` must equal the exit code, `md5` must equal the stdout hash, and `function` calls a built-in LEA server check. All applicable blocks must pass. `unknown_re` (per stream) marks output that means the check could not run, for example `Permission denied`: the result is recorded as *Could not check*, neither a pass nor a failure. An empty list (`[]`) makes an inventory rule: LEA stores the output as information and gives no pass or fail. |
 | `cmd._remedy` | Remediation commands that correct the setting, shipped disabled (see [Remediation is disabled by default](#remediation-is-disabled-by-default)). Empty when no safe, idempotent, non-interactive fix exists. |
 | `parameters` | Rule parameters: `%name%` placeholders in commands with default values (`[{"name", "value", "type": "internal"}]`); sites tune the values per rule in LEA without forking the definition. |
 | `tags` | `std:` framework mappings, `cat:` category, `env:` operating systems, `risk:` `low`/`medium`/`high`, `priv:required` when the agent needs elevated rights, and `evidence:sample` / `evidence:simulated` for rules that do not read live system state (reports label their results as sample or simulated evidence). |
@@ -185,14 +185,24 @@ Rules in the category `application_services` log in to a service (PostgreSQL, Ma
 
 ## Post-quantum readiness pack
 
-Rules tagged `std:NIST_PQC:` check the cryptographic baseline that a migration to post-quantum and hybrid key exchange depends on: retiring legacy protocols and weak algorithms (which are exposed to harvest-now-decrypt-later collection), and confirming that the installed software can negotiate hybrid post-quantum key exchange. They cover four areas:
+Rules tagged `std:NIST_PQC:` check the cryptographic baseline that a migration to post-quantum and hybrid key exchange depends on: retiring legacy protocols and weak algorithms (which are exposed to harvest-now-decrypt-later collection), and confirming that the installed software can negotiate hybrid post-quantum key exchange. They cover eight areas:
 
-- Post-quantum capability: OpenSSH and OpenSSL versions that support post-quantum or hybrid key exchange, and SSH server configurations that do not remove it.
+- Post-quantum capability: OpenSSH, OpenSSL (system and bundled copies), GnuTLS, Java and Windows versions that support post-quantum or hybrid key exchange, and running programs that bring their own OpenSSL, Go or Java.
+- Post-quantum configuration: OpenSSL groups, system crypto policies, SSH servers and the Windows Schannel group list that keep hybrid key exchange on.
+- Negotiation: what the TLS services of the host agree on in a real handshake. These two rules (Linux and Windows) ship inactive because they connect to the services; they need OpenSSL 3.5 or later on the host and report *Could not check* without it.
+- VPN: ML-KEM in IPsec and OpenVPN, preshared keys in WireGuard.
 - System crypto policy: crypto policies and FIPS-compliant algorithm settings.
-- Protocol baseline: legacy SSL/TLS versions disabled in OpenSSL, GnuTLS, Java, Windows SChannel and .NET.
-- Algorithms and key sizes: legacy SSH algorithms, weak ciphers, short RSA and Diffie-Hellman keys, weak signature algorithms.
+- Protocol baseline: legacy SSL/TLS versions disabled in OpenSSL, GnuTLS, Java, Windows SChannel and .NET; TLS 1.3 not disabled on Windows.
+- Algorithms and key sizes: legacy SSH and Kerberos algorithms, weak ciphers, short RSA and Diffie-Hellman keys, weak certificate signatures, disk encryption key length.
+- Inventory: cryptographic packages and settings, programs that use cryptographic libraries, TPM and Secure Boot keys. No pass or fail.
 
-These rules indicate readiness; they do not test that post-quantum algorithms are negotiated in production traffic. See the `std:NIST_PQC` section of [MAPPINGS.md](MAPPINGS.md) for the current list.
+Rules that show a missing post-quantum capability have the severity `informative`: they fail on hosts that are not ready, which many current systems are not, and point to a migration gap instead of a vulnerability. Rules about algorithms that are weak today keep their normal severity. Only rules that test for ML-KEM carry `std:NIST_PQC:FIPS-203`.
+
+Apart from the two negotiation rules, these rules indicate readiness; they do not test that post-quantum algorithms are negotiated. See the `std:NIST_PQC` section of [MAPPINGS.md](MAPPINGS.md) for the current list.
+
+## Trusted root CAs
+
+`Trusted Root CA Inventory` lists the root CAs that Linux, macOS and Windows hosts trust, with the SHA-256 fingerprint of each. It ships without an expect block, because only you know which CAs your organization approves. The rule description explains step by step how to add an expect block that fails on any CA outside your approved list.
 
 ## Contributing
 

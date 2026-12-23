@@ -1,0 +1,64 @@
+{
+  "uid": "c8d5c6cc-e61f-441e-80b2-beff88281ca0",
+  "name": "IPsec IKE Proposals Include ML-KEM",
+  "description": "Checks that IKE proposals of a running strongSwan or Libreswan daemon include ML-KEM as an additional key exchange (strongSwan: aes256-sha256-x25519-ke1_mlkem768). VPN traffic is a prime target for harvest-now-decrypt-later collection. Fails when an explicit IKE proposal (proposals or ike) has no ML-KEM, or when no proposal names it and the built-in defaults apply. Only proposal lines of swanctl.conf, ipsec.conf and their drop-in directories are sent; secrets are not. Connections loaded over VICI by other software are not seen. Passes with LEA_RULE_no_service when no IKE daemon is running.\nPrivilege: the agent needs read access to these files; an unreadable file or directory reports Could not check. A readiness indicator with severity informative: a failure shows a post-quantum migration gap, not a vulnerability.",
+  "active": true,
+  "category": "network_security",
+  "severity": "informative",
+  "cycle": 3600,
+  "cmd_info_key": null,
+  "cmd": {
+    "validation": [
+      {
+        "command": "if cat /proc/*/comm 2>/dev/null | grep -qE '^(charon|charon-systemd|pluto)$'; then for d in /etc/swanctl /etc/swanctl/conf.d /etc/strongswan /etc/strongswan/swanctl /etc/strongswan/swanctl/conf.d /etc/ipsec.d; do if [ -d \"$d\" ] && ! { [ -r \"$d\" ] && [ -x \"$d\" ]; }; then echo \"$d: Permission denied\" >&2; fi; done; for f in /etc/swanctl/swanctl.conf /etc/swanctl/conf.d/*.conf /etc/strongswan/swanctl/swanctl.conf /etc/strongswan/swanctl/conf.d/*.conf /etc/ipsec.conf /etc/strongswan/ipsec.conf /etc/ipsec.d/*.conf; do [ -f \"$f\" ] && awk '{ sub(/#.*/, \"\") } match($0, /(^|[ \\t{;])(proposals|ike)[ \\t]*=[^}]*/) { l = substr($0, RSTART, RLENGTH); sub(/^[ \\t{;]+/, \"\", l); print FILENAME \": \" l }' \"$f\"; done; echo 'LEA_RULE_end'; elif [ -r /proc/1/comm ]; then echo 'LEA_RULE_no_service'; else echo 'LEA_RULE_proc_hidden: /proc/1/comm: Permission denied (hidepid)' >&2; fi",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
+    "expect": [
+      {
+        "system": [
+          "Linux"
+        ],
+        "distribution": [],
+        "re": {
+          "stdout": "(?mi)^/[^\\n]*: (?:proposals|ike)[ \\t]*=[^\\n]*ml_?kem|^LEA_RULE_no_service"
+        },
+        "not_re": {
+          "stdout": "(?mi)^/[^\\n:]*: (?:proposals|ike)[ \\t]*=(?![^\\n]*ml_?kem)"
+        },
+        "unknown_re": {
+          "stderr": "Permission denied|Operation not permitted"
+        },
+        "label": "IKE proposal without ML-KEM"
+      }
+    ],
+    "_remedy": [],
+    "system": []
+  },
+  "parameters": [],
+  "tags": [
+    "std:NIST_800-53:SC-12",
+    "std:NIST_800-53:SC-13",
+    "std:ISO27001:A.8.24",
+    "std:SOC2:CC6.7",
+    "std:CMMC:SC.L2-3.13.11",
+    "std:PCI_DSS_4:12.3.3",
+    "std:NIS2:Art21.2(h)",
+    "std:DORA:Art9",
+    "std:HIPAA:164.312(a)(2)(iv)",
+    "std:HIPAA:164.312(e)(2)(ii)",
+    "std:NIST_CSF_2:PR.DS-01",
+    "std:NIST_CSF_2:PR.DS-02",
+    "std:NIST_PQC:FIPS-203",
+    "std:NIST_PQC:transition",
+    "std:NCSC:PQC_readiness",
+    "std:BIS:QuantumRoadmap",
+    "cat:network_security",
+    "env:linux",
+    "env:host_level",
+    "risk:low"
+  ]
+}

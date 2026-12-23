@@ -1,0 +1,82 @@
+{
+  "uid": "6f9608c3-610e-4eaa-8f61-fe3d7fcde779",
+  "name": "Linux Kerberos Encryption Types Exclude DES and RC4",
+  "description": "Ensures the Kerberos client configuration does not enable DES, 3DES or RC4: no allow_weak_crypto, allow_des3 or allow_rc4 set to true, and none of these types in permitted_enctypes, default_tkt_enctypes or default_tgs_enctypes. These ciphers are broken today and are part of the algorithms to retire before a post-quantum migration. Entries that remove a type (-rc4) are ignored. Reads /etc/krb5.conf and /etc/krb5.conf.d; other included files are not read. Passes with LEA_RULE_no_krb5_conf when the host has no /etc/krb5.conf.",
+  "active": true,
+  "category": "authentication",
+  "cycle": 3600,
+  "cmd_info_key": null,
+  "cmd": {
+    "validation": [
+      {
+        "command": "if [ -e /etc/krb5.conf ]; then cat /etc/krb5.conf /etc/krb5.conf.d/*; else echo 'LEA_RULE_no_krb5_conf'; fi",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
+    "expect": [
+      {
+        "system": [
+          "Linux"
+        ],
+        "distribution": [],
+        "re": {
+          "stdout": "\\S"
+        },
+        "not_re": {
+          "stdout": "(?mi)^[ \\t]*allow_(?:weak_crypto|des3|rc4)[ \\t]*=[ \\t]*(?:true|yes|y|t|on|1)\\b"
+        },
+        "unknown_re": {
+          "stderr": "Permission denied|Operation not permitted"
+        },
+        "label": "Kerberos weak encryption allowed"
+      },
+      {
+        "system": [
+          "Linux"
+        ],
+        "distribution": [],
+        "re": {
+          "stdout": "\\S"
+        },
+        "not_re": {
+          "stdout": "(?mi)^[ \\t]*(?:permitted_enctypes|default_tkt_enctypes|default_tgs_enctypes)[ \\t]*=[^\\n]*(?<![\\w-])(?:des|des3|rc4|arcfour)(?![a-z0-9])"
+        },
+        "unknown_re": {
+          "stderr": "Permission denied|Operation not permitted"
+        },
+        "label": "Kerberos DES or RC4 encryption type"
+      }
+    ],
+    "_remedy": [],
+    "system": []
+  },
+  "parameters": [],
+  "tags": [
+    "std:NIST_800-53:IA-5",
+    "std:NIST_800-53:SC-12",
+    "std:NIST_800-53:SC-13",
+    "std:ISO27001:A.8.24",
+    "std:SOC2:CC6.7",
+    "std:CMMC:SC.L2-3.13.11",
+    "std:PCI_DSS_4:12.3.3",
+    "std:NIS2:Art21.2(h)",
+    "std:DORA:Art9",
+    "std:HIPAA:164.308(a)(5)(ii)(D)",
+    "std:HIPAA:164.312(a)(2)(iv)",
+    "std:HIPAA:164.312(d)",
+    "std:HIPAA:164.312(e)(2)(ii)",
+    "std:NIST_CSF_2:PR.AA-01",
+    "std:NIST_CSF_2:PR.DS-01",
+    "std:NIST_CSF_2:PR.DS-02",
+    "std:NIST_PQC:transition",
+    "std:NCSC:PQC_readiness",
+    "std:BIS:QuantumRoadmap",
+    "cat:authentication",
+    "env:linux",
+    "env:host_level",
+    "risk:high"
+  ]
+}

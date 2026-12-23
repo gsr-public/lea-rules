@@ -9,7 +9,7 @@
   "cmd": {
     "validation": [
       {
-        "command": "cat /etc/crypto-policies/state/CURRENT",
+        "command": "cat /etc/crypto-policies/state/current",
         "system": [
           "Linux"
         ],

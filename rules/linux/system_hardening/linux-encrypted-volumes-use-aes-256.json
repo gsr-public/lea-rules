@@ -1,0 +1,65 @@
+{
+  "uid": "d3e58216-3b37-4dae-8408-99e004810e1d",
+  "name": "Linux Encrypted Volumes Use AES-256",
+  "description": "Checks that open dm-crypt and LUKS volumes use a 256-bit cipher key: 512 bits in XTS mode, which splits the key in two, and 256 bits otherwise. Symmetric encryption is not broken by quantum computers, but AES-128 keeps a smaller margin and profiles such as CNSA 2.0 require AES-256. Runs cryptsetup status for each open crypt device; it prints the cipher and key size, never the key. Hosts without an open crypt device pass; 'Linux Encrypted Volumes Configured (crypttab)' covers missing encryption. A readiness indicator with severity informative: a failure shows a post-quantum migration gap, not a vulnerability.\nRequired sudo rule: allow user lea to run ONLY these exact commands without a password, one entry per open crypt device: lea ALL=(root) NOPASSWD: /usr/sbin/cryptsetup status NAME, where NAME is each device name lsblk lists with type crypt",
+  "active": true,
+  "category": "system_hardening",
+  "severity": "informative",
+  "cycle": 3600,
+  "cmd_info_key": null,
+  "cmd": {
+    "validation": [
+      {
+        "command": "for u in /sys/block/dm-*/dm/uuid; do [ -r \"$u\" ] || continue; case \"$(cat \"$u\")\" in CRYPT-*) /usr/sbin/cryptsetup status \"$(cat \"${u%uuid}name\")\";; esac; done; echo 'LEA_RULE_end'",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
+    "expect": [
+      {
+        "system": [
+          "Linux"
+        ],
+        "distribution": [],
+        "re": {
+          "stdout": "(?m)^LEA_RULE_end"
+        },
+        "not_re": {
+          "stdout": "(?mi)^[ \\t]*cipher:[ \\t]*(?:[^\\s]*xts[^\\n]*\\n[ \\t]*keysize:[ \\t]*(?:\\d{1,2}|[1-4]\\d\\d|50\\d|51[01])|(?![^\\n]*xts)[^\\n]*\\n[ \\t]*keysize:[ \\t]*(?:\\d{1,2}|1\\d\\d|2[0-4]\\d|25[0-5]))\\b"
+        },
+        "unknown_re": {
+          "stderr": "Permission denied|Operation not permitted|running as non-root|cryptsetup: (?:not found|No such file)"
+        },
+        "label": "Encrypted volume key under 256 bits"
+      }
+    ],
+    "_remedy": [],
+    "system": []
+  },
+  "parameters": [],
+  "tags": [
+    "std:CIS",
+    "std:CIS_Controls_v8:3.6",
+    "std:CIS_Controls_v8:3.11",
+    "std:NIST_800-53:SC-28",
+    "std:ISO27001:A.8.24",
+    "std:ISO27001:A.10.1.1",
+    "std:SOC2:CC6.1",
+    "std:CMMC:SC.L2-3.13.16",
+    "std:PCI_DSS_4:3.5.1",
+    "std:NIS2:Art21.2(h)",
+    "std:DORA:Art9",
+    "std:HIPAA:164.312(a)(2)(iv)",
+    "std:NIST_CSF_2:PR.DS-01",
+    "std:NIST_PQC:transition",
+    "std:NCSC:PQC_readiness",
+    "std:BIS:QuantumRoadmap",
+    "cat:system_hardening",
+    "env:linux",
+    "env:host_level",
+    "risk:low",
+    "priv:required"
+  ]
+}

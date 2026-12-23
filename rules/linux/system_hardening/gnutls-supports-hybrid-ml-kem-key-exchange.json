@@ -1,0 +1,61 @@
+{
+  "uid": "3735b025-c06c-4995-8086-6af10353157c",
+  "name": "GnuTLS Supports Hybrid ML-KEM Key Exchange",
+  "description": "Checks that the installed GnuTLS library lists a hybrid ML-KEM group (for example GROUP-X25519-MLKEM768). The version alone does not show it: Debian 13 and Ubuntu 26.04 ship GnuTLS 3.8.9 and later built without ML-KEM. Asks the library through gnutls-cli --list, which opens no connection. Hosts without gnutls-cli (package gnutls-utils or gnutls-bin) pass with LEA_RULE_no_gnutls_cli, because the library cannot be asked there. A readiness indicator with severity informative: a failure shows a post-quantum migration gap, not a vulnerability.",
+  "active": true,
+  "category": "system_hardening",
+  "severity": "informative",
+  "cycle": 3600,
+  "cmd_info_key": null,
+  "cmd": {
+    "validation": [
+      {
+        "command": "if command -v gnutls-cli >/dev/null; then gnutls-cli --list; else echo 'LEA_RULE_no_gnutls_cli'; fi",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
+    "expect": [
+      {
+        "system": [
+          "Linux"
+        ],
+        "distribution": [],
+        "re": {
+          "stdout": "(?m)^Groups:[^\\n]*\\bGROUP-[A-Z0-9]+-MLKEM\\d+|^LEA_RULE_no_gnutls_cli"
+        },
+        "unknown_re": {
+          "stderr": "Permission denied|Operation not permitted"
+        },
+        "label": "GnuTLS without ML-KEM"
+      }
+    ],
+    "_remedy": [],
+    "system": []
+  },
+  "parameters": [],
+  "tags": [
+    "std:NIST_800-53:SC-12",
+    "std:NIST_800-53:SC-13",
+    "std:ISO27001:A.8.24",
+    "std:SOC2:CC6.7",
+    "std:CMMC:SC.L2-3.13.11",
+    "std:PCI_DSS_4:12.3.3",
+    "std:NIS2:Art21.2(h)",
+    "std:DORA:Art9",
+    "std:HIPAA:164.312(a)(2)(iv)",
+    "std:HIPAA:164.312(e)(2)(ii)",
+    "std:NIST_CSF_2:PR.DS-01",
+    "std:NIST_CSF_2:PR.DS-02",
+    "std:NIST_PQC:FIPS-203",
+    "std:NIST_PQC:transition",
+    "std:NCSC:PQC_readiness",
+    "std:BIS:QuantumRoadmap",
+    "cat:system_hardening",
+    "env:linux",
+    "env:host_level",
+    "risk:low"
+  ]
+}

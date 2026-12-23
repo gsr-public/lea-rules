@@ -1,5 +1,34 @@
 # Changelog
 
+## Unreleased
+
+918 rules. Extends the post-quantum readiness pack and adds inventory rules, among them the trusted root CAs of each host.
+
+### Added
+
+- 10 Linux rules: System Crypto Policy Allows Post-Quantum Key Exchange, OpenSSL Configuration Keeps Hybrid Post-Quantum Groups, GnuTLS Supports Hybrid ML-KEM Key Exchange, Bundled OpenSSL Copies Provide ML-KEM, IPsec IKE Proposals Include ML-KEM, OpenVPN TLS Groups Include ML-KEM, WireGuard Peers Use a Preshared Key, Linux Encrypted Volumes Use AES-256, Linux Kerberos Encryption Types Exclude DES and RC4, TLS Certificates Without Short RSA Keys or SHA-1 Signatures.
+- 6 Windows rules: Windows Update Level Supports Hybrid Post-Quantum TLS, Windows Hybrid Post-Quantum TLS Group Enabled, Windows TLS 1.3 Not Disabled, Windows OpenSSH Server Keeps Post-Quantum Key Exchange, Windows BitLocker System Drive Uses AES-256, Windows Machine Certificates Without Short RSA Keys or SHA-1 Signatures.
+- Trusted Root CA Inventory (Linux, macOS, Windows): every CA the operating system trusts, with its SHA-256 fingerprint. No pass or fail until you add your approved list; the description explains how.
+- 4 further inventory rules without pass or fail: Linux Cryptographic Inventory, Linux Programs Using Cryptographic Libraries, Linux Secure Boot Key Inventory, Windows Cryptographic Inventory.
+- Local TLS Services Negotiate Hybrid Post-Quantum Key Exchange (Linux) and Windows Local TLS Services Negotiate Hybrid Post-Quantum Key Exchange: real handshakes with the services of the host. Shipped inactive; need OpenSSL 3.5 or later on the host, otherwise Could not check.
+- Java Runtimes Support Hybrid Post-Quantum TLS and Running Programs Use TLS Libraries with ML-KEM (Linux).
+- SSH Match Blocks Do Not Re-enable Password or Root Login (Linux, macOS).
+- The rule schema accepts an empty `expect` list, for inventory rules.
+- None of the new rules has a remedy: changing key exchange settings can lock out older clients.
+
+### Changed
+
+- Rules that show a missing post-quantum capability have the severity `informative`. This includes the existing rules OpenSSH Version Supports Post-Quantum Key Exchange, SSH Server Post-Quantum Key Exchange Not Removed and OpenSSL Provides Native ML-KEM (OpenSSL 3.5+).
+- SSH Server Post-Quantum Key Exchange Not Removed (Linux) also reads the system crypto policy and tests the first KexAlgorithms line, the one sshd uses. RHEL 8 and 9 hosts on the DEFAULT policy now fail: their policy offers classical key exchange only.
+- `std:NIST_PQC:transition` added to SSH DSA Host Key Absent, SSH Weak Ciphers Not Enabled, SSH Weak MAC Algorithms Not Enabled, Kernel FIPS Mode Enabled and Windows Kerberos Encryption Types Exclude DES and RC4.
+
+### Fixed
+
+- `std:NIST_PQC:FIPS-203`, `FIPS-204` and `FIPS-205` removed from rules that do not test for these algorithms: OpenSSL 1.1.1 or 3.x Crypto Baseline, OpenSSL System Minimum Protocol TLS 1.2 or Higher, Windows TLS 1.2 Server Protocol Not Disabled, and the two SSH key exchange rules, which also accept sntrup761.
+- System Crypto Policy Not LEGACY and System Crypto Policy FUTURE or FIPS read `/etc/crypto-policies/state/CURRENT`, which does not exist on RHEL-family 8, 9 and 10 or Fedora, and always failed there. They read `state/current` now.
+- OpenSSL System Minimum Protocol TLS 1.2 or Higher did not recognize `TLS.MinProtocol`, the form the RHEL-family crypto policy uses, and failed on hosts with a correct setting.
+- MAPPINGS.md regenerated; it lacked rules added in earlier releases.
+
 ## v1.9.2 - 2026-12-19
 
 892 rules, distributed as a signed LEA rule pack.

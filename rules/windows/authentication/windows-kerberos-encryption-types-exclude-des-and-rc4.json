@@ -52,6 +52,7 @@
     "std:NIST_CSF_2:PR.AA-01",
     "std:NIST_CSF_2:PR.DS-01",
     "std:NIST_CSF_2:PR.DS-02",
+    "std:NIST_PQC:transition",
     "cat:authentication",
     "env:windows",
     "env:host_level",

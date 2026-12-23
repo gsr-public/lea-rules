@@ -1,0 +1,100 @@
+{
+  "uid": "f527aab0-6cbd-4f88-8d32-6444dbac1e3d",
+  "name": "System Crypto Policy Allows Post-Quantum Key Exchange",
+  "description": "Checks that the system-wide crypto policy (RHEL family and Fedora) offers a hybrid post-quantum key exchange in OpenSSL, GnuTLS, NSS and the OpenSSH server. The policy limits what these libraries negotiate, so a host can run OpenSSL 3.5 with ML-KEM support and still use classical key exchange only: the DEFAULT policy of RHEL 9 lists no hybrid group, the one of RHEL 10 does. Each library is reported separately. Reads the generated back-end files in /etc/crypto-policies/back-ends; hosts without crypto policies pass with LEA_RULE_no_crypto_policies. Services that set their own groups are not covered. A readiness indicator with severity informative: a failure shows a post-quantum migration gap, not a vulnerability.",
+  "active": true,
+  "category": "network_security",
+  "severity": "informative",
+  "cycle": 3600,
+  "cmd_info_key": null,
+  "cmd": {
+    "validation": [
+      {
+        "command": "if [ -d /etc/crypto-policies/back-ends ]; then cat /etc/crypto-policies/back-ends/opensslcnf.config /etc/crypto-policies/back-ends/gnutls.config /etc/crypto-policies/back-ends/nss.config /etc/crypto-policies/back-ends/opensshserver.config; else echo 'LEA_RULE_no_crypto_policies'; fi",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
+    "expect": [
+      {
+        "system": [
+          "Linux"
+        ],
+        "distribution": [],
+        "re": {
+          "stdout": "(?mi)^[ \\t]*Groups[ \\t]*=[^\\n]*mlkem|^LEA_RULE_no_crypto_policies"
+        },
+        "unknown_re": {
+          "stderr": "Permission denied|Operation not permitted"
+        },
+        "label": "OpenSSL policy without hybrid group"
+      },
+      {
+        "system": [
+          "Linux"
+        ],
+        "distribution": [],
+        "re": {
+          "stdout": "(?mi)^[ \\t]*tls-enabled-group[ \\t]*=[ \\t]*GROUP-[A-Z0-9-]*MLKEM|^LEA_RULE_no_crypto_policies"
+        },
+        "unknown_re": {
+          "stderr": "Permission denied|Operation not permitted"
+        },
+        "label": "GnuTLS policy without hybrid group"
+      },
+      {
+        "system": [
+          "Linux"
+        ],
+        "distribution": [],
+        "re": {
+          "stdout": "(?mi)^config=\"[^\\n]*\\ballow=[^\\n]*mlkem|^LEA_RULE_no_crypto_policies"
+        },
+        "unknown_re": {
+          "stderr": "Permission denied|Operation not permitted"
+        },
+        "label": "NSS policy without hybrid group"
+      },
+      {
+        "system": [
+          "Linux"
+        ],
+        "distribution": [],
+        "re": {
+          "stdout": "(?mi)^[ \\t]*(?:KexAlgorithms[ \\t]|CRYPTO_POLICY=[^\\n]*-oKexAlgorithms=)[^\\n]*(?:mlkem|sntrup761)|^LEA_RULE_no_crypto_policies"
+        },
+        "unknown_re": {
+          "stderr": "Permission denied|Operation not permitted"
+        },
+        "label": "OpenSSH server policy without hybrid key exchange"
+      }
+    ],
+    "_remedy": [],
+    "system": []
+  },
+  "parameters": [],
+  "tags": [
+    "std:NIST_800-53:SC-12",
+    "std:NIST_800-53:SC-13",
+    "std:ISO27001:A.8.24",
+    "std:SOC2:CC6.7",
+    "std:CMMC:SC.L2-3.13.11",
+    "std:PCI_DSS_4:12.3.3",
+    "std:NIS2:Art21.2(h)",
+    "std:DORA:Art9",
+    "std:HIPAA:164.312(a)(2)(iv)",
+    "std:HIPAA:164.312(e)(2)(ii)",
+    "std:NIST_CSF_2:PR.DS-01",
+    "std:NIST_CSF_2:PR.DS-02",
+    "std:NIST_PQC:FIPS-203",
+    "std:NIST_PQC:transition",
+    "std:NCSC:PQC_readiness",
+    "std:BIS:QuantumRoadmap",
+    "cat:network_security",
+    "env:linux",
+    "env:host_level",
+    "risk:low"
+  ]
+}
