@@ -6,14 +6,16 @@ Working notes for whoever continues the branch `application-services`. Delete th
 
 Rules that log in to a service on the host with a least-privilege account and query the policy it enforces. All ship inactive. Every connection setting is a parameter, every password or token a secret parameter. User documentation: [application-services.md](application-services.md).
 
-Engines, in this order: PostgreSQL, MariaDB, Redis (done), then OpenBao, SQL Server, Oracle, GitLab, SAP HANA.
+Engines, in this order: PostgreSQL, MariaDB, Redis, OpenBao (done), then SQL Server, Oracle, GitLab, SAP HANA.
 
 ## Done
 
 - Category `application_services` in the schema, README and CONTRIBUTING.
-- 39 rules in `rules/linux/application_services`: PostgreSQL 15, MariaDB 14, Redis 10.
+- 50 rules in `rules/linux/application_services`: PostgreSQL 15, MariaDB 14, Redis 10, OpenBao 11.
 - Setup scripts, parameters and result meanings for the three engines in `docs/application-services.md`.
 - Tested against real servers in containers, on 2026-12-23 and 24: PostgreSQL 13, 16, 18; MariaDB 10.6, 11.8; Redis 8. 290 checks, 0 problems. Every rule was seen to pass, fail and report *Could not check*, and no planted password or hash appeared in the output.
+- OpenBao, 11 rules (`bao.py`, `bao_setup.hcl`, `test_bao.py`), tested on 2026-12-24 against 2.5.0 and 2.7.4 with a restricted token.
+- `origin/main` with the post-quantum rules is merged in.
 - The `Validate rules` checks pass.
 
 ## How it is built
@@ -33,6 +35,7 @@ cd tools/application_services
 python3 test_pg.py postgres:18-alpine    # also 16-alpine, 13-alpine
 python3 test_maria.py mariadb:11         # also 10.6
 python3 test_redis.py                    # redis:8-alpine
+python3 test_bao.py openbao/openbao:latest    # also 2.5.0
 ```
 
 "coverage gap" lines for version, checksum and TLS rules are expected: each needs another server version, and together the versions cover them.
@@ -52,8 +55,6 @@ python3 test_redis.py                    # redis:8-alpine
 
 ## Next
 
-1. **Before merging:** this branch starts at `origin/main` (v1.9.2). The unreleased post-quantum work is a separate commit that was not on the remote when this was pushed. Merge after it: expect small conflicts in README, CONTRIBUTING and the schema's category list, and note that one PostgreSQL description refers to a rule from that commit.
-2. **OpenBao** (`bao`, token as secret or token file): check token has no root policy, audit device enabled and not logging raw values, listener TLS, maximum token lifetime, unseal threshold or auto-unseal, no active root tokens, MFA for password logins. Never print token ids: read single fields of `lookup-self`.
 3. **SQL Server** (`sqlcmd`, Linux and Windows, so `rules/multi`): check account rights, `sa` disabled, password policy on SQL logins, approved sysadmins, `xp_cmdshell` and similar options off, Windows authentication only, remote sessions encrypted, TRUSTWORTHY off, TDE, backup age, server audit, rights of `public`, supported version. Pass the password in `SQLCMDPASSWORD`; without a user, use integrated login. The image is amd64 only.
 4. **Oracle** (`sqlplus`, login over stdin): check account rights, default passwords, approved DBA and SYSDBA accounts, profile limits, 10G password versions, PUBLIC execute rights, ANY privileges, unified auditing, security parameters, network encryption, TDE, backup age, unused accounts, supported version. sqlplus does not stop reliably on a failed connect, so rely on the `LEA_RULE_query_ok` marker, and check that the connect string never reaches the output. Test image: `gvenzl/oracle-free:slim`.
 5. **GitLab** (REST API with `curl`, token over stdin): token scopes, sign-up, two-factor enforcement and administrators without it, public visibility, password length, SSH key types, requests to the local network, token expiry. The settings response contains secrets: print only the keys a rule needs.

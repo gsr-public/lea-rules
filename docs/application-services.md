@@ -134,3 +134,46 @@ ACL SETUSER lea on >YOUR_PASSWORD resetkeys resetchannels -@all +config|get +acl
 ```
 
 `CONFIG GET` can also read `requirepass`, so protect this password like an administrator's. The rules replace password hashes with `REDACTED` on the host.
+
+## OpenBao
+
+Tested with 2.5 and 2.7. The host needs the `bao` client, which is the same program as the server. HashiCorp Vault is not covered. The rules look at one namespace.
+
+| Parameter | Default | Meaning |
+|---|---|---|
+| `APP_BAO_BIN` | `bao` | Client program, name or full path |
+| `APP_BAO_ADDR` | `https://127.0.0.1:8200` | Server URL |
+| `APP_BAO_CACERT` | empty | CA file for the server certificate |
+| `APP_BAO_TLS_SERVER_NAME` | empty | Host name expected in the certificate when it differs from the URL |
+| `APP_BAO_NAMESPACE` | empty | Namespace; empty means root |
+| `APP_BAO_TOKEN_FILE` | empty | File that holds the token; used while `APP_BAO_TOKEN` is empty |
+| `APP_BAO_TOKEN` (secret) | empty | Token; empty means the token file, or `~/.vault-token` of the agent user |
+
+| Rule parameter | Default | Meaning |
+|---|---|---|
+| `BAO_MAX_TOKEN_TTL` | `2764800` | Longest accepted token lifetime in seconds (32 days, the OpenBao default) |
+| `BAO_MIN_UNSEAL_SHARES` | `3` | Lowest accepted number of key shares needed to unseal |
+| `BAO_MAX_TOKENS` | `500` | Most tokens the root token rule looks up; above it the rule reports *Could not check* |
+
+Save this policy as `lea-check.hcl`:
+
+```hcl
+path "sys/audit" { capabilities = ["read", "sudo"] }
+path "sys/auth" { capabilities = ["read"] }
+path "sys/config/state/sanitized" { capabilities = ["read"] }
+path "auth/token/accessors" { capabilities = ["list", "sudo"] }
+path "auth/token/lookup-accessor" { capabilities = ["update"] }
+path "identity/mfa/login-enforcement" { capabilities = ["list"] }
+path "identity/mfa/login-enforcement/+" { capabilities = ["read"] }
+```
+
+Then, as an administrator:
+
+```sh
+bao policy write lea-check lea-check.hcl
+bao token create -policy=lea-check -orphan -period=48h -display-name=lea
+```
+
+The token can list token accessors and look up their details, but cannot read a secret, create a token or revoke one. The rules never print a token or an accessor.
+
+A periodic token expires when nobody renews it. Either renew it from a timer (`bao token renew`), or let `bao agent` log in and write its token to a sink file that only the agent user can read, and name that file in `APP_BAO_TOKEN_FILE`. An expired token shows as *Could not check*, not as a pass.

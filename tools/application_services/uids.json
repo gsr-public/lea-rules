@@ -37,5 +37,16 @@
  "Redis Replication Uses TLS": "b8308369-c537-40ee-a9bd-f58d707d0857",
  "Redis Debug and Module Commands Disabled": "a8403534-65bb-4d6e-9465-7d52181f1d23",
  "Redis Persistence Working": "19ce64e8-2018-48a6-8cbe-b479f8af72b8",
- "Redis Memory Limit Set": "23fd6630-eeb0-40c9-80f9-cb3c4f7f441f"
+ "Redis Memory Limit Set": "23fd6630-eeb0-40c9-80f9-cb3c4f7f441f",
+ "OpenBao Check Token Has Least Privilege": "4a3f824d-7e20-4d05-ab73-bd3b9639585d",
+ "OpenBao Audit Device Enabled": "9ce574eb-ecb4-43ee-8de3-7fbe52acb7e6",
+ "OpenBao Audit Log Hides Secret Values": "92810bb3-d15b-45cb-8d17-f7780f886d0f",
+ "OpenBao Listeners Require TLS": "13005c9e-9502-4e39-8064-e809beedcfd5",
+ "OpenBao Listeners Use TLS 1.2 or Higher": "bc809454-f71b-47d6-a790-e3e296662d21",
+ "OpenBao Token Lifetime Limited": "5bcf6e80-8050-42b8-8f02-851558beb35a",
+ "OpenBao Unseal Key Shared or Auto-Unseal Configured": "bfb6c8ce-06b3-4f96-97a3-49fa3cc1caff",
+ "OpenBao Has No Active Root Tokens": "ad53dfcd-de45-47a2-b1d7-cf00b26bc2ca",
+ "OpenBao Password Logins Require MFA": "6d7a9457-1f76-4bb9-ba2e-d7b16a876041",
+ "OpenBao Without Unsafe Server Options": "8d5d83ec-1f46-4a43-86bf-9c91f381f34b",
+ "OpenBao Release Supported": "00ebb660-bed4-48aa-96a3-4e6e86245734"
 }
