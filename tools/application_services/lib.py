@@ -35,7 +35,7 @@ class Engine:
                 f"case \"$out\" in *LEA_RULE_query_ok*) ;; *) echo 'LEA_RULE_no_access: {s.title} login or query failed' >&2;; esac\n"
                 "elif [ -r /proc/1/comm ]; then echo 'LEA_RULE_no_service'; "
                 "else echo 'LEA_RULE_proc_hidden: /proc/1/comm: Permission denied (hidepid)' >&2; fi")
-    def add(s, name, sev, tags, what, query, bad, label, need='', unknown='', internal=(), more_tags=''):
+    def add(s, name, sev, tags, what, query, bad, label, need='', unknown='', internal=(), more_tags='', only=''):
         ok = r"(?m)^LEA_RULE_no_service\r?$|" + (f"^{need}[\\s\\S]*" if need else '') + r"^LEA_RULE_query_ok\r?$"
         params = [{"name": n, "value": v, "type": "environment", **({"secret": True} if sec else {})} for n, v, sec, _ in s.params]
         params += [{"name": n, "value": v, "type": "internal"} for n, v, _ in internal]
@@ -46,7 +46,8 @@ class Engine:
                 "Connection parameters (type environment; LEA environment variables of the same name on the host or group win over the rule's values): "
                 + '; '.join(f"{n} = {d}{', secret' if sec else ''} (default {v or 'empty'})" for n, v, sec, d in s.params) + '.')
         val, exp = [], []
-        systems = ['Linux'] + (['Windows'] if s.win else [])
+        if s.win: bad = re.sub(r'(?<!\\)(?<!\\r\?)\$', lambda m: r'\r?$', bad)  # Windows output ends lines with \r\n
+        systems = [only] if only else ['Linux'] + (['Windows'] if s.win else [])
         for osn in systems:
             val.append({"command": s.sh(query) if osn == 'Linux' else s.win(query), "system": [osn], "distribution": []})
             unk = {"stderr": "Permission denied|Operation not permitted|LEA_RULE_no_access" if osn == 'Linux' else WIN_DENY}
@@ -56,9 +57,10 @@ class Engine:
             "severity": sev, "cycle": 86400, "cmd_info_key": None, "cmd": {"validation": val, "expect": exp, "_remedy": [], "system": []}, "parameters": params,
             "tags": ['std:' + t for t in (T[tags] + ' ' + more_tags).split()] + ["cat:application_services"] + [f"env:{o.lower()}" for o in systems] + ["env:host_level", f"risk:{RISK[sev]}"]})
     def write(s, root):
-        d = pathlib.Path(root) / 'rules' / ('multi' if s.win else 'linux') / 'application_services'
-        d.mkdir(parents=True, exist_ok=True)
         for r in s.rules:
+            on = [v['system'][0] for v in r['cmd']['validation']]
+            d = pathlib.Path(root) / 'rules' / ('multi' if len(on) > 1 else on[0].lower()) / 'application_services'
+            d.mkdir(parents=True, exist_ok=True)
             for st in ('re', 'not_re', 'unknown_re'):
                 for e in r['cmd']['expect']:
                     for p in e.get(st, {}).values(): re.compile(p)

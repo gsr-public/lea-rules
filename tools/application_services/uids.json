@@ -48,5 +48,18 @@
  "OpenBao Has No Active Root Tokens": "ad53dfcd-de45-47a2-b1d7-cf00b26bc2ca",
  "OpenBao Password Logins Require MFA": "6d7a9457-1f76-4bb9-ba2e-d7b16a876041",
  "OpenBao Without Unsafe Server Options": "8d5d83ec-1f46-4a43-86bf-9c91f381f34b",
- "OpenBao Release Supported": "00ebb660-bed4-48aa-96a3-4e6e86245734"
+ "OpenBao Release Supported": "00ebb660-bed4-48aa-96a3-4e6e86245734",
+ "SQL Server Check Login Has Least Privilege": "3c48d683-23a1-4bbf-95b8-d3dc095759f6",
+ "SQL Server sa Login Disabled": "47f45b0f-a9d6-48a2-832f-f55d9e79a07e",
+ "SQL Server Logins Enforce Password Policy": "e02ecf60-3cf4-48e5-a3b1-02344067563e",
+ "SQL Server Administrators Limited to Approved Logins": "19620869-cffd-48e8-9f82-3daab5b33d3b",
+ "SQL Server Risky Features Disabled": "a825c0b8-675d-4fc9-8d77-1495ba6d793b",
+ "SQL Server Uses Windows Authentication Only": "9675c8e3-d845-43f2-9853-25331a9d2d35",
+ "SQL Server Remote Sessions Encrypted": "d2d26921-8370-4b4e-bcbb-fa6fd0e2ed1b",
+ "SQL Server TRUSTWORTHY Off for User Databases": "06be3974-d52f-4d51-a8cc-a1d277a6d869",
+ "SQL Server Databases Encrypted at Rest": "7916541a-d2cc-45d7-9f26-3e52f25e2cc2",
+ "SQL Server Databases Backed Up Recently": "643d52d5-a065-4587-9b68-5f818e30909c",
+ "SQL Server Audit Records Failed Logins": "bbdc4a9f-11a3-42f6-801c-0d7aa44a6298",
+ "SQL Server public Role Without Extra Rights": "1bf172a6-564b-485e-a096-6cb51f53878b",
+ "SQL Server Release Supported": "8ea27e6a-69ef-4f47-aa07-efe8146b813b"
 }

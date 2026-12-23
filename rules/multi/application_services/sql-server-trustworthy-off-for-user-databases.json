@@ -1,0 +1,122 @@
+{
+  "uid": "06be3974-d52f-4d51-a8cc-a1d277a6d869",
+  "name": "SQL Server TRUSTWORTHY Off for User Databases",
+  "description": "Verifies that no SQL Server database other than msdb has TRUSTWORTHY on. In such a database a db_owner can run code with the rights of the database owner, often sysadmin, and take over the instance. Sign modules with a certificate instead. Fix: ALTER DATABASE ... SET TRUSTWORTHY OFF. Ships inactive: create the check account first (script and parameters in docs/application-services.md), then activate the rule. Passes with LEA_RULE_no_service when SQL Server does not run on the host; reports Could not check when the client program is missing, the login is refused or a right is missing. Limits: one SQL Server instance per host. Azure SQL Database is not covered. Connection parameters (type environment; LEA environment variables of the same name on the host or group win over the rule's values): APP_MSSQL_BIN = client program, name or full path (default sqlcmd); APP_MSSQL_SERVER = host name, with \\instance for a named instance (default localhost); APP_MSSQL_PORT = TCP port; empty = default port or instance name lookup (default empty); APP_MSSQL_USER = SQL login; empty = integrated login as the agent account (default empty); APP_MSSQL_TRUST_CERT = yes accepts a server certificate that cannot be verified; use it only for a connection inside the host (default no); APP_MSSQL_SERVER_CERT = server certificate file to compare with (sqlcmd option -J) (default empty); APP_MSSQL_PASSWORD = password of the SQL login, secret (default empty).",
+  "active": false,
+  "category": "application_services",
+  "severity": "high",
+  "cycle": 86400,
+  "cmd_info_key": null,
+  "cmd": {
+    "validation": [
+      {
+        "command": "if cat /proc/*/comm 2>/dev/null | grep -qE '^sqlservr$'; then\nbin=${APP_MSSQL_BIN:-sqlcmd}\nif ! command -v \"$bin\" >/dev/null; then echo \"LEA_RULE_no_access: SQL Server client $bin not found\" >&2; exit 0; fi\nserver=\"${APP_MSSQL_SERVER:-localhost}\"; if [ -n \"$APP_MSSQL_PORT\" ]; then server=\"$server,$APP_MSSQL_PORT\"; fi\nset -- -S \"$server\" -d master -h -1 -W -w 4000 -b -r1 -x -l 10 -t 30\nif [ -n \"$APP_MSSQL_USER\" ]; then export SQLCMDPASSWORD=\"$APP_MSSQL_PASSWORD\"; set -- \"$@\" -U \"$APP_MSSQL_USER\"; else set -- \"$@\" -E; fi\nif [ \"$APP_MSSQL_TRUST_CERT\" = yes ]; then set -- \"$@\" -C; fi\nif [ -n \"$APP_MSSQL_SERVER_CERT\" ]; then set -- \"$@\" -J \"$APP_MSSQL_SERVER_CERT\"; fi\nquery=$(cat <<'LEA_QUERY'\nSET NOCOUNT ON; SET XACT_ABORT ON;\nIF COALESCE(HAS_PERMS_BY_NAME(NULL, NULL, 'VIEW ANY DATABASE'), 0) = 0 BEGIN RAISERROR('LEA_RULE_no_access: the check login lacks a right from the setup script', 16, 1); RETURN; END;\nSELECT CONCAT('databases=', COUNT(*)) FROM sys.databases;\nSELECT CONCAT('trustworthy=', REPLACE(REPLACE(name, CHAR(10), ' '), CHAR(13), ' ')) FROM sys.databases WHERE is_trustworthy_on = 1 AND name <> 'msdb' ORDER BY 1;\nSELECT 'LEA_RULE_query_ok';\nLEA_QUERY\n)\nout=$(\"$bin\" \"$@\" -Q \"$query\"\n)\nprintf '%s\\n' \"$out\"\ncase \"$out\" in *LEA_RULE_query_ok*) ;; *) echo 'LEA_RULE_no_access: SQL Server login or query failed' >&2;; esac\nelif [ -r /proc/1/comm ]; then echo 'LEA_RULE_no_service'; else echo 'LEA_RULE_proc_hidden: /proc/1/comm: Permission denied (hidepid)' >&2; fi",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      },
+      {
+        "command": "$svc = Get-Service -Name 'MSSQL*' | Where-Object { $_.Name -match '^MSSQL(SERVER$|\\$)' -and $_.Status -eq 'Running' }\nif (-not $svc) { 'LEA_RULE_no_service'; exit 0 }\n$bin = if ($env:APP_MSSQL_BIN) { $env:APP_MSSQL_BIN } else { 'sqlcmd' }\nif (-not (Get-Command $bin -ErrorAction SilentlyContinue)) { [Console]::Error.WriteLine(\"LEA_RULE_no_access: SQL Server client $bin not found\"); exit 0 }\n$server = if ($env:APP_MSSQL_SERVER) { $env:APP_MSSQL_SERVER } else { 'localhost' }\nif ($env:APP_MSSQL_PORT) { $server = $server + ',' + $env:APP_MSSQL_PORT }\n$a = @('-S', $server, '-d', 'master', '-h', '-1', '-W', '-w', '4000', '-b', '-r1', '-x', '-l', '10', '-t', '30')\nif ($env:APP_MSSQL_USER) { $a += @('-U', $env:APP_MSSQL_USER); $env:SQLCMDPASSWORD = $env:APP_MSSQL_PASSWORD } else { $a += '-E' }\nif ($env:APP_MSSQL_TRUST_CERT -eq 'yes') { $a += '-C' }\nif ($env:APP_MSSQL_SERVER_CERT) { $a += @('-J', $env:APP_MSSQL_SERVER_CERT) }\n$q = @'\nSET NOCOUNT ON; SET XACT_ABORT ON;\nIF COALESCE(HAS_PERMS_BY_NAME(NULL, NULL, 'VIEW ANY DATABASE'), 0) = 0 BEGIN RAISERROR('LEA_RULE_no_access: the check login lacks a right from the setup script', 16, 1); RETURN; END;\nSELECT CONCAT('databases=', COUNT(*)) FROM sys.databases;\nSELECT CONCAT('trustworthy=', REPLACE(REPLACE(name, CHAR(10), ' '), CHAR(13), ' ')) FROM sys.databases WHERE is_trustworthy_on = 1 AND name <> 'msdb' ORDER BY 1;\nSELECT 'LEA_RULE_query_ok';\n'@\n$out = & $bin @a -Q $q\n$out\nif ($out -notcontains 'LEA_RULE_query_ok') { [Console]::Error.WriteLine('LEA_RULE_no_access: SQL Server login or query failed') }",
+        "system": [
+          "Windows"
+        ],
+        "distribution": []
+      }
+    ],
+    "expect": [
+      {
+        "system": [
+          "Linux"
+        ],
+        "distribution": [],
+        "re": {
+          "stdout": "(?m)^LEA_RULE_no_service\\r?$|^databases=[\\s\\S]*^LEA_RULE_query_ok\\r?$"
+        },
+        "not_re": {
+          "stdout": "(?m)^trustworthy="
+        },
+        "unknown_re": {
+          "stderr": "Permission denied|Operation not permitted|LEA_RULE_no_access"
+        },
+        "label": "TRUSTWORTHY SQL Server database"
+      },
+      {
+        "system": [
+          "Windows"
+        ],
+        "distribution": [],
+        "re": {
+          "stdout": "(?m)^LEA_RULE_no_service\\r?$|^databases=[\\s\\S]*^LEA_RULE_query_ok\\r?$"
+        },
+        "not_re": {
+          "stdout": "(?m)^trustworthy="
+        },
+        "unknown_re": {
+          "stderr": "(?i)Access is denied|Access to the path .* is denied|Requested registry access is not allowed|UnauthorizedAccess|PermissionDenied|LEA_RULE_no_access"
+        },
+        "label": "TRUSTWORTHY SQL Server database"
+      }
+    ],
+    "_remedy": [],
+    "system": []
+  },
+  "parameters": [
+    {
+      "name": "APP_MSSQL_BIN",
+      "value": "sqlcmd",
+      "type": "environment"
+    },
+    {
+      "name": "APP_MSSQL_SERVER",
+      "value": "localhost",
+      "type": "environment"
+    },
+    {
+      "name": "APP_MSSQL_PORT",
+      "value": "",
+      "type": "environment"
+    },
+    {
+      "name": "APP_MSSQL_USER",
+      "value": "",
+      "type": "environment"
+    },
+    {
+      "name": "APP_MSSQL_TRUST_CERT",
+      "value": "no",
+      "type": "environment"
+    },
+    {
+      "name": "APP_MSSQL_SERVER_CERT",
+      "value": "",
+      "type": "environment"
+    },
+    {
+      "name": "APP_MSSQL_PASSWORD",
+      "value": "",
+      "type": "environment",
+      "secret": true
+    }
+  ],
+  "tags": [
+    "std:CIS",
+    "std:CIS_Controls_v8:4.1",
+    "std:CIS_Controls_v8:4.8",
+    "std:NIST_800-53:CM-6",
+    "std:NIST_800-53:CM-7",
+    "std:ISO27001:A.8.9",
+    "std:SOC2:CC6.1",
+    "std:CMMC:CM.L2-3.4.2",
+    "std:PCI_DSS_4:2.2.6",
+    "std:NIS2:Art21.2(e)",
+    "std:DORA:Art9",
+    "std:HIPAA:164.308(a)(1)(ii)(B)",
+    "std:NIST_CSF_2:PR.PS-01",
+    "cat:application_services",
+    "env:linux",
+    "env:windows",
+    "env:host_level",
+    "risk:high"
+  ]
+}

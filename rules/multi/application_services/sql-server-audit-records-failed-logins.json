@@ -1,0 +1,121 @@
+{
+  "uid": "bbdc4a9f-11a3-42f6-801c-0d7aa44a6298",
+  "name": "SQL Server Audit Records Failed Logins",
+  "description": "Verifies that a SQL Server audit is running and that an enabled server audit specification sends failed logins (FAILED_LOGIN_GROUP) to it. The error log also shows failed logins by default, but it rolls over and any administrator can cycle it. Without an audit, password guessing and later access cannot be reconstructed. Ships inactive: create the check account first (script and parameters in docs/application-services.md), then activate the rule. Passes with LEA_RULE_no_service when SQL Server does not run on the host; reports Could not check when the client program is missing, the login is refused or a right is missing. Limits: one SQL Server instance per host. Azure SQL Database is not covered. Connection parameters (type environment; LEA environment variables of the same name on the host or group win over the rule's values): APP_MSSQL_BIN = client program, name or full path (default sqlcmd); APP_MSSQL_SERVER = host name, with \\instance for a named instance (default localhost); APP_MSSQL_PORT = TCP port; empty = default port or instance name lookup (default empty); APP_MSSQL_USER = SQL login; empty = integrated login as the agent account (default empty); APP_MSSQL_TRUST_CERT = yes accepts a server certificate that cannot be verified; use it only for a connection inside the host (default no); APP_MSSQL_SERVER_CERT = server certificate file to compare with (sqlcmd option -J) (default empty); APP_MSSQL_PASSWORD = password of the SQL login, secret (default empty).",
+  "active": false,
+  "category": "application_services",
+  "severity": "medium",
+  "cycle": 86400,
+  "cmd_info_key": null,
+  "cmd": {
+    "validation": [
+      {
+        "command": "if cat /proc/*/comm 2>/dev/null | grep -qE '^sqlservr$'; then\nbin=${APP_MSSQL_BIN:-sqlcmd}\nif ! command -v \"$bin\" >/dev/null; then echo \"LEA_RULE_no_access: SQL Server client $bin not found\" >&2; exit 0; fi\nserver=\"${APP_MSSQL_SERVER:-localhost}\"; if [ -n \"$APP_MSSQL_PORT\" ]; then server=\"$server,$APP_MSSQL_PORT\"; fi\nset -- -S \"$server\" -d master -h -1 -W -w 4000 -b -r1 -x -l 10 -t 30\nif [ -n \"$APP_MSSQL_USER\" ]; then export SQLCMDPASSWORD=\"$APP_MSSQL_PASSWORD\"; set -- \"$@\" -U \"$APP_MSSQL_USER\"; else set -- \"$@\" -E; fi\nif [ \"$APP_MSSQL_TRUST_CERT\" = yes ]; then set -- \"$@\" -C; fi\nif [ -n \"$APP_MSSQL_SERVER_CERT\" ]; then set -- \"$@\" -J \"$APP_MSSQL_SERVER_CERT\"; fi\nquery=$(cat <<'LEA_QUERY'\nSET NOCOUNT ON; SET XACT_ABORT ON;\nIF COALESCE(HAS_PERMS_BY_NAME(NULL, NULL, 'VIEW ANY DEFINITION'), 0) + COALESCE(HAS_PERMS_BY_NAME(NULL, NULL, 'VIEW ANY SECURITY DEFINITION'), 0) = 0 OR COALESCE(HAS_PERMS_BY_NAME(NULL, NULL, 'VIEW SERVER STATE'), 0) + COALESCE(HAS_PERMS_BY_NAME(NULL, NULL, 'VIEW SERVER SECURITY STATE'), 0) = 0 BEGIN RAISERROR('LEA_RULE_no_access: the check login lacks a right from the setup script', 16, 1); RETURN; END;\nSELECT CONCAT('running_audits=', COUNT(*)) FROM sys.dm_server_audit_status WHERE status = 1;\nSELECT DISTINCT CONCAT('audited=', d.audit_action_name) FROM sys.server_audit_specifications s JOIN sys.server_audit_specification_details d ON d.server_specification_id = s.server_specification_id JOIN sys.server_audits a ON a.audit_guid = s.audit_guid\nJOIN sys.dm_server_audit_status t ON t.audit_id = a.audit_id WHERE s.is_state_enabled = 1 AND t.status = 1 ORDER BY 1;\nSELECT 'LEA_RULE_query_ok';\nLEA_QUERY\n)\nout=$(\"$bin\" \"$@\" -Q \"$query\"\n)\nprintf '%s\\n' \"$out\"\ncase \"$out\" in *LEA_RULE_query_ok*) ;; *) echo 'LEA_RULE_no_access: SQL Server login or query failed' >&2;; esac\nelif [ -r /proc/1/comm ]; then echo 'LEA_RULE_no_service'; else echo 'LEA_RULE_proc_hidden: /proc/1/comm: Permission denied (hidepid)' >&2; fi",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      },
+      {
+        "command": "$svc = Get-Service -Name 'MSSQL*' | Where-Object { $_.Name -match '^MSSQL(SERVER$|\\$)' -and $_.Status -eq 'Running' }\nif (-not $svc) { 'LEA_RULE_no_service'; exit 0 }\n$bin = if ($env:APP_MSSQL_BIN) { $env:APP_MSSQL_BIN } else { 'sqlcmd' }\nif (-not (Get-Command $bin -ErrorAction SilentlyContinue)) { [Console]::Error.WriteLine(\"LEA_RULE_no_access: SQL Server client $bin not found\"); exit 0 }\n$server = if ($env:APP_MSSQL_SERVER) { $env:APP_MSSQL_SERVER } else { 'localhost' }\nif ($env:APP_MSSQL_PORT) { $server = $server + ',' + $env:APP_MSSQL_PORT }\n$a = @('-S', $server, '-d', 'master', '-h', '-1', '-W', '-w', '4000', '-b', '-r1', '-x', '-l', '10', '-t', '30')\nif ($env:APP_MSSQL_USER) { $a += @('-U', $env:APP_MSSQL_USER); $env:SQLCMDPASSWORD = $env:APP_MSSQL_PASSWORD } else { $a += '-E' }\nif ($env:APP_MSSQL_TRUST_CERT -eq 'yes') { $a += '-C' }\nif ($env:APP_MSSQL_SERVER_CERT) { $a += @('-J', $env:APP_MSSQL_SERVER_CERT) }\n$q = @'\nSET NOCOUNT ON; SET XACT_ABORT ON;\nIF COALESCE(HAS_PERMS_BY_NAME(NULL, NULL, 'VIEW ANY DEFINITION'), 0) + COALESCE(HAS_PERMS_BY_NAME(NULL, NULL, 'VIEW ANY SECURITY DEFINITION'), 0) = 0 OR COALESCE(HAS_PERMS_BY_NAME(NULL, NULL, 'VIEW SERVER STATE'), 0) + COALESCE(HAS_PERMS_BY_NAME(NULL, NULL, 'VIEW SERVER SECURITY STATE'), 0) = 0 BEGIN RAISERROR('LEA_RULE_no_access: the check login lacks a right from the setup script', 16, 1); RETURN; END;\nSELECT CONCAT('running_audits=', COUNT(*)) FROM sys.dm_server_audit_status WHERE status = 1;\nSELECT DISTINCT CONCAT('audited=', d.audit_action_name) FROM sys.server_audit_specifications s JOIN sys.server_audit_specification_details d ON d.server_specification_id = s.server_specification_id JOIN sys.server_audits a ON a.audit_guid = s.audit_guid\nJOIN sys.dm_server_audit_status t ON t.audit_id = a.audit_id WHERE s.is_state_enabled = 1 AND t.status = 1 ORDER BY 1;\nSELECT 'LEA_RULE_query_ok';\n'@\n$out = & $bin @a -Q $q\n$out\nif ($out -notcontains 'LEA_RULE_query_ok') { [Console]::Error.WriteLine('LEA_RULE_no_access: SQL Server login or query failed') }",
+        "system": [
+          "Windows"
+        ],
+        "distribution": []
+      }
+    ],
+    "expect": [
+      {
+        "system": [
+          "Linux"
+        ],
+        "distribution": [],
+        "re": {
+          "stdout": "(?m)^LEA_RULE_no_service\\r?$|^running_audits=[\\s\\S]*^LEA_RULE_query_ok\\r?$"
+        },
+        "not_re": {
+          "stdout": "(?m)\\A(?![\\s\\S]*^audited=FAILED_LOGIN_GROUP\\r?$)[\\s\\S]*^running_audits="
+        },
+        "unknown_re": {
+          "stderr": "Permission denied|Operation not permitted|LEA_RULE_no_access"
+        },
+        "label": "SQL Server does not audit failed logins"
+      },
+      {
+        "system": [
+          "Windows"
+        ],
+        "distribution": [],
+        "re": {
+          "stdout": "(?m)^LEA_RULE_no_service\\r?$|^running_audits=[\\s\\S]*^LEA_RULE_query_ok\\r?$"
+        },
+        "not_re": {
+          "stdout": "(?m)\\A(?![\\s\\S]*^audited=FAILED_LOGIN_GROUP\\r?$)[\\s\\S]*^running_audits="
+        },
+        "unknown_re": {
+          "stderr": "(?i)Access is denied|Access to the path .* is denied|Requested registry access is not allowed|UnauthorizedAccess|PermissionDenied|LEA_RULE_no_access"
+        },
+        "label": "SQL Server does not audit failed logins"
+      }
+    ],
+    "_remedy": [],
+    "system": []
+  },
+  "parameters": [
+    {
+      "name": "APP_MSSQL_BIN",
+      "value": "sqlcmd",
+      "type": "environment"
+    },
+    {
+      "name": "APP_MSSQL_SERVER",
+      "value": "localhost",
+      "type": "environment"
+    },
+    {
+      "name": "APP_MSSQL_PORT",
+      "value": "",
+      "type": "environment"
+    },
+    {
+      "name": "APP_MSSQL_USER",
+      "value": "",
+      "type": "environment"
+    },
+    {
+      "name": "APP_MSSQL_TRUST_CERT",
+      "value": "no",
+      "type": "environment"
+    },
+    {
+      "name": "APP_MSSQL_SERVER_CERT",
+      "value": "",
+      "type": "environment"
+    },
+    {
+      "name": "APP_MSSQL_PASSWORD",
+      "value": "",
+      "type": "environment",
+      "secret": true
+    }
+  ],
+  "tags": [
+    "std:CIS",
+    "std:CIS_Controls_v8:8.2",
+    "std:NIST_800-53:AU-2",
+    "std:NIST_800-53:AU-12",
+    "std:ISO27001:A.8.15",
+    "std:SOC2:CC7.2",
+    "std:CMMC:AU.L2-3.3.1",
+    "std:PCI_DSS_4:10.2.1",
+    "std:NIS2:Art21.2(b)",
+    "std:DORA:Art10",
+    "std:HIPAA:164.312(b)",
+    "std:NIST_CSF_2:PR.PS-04",
+    "cat:application_services",
+    "env:linux",
+    "env:windows",
+    "env:host_level",
+    "risk:medium"
+  ]
+}

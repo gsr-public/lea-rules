@@ -177,3 +177,45 @@ bao token create -policy=lea-check -orphan -period=48h -display-name=lea
 The token can list token accessors and look up their details, but cannot read a secret, create a token or revoke one. The rules never print a token or an accessor.
 
 A periodic token expires when nobody renews it. Either renew it from a timer (`bao token renew`), or let `bao agent` log in and write its token to a sink file that only the agent user can read, and name that file in `APP_BAO_TOKEN_FILE`. An expired token shows as *Could not check*, not as a pass.
+
+## SQL Server
+
+For SQL Server on Linux and Windows. Tested with 2017, 2022 and 2025 on Linux. **The Windows commands were tested only in PowerShell 7 on Linux against the same servers, not on a Windows host.** SQL Server Uses Windows Authentication Only runs on Windows hosts only, and was never seen to pass, because no server without mixed mode was available.
+
+The host needs `sqlcmd` (17 or 18). On Linux it is usually `/opt/mssql-tools18/bin/sqlcmd`.
+
+| Parameter | Default | Meaning |
+|---|---|---|
+| `APP_MSSQL_BIN` | `sqlcmd` | Client program, name or full path |
+| `APP_MSSQL_SERVER` | `localhost` | Host name, with `\instance` for a named instance |
+| `APP_MSSQL_PORT` | empty | TCP port; empty means the default port or instance name lookup |
+| `APP_MSSQL_USER` | empty | SQL login; empty means integrated login as the agent account |
+| `APP_MSSQL_TRUST_CERT` | `no` | `yes` accepts a server certificate that cannot be verified. New servers have a self-signed one: use `yes` only for a connection inside the host |
+| `APP_MSSQL_SERVER_CERT` | empty | Server certificate file to compare with (`sqlcmd -J`, version 18; not tested) |
+| `APP_MSSQL_PASSWORD` (secret) | empty | Password of the SQL login |
+
+| Rule parameter | Default | Meaning |
+|---|---|---|
+| `MSSQL_ALLOWED_ADMINS` | `sa\|NT SERVICE\\[^ ]+` | Approved administrators as a regular expression; write a backslash twice |
+| `MSSQL_UNENCRYPTED_DATABASES` | `none` | Databases that may stay unencrypted, as a regular expression |
+| `MSSQL_MAX_BACKUP_HOURS` | `48` | Oldest accepted full or differential backup in hours |
+
+Run as an administrator, with a password of your own:
+
+```sql
+USE master;
+CREATE LOGIN lea WITH PASSWORD = 'YOUR_PASSWORD', CHECK_POLICY = ON;
+IF CAST(SERVERPROPERTY('ProductMajorVersion') AS int) >= 16
+  EXEC('GRANT VIEW ANY SECURITY DEFINITION, VIEW SERVER SECURITY STATE, VIEW SERVER PERFORMANCE STATE TO lea');
+ELSE
+  EXEC('GRANT VIEW ANY DEFINITION, VIEW SERVER STATE TO lea');
+GO
+USE msdb;
+CREATE USER lea FOR LOGIN lea;
+GRANT SELECT ON dbo.backupset TO lea;
+GO
+```
+
+The rights let the login see definitions and server state, not table data. Each rule tests its rights first: SQL Server otherwise hides rows without an error, and a missing right would look like a pass.
+
+**Integrated login on Windows:** leave `APP_MSSQL_USER` empty and create the login for the account the agent runs as instead: `CREATE LOGIN [NT AUTHORITY\SYSTEM] FROM WINDOWS`, with the same grants. An agent that runs as an administrator may already be a member of sysadmin; the least privilege rule then fails.
