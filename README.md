@@ -18,6 +18,8 @@ frameworks/<id>.json                           report wording per compliance fra
 schema/rule.schema.json                        JSON Schema for a rule file
 schema/framework.schema.json                   JSON Schema for a framework profile
 tools/build_pack.py                            builds a signed LEA rule pack from rules/
+tools/build_mappings.py                        rewrites the tables in MAPPINGS.md
+tools/application_services/                    generator and tests for the application service rules
 MAPPINGS.md                                    framework control -> rules
 CHANGELOG.md                                   release notes, renames, fixes
 .github/workflows/validate.yml                 schema and regex validation
@@ -181,7 +183,7 @@ for d in rules/*/; do printf '%s %s\n' "$(basename "$d")" "$(find "$d" -name '*.
 
 ## Application service rules
 
-Rules in the category `application_services` log in to a service (PostgreSQL, MariaDB, Redis) with a least-privilege account and query the policy it enforces. They ship inactive. [docs/application-services.md](docs/application-services.md) has the setup scripts, parameters and result meanings.
+Rules in the category `application_services` log in to a service (PostgreSQL, MariaDB, Redis, OpenBao, SQL Server, Oracle Database, GitLab, SAP HANA) with a least-privilege account and query the policy it enforces. The SAP HANA rules were not tested against a live server. Two optional groups try well-known default logins and list columns whose names suggest sensitive data. All ship inactive. [docs/application-services.md](docs/application-services.md) has the setup scripts, parameters and result meanings.
 
 ## Post-quantum readiness pack
 

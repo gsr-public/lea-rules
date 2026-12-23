@@ -2,7 +2,24 @@
 
 The rules in the category `application_services` log in to a service on the host and query the policy it enforces: accounts, privileges, authentication, encryption. They see what files and ports do not show, for example a role that still has an MD5 password hash.
 
-All of them ship **inactive**, because each one needs a login that you create first.
+All of them ship **inactive**, because each one needs a login that you create first. The rules in [Default logins](#default-logins) need none: they are inactive because they cause failed logins.
+
+## What was tested
+
+Each rule was run against a real server until it had passed, failed and reported *Could not check*, except where the table says otherwise.
+
+| Engine | Tested with | Not tested |
+|---|---|---|
+| PostgreSQL | 13, 16, 18 | |
+| MariaDB | 10.6, 11.8 | |
+| Redis | 8 | Valkey |
+| OpenBao | 2.5.0, 2.7.4 | HashiCorp Vault (not covered) |
+| SQL Server | 2017, 2022, 2025 on Linux; the PowerShell commands with PowerShell 7 on Linux | A Windows host, Windows PowerShell 5.1, integrated login, a certificate file. The release rule was not seen to fail, the Windows authentication rule not seen to pass |
+| Oracle Database | 18c XE, 26ai Free | 19c, 21c, a database without containers, TCPS, wallet login |
+| GitLab | 19.7.0 Community Edition | HTTPS with a CA file, a release out of maintenance |
+| SAP HANA | Nothing: only the shell code and patterns, with a stand-in for `hdbsql` | All of it |
+
+All Linux commands also ran through a LEA server and its agents on Oracle Linux 7 to 9, Rocky Linux 8, openSUSE Leap 15.3, Ubuntu 22.04 and 24.04 and Alpine. Those hosts ran none of the services; three further hosts ran PostgreSQL, MariaDB and Redis.
 
 ## Setting up an engine
 

@@ -2,9 +2,15 @@
 
 ## Unreleased
 
-918 rules. Extends the post-quantum readiness pack and adds inventory rules, among them the trusted root CAs of each host.
+1027 rules. Adds the category `application_services`: rules that log in to databases and other services and query the policy they enforce. Extends the post-quantum readiness pack and adds inventory rules, among them the trusted root CAs of each host.
 
 ### Added
+
+- 109 application service rules, all inactive until you create a least-privilege check account: PostgreSQL (15), MariaDB (14), Redis and Valkey (10), OpenBao (11), SQL Server on Linux and Windows (13), Oracle Database (14), GitLab (12) and SAP HANA (10), plus the two groups below. Setup scripts, parameters and results: [docs/application-services.md](docs/application-services.md).
+- Default logins (5 of the 109): PostgreSQL, MariaDB, Redis, SQL Server and OpenBao refuse anonymous and well-known default logins. Every run causes failed logins on the server.
+- Sensitive column names (5 of the 109): columns in PostgreSQL, MariaDB, SQL Server, Oracle Database and SAP HANA whose names suggest personal data, payment data or secrets, compared with a reviewed list. Reads the catalog, never a table.
+- The 11 SAP HANA rules were written from SAP's documentation and not tested against a live server.
+- `tools/build_mappings.py` rewrites the tables in MAPPINGS.md from the tags of the rules.
 
 - 10 Linux rules: System Crypto Policy Allows Post-Quantum Key Exchange, OpenSSL Configuration Keeps Hybrid Post-Quantum Groups, GnuTLS Supports Hybrid ML-KEM Key Exchange, Bundled OpenSSL Copies Provide ML-KEM, IPsec IKE Proposals Include ML-KEM, OpenVPN TLS Groups Include ML-KEM, WireGuard Peers Use a Preshared Key, Linux Encrypted Volumes Use AES-256, Linux Kerberos Encryption Types Exclude DES and RC4, TLS Certificates Without Short RSA Keys or SHA-1 Signatures.
 - 6 Windows rules: Windows Update Level Supports Hybrid Post-Quantum TLS, Windows Hybrid Post-Quantum TLS Group Enabled, Windows TLS 1.3 Not Disabled, Windows OpenSSH Server Keeps Post-Quantum Key Exchange, Windows BitLocker System Drive Uses AES-256, Windows Machine Certificates Without Short RSA Keys or SHA-1 Signatures.

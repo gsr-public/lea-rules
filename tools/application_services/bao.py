@@ -68,7 +68,9 @@ if [ "$n" -gt "$max" ]; then echo "more than $max tokens" >&2; exit 1; fi
 for a in $ids; do
 if v=$("$bin" write -format=json auth/token/lookup-accessor accessor="$a" 2>&1); then
 json ' ''' + VAL + r'''/^    "(identity_)?policies": \[/ { on = 1; next } /^    \]/ { on = 0 } on && /^ *"root",?$/ { r = 1 } /^    "path":/ { p = val($0) } /^    "creation_time":/ { i = val($0) } /^    "ttl":/ { t = val($0) } END { if (r) print "root_token created_by=" p " created_epoch=" i " ttl_seconds=" t }'
-else case "$v" in *'invalid accessor'*|*'Code: 404'*) ;; *) echo 'token lookup refused' >&2; exit 1;; esac; fi
+else
+case "$v" in (*'invalid accessor'*|*'Code: 404'*) ;; (*) echo 'token lookup refused' >&2; exit 1;; esac
+fi
 done''',
  r"(?m)^root_token ", "Active OpenBao root token", need='tokens=',
  internal=[('BAO_MAX_TOKENS','500','most tokens to look up; any other text counts as the default')])
