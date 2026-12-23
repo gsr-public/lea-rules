@@ -1,0 +1,73 @@
+{
+  "uid": "8f2f4616-f0f2-4fd9-8e93-c4befe836a48",
+  "name": "Windows TLS 1.3 Not Disabled",
+  "description": "Ensures TLS 1.3 is not turned off in Schannel for the server or client role (no Enabled = 0 and no DisabledByDefault = 1). Hybrid post-quantum key exchange exists only in TLS 1.3. It is on by default in Windows 11 and Windows Server 2022 and later, so missing keys pass; older versions have no TLS 1.3 and pass too, 'Windows Update Level Supports Hybrid Post-Quantum TLS' reports them. A readiness indicator with severity informative: a failure shows a post-quantum migration gap, not a vulnerability.",
+  "active": true,
+  "category": "network_security",
+  "severity": "informative",
+  "cycle": 3600,
+  "cmd_info_key": null,
+  "cmd": {
+    "validation": [
+      {
+        "command": "reg query \"HKLM\\SYSTEM\\CurrentControlSet\\Control\\SecurityProviders\\SCHANNEL\\Protocols\\TLS 1.3\\Server\"; reg query \"HKLM\\SYSTEM\\CurrentControlSet\\Control\\SecurityProviders\\SCHANNEL\\Protocols\\TLS 1.3\\Client\"",
+        "system": [
+          "Windows"
+        ],
+        "distribution": []
+      }
+    ],
+    "expect": [
+      {
+        "system": [
+          "Windows"
+        ],
+        "distribution": [],
+        "not_re": {
+          "stdout": "(?i)\\bEnabled\\s+REG_DWORD\\s+0x0\\b"
+        },
+        "unknown_re": {
+          "stderr": "(?i)Access is denied|Access to the path .* is denied|Requested registry access is not allowed|UnauthorizedAccess|PermissionDenied"
+        },
+        "label": "TLS 1.3 disabled"
+      },
+      {
+        "system": [
+          "Windows"
+        ],
+        "distribution": [],
+        "not_re": {
+          "stdout": "(?i)\\bDisabledByDefault\\s+REG_DWORD\\s+0x1\\b"
+        },
+        "unknown_re": {
+          "stderr": "(?i)Access is denied|Access to the path .* is denied|Requested registry access is not allowed|UnauthorizedAccess|PermissionDenied"
+        },
+        "label": "TLS 1.3 disabled by default"
+      }
+    ],
+    "_remedy": [],
+    "system": []
+  },
+  "parameters": [],
+  "tags": [
+    "std:NIST_800-53:SC-12",
+    "std:NIST_800-53:SC-13",
+    "std:ISO27001:A.8.24",
+    "std:SOC2:CC6.7",
+    "std:CMMC:SC.L2-3.13.11",
+    "std:PCI_DSS_4:12.3.3",
+    "std:NIS2:Art21.2(h)",
+    "std:DORA:Art9",
+    "std:HIPAA:164.312(a)(2)(iv)",
+    "std:HIPAA:164.312(e)(2)(ii)",
+    "std:NIST_CSF_2:PR.DS-01",
+    "std:NIST_CSF_2:PR.DS-02",
+    "std:NIST_PQC:transition",
+    "std:NCSC:PQC_readiness",
+    "std:BIS:QuantumRoadmap",
+    "cat:network_security",
+    "env:windows",
+    "env:host_level",
+    "risk:low"
+  ]
+}

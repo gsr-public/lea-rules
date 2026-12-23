@@ -26,10 +26,10 @@
         ],
         "distribution": [],
         "re": {
-          "stdout": "(?mi)^[ \\t]*MinProtocol[ \\t]*=[ \\t]*TLSv1\\.[23]\\b"
+          "stdout": "(?mi)^[ \\t]*(?:TLS\\.)?MinProtocol[ \\t]*=[ \\t]*TLSv1\\.[23]\\b"
         },
         "not_re": {
-          "stdout": "(?mi)^[ \\t]*MinProtocol[ \\t]*=[ \\t]*(?:SSLv3|TLSv1(?:\\.[01])?)[ \\t]*$"
+          "stdout": "(?mi)^[ \\t]*(?:TLS\\.)?MinProtocol[ \\t]*=[ \\t]*(?:SSLv3|TLSv1(?:\\.[01])?)[ \\t]*$"
         },
         "unknown_re": {
           "stderr": "Permission denied|Operation not permitted"
@@ -59,7 +59,6 @@
     "std:HIPAA:164.312(e)(2)(ii)",
     "std:NIST_CSF_2:PR.DS-01",
     "std:NIST_CSF_2:PR.DS-02",
-    "std:NIST_PQC:FIPS-203",
     "std:NIST_PQC:transition",
     "cat:network_security",
     "env:linux",

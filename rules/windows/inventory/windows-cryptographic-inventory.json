@@ -1,0 +1,35 @@
+{
+  "uid": "4819e006-6722-4e8a-849a-e119fd31a12f",
+  "name": "Windows Cryptographic Inventory",
+  "description": "Collects the cryptographic state of the host for a post-quantum migration inventory and for later forensic work: Windows build, FIPS mode, Schannel protocol settings, enabled TLS cipher suites and groups, TPM version, Secure Boot state with the firmware's PK, KEK and db keys (base64, public data only), and running programs that loaded OpenSSL, GnuTLS, NSS, mbed TLS, wolfSSL or libsodium with the library version. The rule has no expect block: LEA stores the output with the host as information and gives no pass or fail. Sends paths, no command lines. Items that cannot be read print a line starting with ERROR. Runs once a day.\nPrivilege: TPM, Secure Boot keys and the programs of other users need administrator rights.",
+  "active": true,
+  "category": "inventory",
+  "severity": "informative",
+  "cycle": 86400,
+  "cmd_info_key": null,
+  "cmd": {
+    "validation": [
+      {
+        "command": "$p = Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion'; '## os'; '{0} {1}.{2} {3}' -f $p.ProductName, $p.CurrentBuildNumber, $p.UBR, $p.InstallationType; '## fips'; reg query 'HKLM\\SYSTEM\\CurrentControlSet\\Control\\Lsa\\FipsAlgorithmPolicy' /v Enabled; '## schannel'; reg query 'HKLM\\SYSTEM\\CurrentControlSet\\Control\\SecurityProviders\\SCHANNEL' /s; '## tls_cipher_suites'; try { Get-TlsCipherSuite -ErrorAction Stop | ForEach-Object { $_.Name } } catch { \"ERROR $_\" }; '## tls_groups'; try { Get-TlsEccCurve -ErrorAction Stop } catch { \"ERROR $_\" }; '## tpm'; try { Get-CimInstance -Namespace root/cimv2/Security/MicrosoftTpm -ClassName Win32_Tpm -ErrorAction Stop | ForEach-Object { 'SpecVersion={0} Manufacturer={1} Firmware={2}' -f $_.SpecVersion, $_.ManufacturerIdTxt, $_.ManufacturerVersion } } catch { \"ERROR $_\" }; '## secure_boot'; try { 'SecureBoot=' + (Confirm-SecureBootUEFI -ErrorAction Stop); foreach ($n in 'PK', 'KEK', 'db') { $n + '=' + [Convert]::ToBase64String((Get-SecureBootUEFI -Name $n -ErrorAction Stop).Bytes) } } catch { \"ERROR $_\" }; '## programs'; Get-Process | ForEach-Object { $q = $_; try { $q.Modules | Where-Object { $_.ModuleName -match '^(libcrypto|libssl|libeay32|ssleay32|libgnutls|nss3|mbedtls|mbedcrypto|wolfssl|libsodium)' } | ForEach-Object { 'PROGRAM {0} library={1} version={2}' -f $q.Path, $_.FileName, $_.FileVersionInfo.FileVersion } } catch { \"ERROR $($q.ProcessName): $_\" } } | Sort-Object -Unique; 'LEA_RULE_end'",
+        "timeout": 180,
+        "system": [
+          "Windows"
+        ],
+        "distribution": []
+      }
+    ],
+    "expect": [],
+    "_remedy": [],
+    "system": []
+  },
+  "parameters": [],
+  "tags": [
+    "std:NIST_PQC:transition",
+    "std:NCSC:PQC_readiness",
+    "std:BIS:QuantumRoadmap",
+    "cat:inventory",
+    "env:windows",
+    "env:host_level",
+    "risk:low"
+  ]
+}

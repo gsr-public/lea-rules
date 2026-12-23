@@ -84,6 +84,7 @@
     "std:NIST_CSF_2:PR.DS-01",
     "std:NIST_CSF_2:PR.DS-02",
     "std:NIST_CSF_2:PR.IR-01",
+    "std:NIST_PQC:transition",
     "cat:network_security",
     "env:linux",
     "env:macos",

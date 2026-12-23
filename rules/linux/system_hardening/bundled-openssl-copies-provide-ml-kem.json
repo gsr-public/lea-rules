@@ -1,0 +1,65 @@
+{
+  "uid": "125d6385-ab70-4791-bd79-637cf577a9bd",
+  "name": "Bundled OpenSSL Copies Provide ML-KEM",
+  "description": "Finds OpenSSL libraries (libcrypto.so) and Node.js programs that applications bring along under /opt, /usr/local and /srv and checks that the OpenSSL in each is version 3.5 or later, the first with ML-KEM. Updating the system OpenSSL does not change these copies. Sends only the path and the version text found in each file. 'Running Programs Use TLS Libraries with ML-KEM' covers other folders, containers and other programs with OpenSSL built in, as long as they run. The search stays on one file system per folder, at most 8 levels deep, and runs once a day. A readiness indicator with severity informative: a failure shows a post-quantum migration gap, not a vulnerability.",
+  "active": true,
+  "category": "system_hardening",
+  "severity": "informative",
+  "cycle": 86400,
+  "cmd_info_key": null,
+  "cmd": {
+    "validation": [
+      {
+        "command": "for d in /opt /usr/local /srv; do [ -d \"$d\" ] && find \"$d\" -xdev -maxdepth 8 -type f \\( -name 'libcrypto*.so*' -o -name node \\) -exec grep -aoHE 'OpenSSL [0-9]+\\.[0-9]+\\.[0-9]+[a-z]*([-+][a-z0-9.+-]+)?( +FIPS)? +[0-9]{1,2} [A-Z][a-z]{2} [0-9]{4}' {} +; done; echo 'LEA_RULE_end'",
+        "timeout": 120,
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
+    "expect": [
+      {
+        "system": [
+          "Linux"
+        ],
+        "distribution": [],
+        "re": {
+          "stdout": "(?m)^LEA_RULE_end"
+        },
+        "not_re": {
+          "stdout": "(?m)^/[^\\n]*:OpenSSL (?:[0-2]\\.|3\\.[0-4]\\.)"
+        },
+        "unknown_re": {
+          "stderr": "Permission denied|Operation not permitted"
+        },
+        "label": "Bundled OpenSSL without ML-KEM"
+      }
+    ],
+    "_remedy": [],
+    "system": []
+  },
+  "parameters": [],
+  "tags": [
+    "std:NIST_800-53:SC-12",
+    "std:NIST_800-53:SC-13",
+    "std:ISO27001:A.8.24",
+    "std:SOC2:CC6.7",
+    "std:CMMC:SC.L2-3.13.11",
+    "std:PCI_DSS_4:12.3.3",
+    "std:NIS2:Art21.2(h)",
+    "std:DORA:Art9",
+    "std:HIPAA:164.312(a)(2)(iv)",
+    "std:HIPAA:164.312(e)(2)(ii)",
+    "std:NIST_CSF_2:PR.DS-01",
+    "std:NIST_CSF_2:PR.DS-02",
+    "std:NIST_PQC:FIPS-203",
+    "std:NIST_PQC:transition",
+    "std:NCSC:PQC_readiness",
+    "std:BIS:QuantumRoadmap",
+    "cat:system_hardening",
+    "env:linux",
+    "env:host_level",
+    "risk:low"
+  ]
+}

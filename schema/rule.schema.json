@@ -38,7 +38,7 @@
       "required": ["validation", "expect", "_remedy", "system"],
       "properties": {
         "validation": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/command"}},
-        "expect": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/expect"}},
+        "expect": {"type": "array", "description": "Empty for inventory rules: LEA stores the output as information, without pass or fail.", "items": {"$ref": "#/$defs/expect"}},
         "_remedy": {"type": "array", "items": {"$ref": "#/$defs/command"}},
         "system": {"type": "array", "items": {"$ref": "#/$defs/system"}}
       }

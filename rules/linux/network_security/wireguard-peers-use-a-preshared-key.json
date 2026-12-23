@@ -1,0 +1,64 @@
+{
+  "uid": "a863627a-08d1-413d-9937-aae862afb1a4",
+  "name": "WireGuard Peers Use a Preshared Key",
+  "description": "Checks that every WireGuard peer has a preshared key. WireGuard's key exchange is Curve25519 only and has no post-quantum mode; the optional symmetric preshared key is the documented protection against later decryption by a quantum computer. Runs wg show, which prints '(hidden)' in place of private and preshared keys; public keys, endpoints and allowed IPs are part of the output. Hosts without the wg tool pass with LEA_RULE_no_wireguard. A readiness indicator with severity informative: a failure shows a post-quantum migration gap, not a vulnerability.\nRequired sudo rule: allow user lea to run ONLY this exact command without a password: lea ALL=(root) NOPASSWD: /usr/bin/wg show",
+  "active": true,
+  "category": "network_security",
+  "severity": "informative",
+  "cycle": 3600,
+  "cmd_info_key": null,
+  "cmd": {
+    "validation": [
+      {
+        "command": "if command -v wg >/dev/null; then wg show && echo 'LEA_RULE_end'; else echo 'LEA_RULE_no_wireguard'; fi",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
+    "expect": [
+      {
+        "system": [
+          "Linux"
+        ],
+        "distribution": [],
+        "re": {
+          "stdout": "(?m)^LEA_RULE_(?:end|no_wireguard)"
+        },
+        "not_re": {
+          "stdout": "(?m)^peer:[^\\n]*\\n(?![ \\t]+preshared key:)"
+        },
+        "unknown_re": {
+          "stderr": "Permission denied|Operation not permitted"
+        },
+        "label": "WireGuard peer without preshared key"
+      }
+    ],
+    "_remedy": [],
+    "system": []
+  },
+  "parameters": [],
+  "tags": [
+    "std:NIST_800-53:SC-12",
+    "std:NIST_800-53:SC-13",
+    "std:ISO27001:A.8.24",
+    "std:SOC2:CC6.7",
+    "std:CMMC:SC.L2-3.13.11",
+    "std:PCI_DSS_4:12.3.3",
+    "std:NIS2:Art21.2(h)",
+    "std:DORA:Art9",
+    "std:HIPAA:164.312(a)(2)(iv)",
+    "std:HIPAA:164.312(e)(2)(ii)",
+    "std:NIST_CSF_2:PR.DS-01",
+    "std:NIST_CSF_2:PR.DS-02",
+    "std:NIST_PQC:transition",
+    "std:NCSC:PQC_readiness",
+    "std:BIS:QuantumRoadmap",
+    "cat:network_security",
+    "env:linux",
+    "env:host_level",
+    "risk:low",
+    "priv:required"
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "uid": "a1b2a62e-11f4-476e-8a0c-6ad65cf6f4c8",
+  "name": "Local TLS Services Negotiate Hybrid Post-Quantum Key Exchange",
+  "description": "Connects to each TCP port that listens on this host, over the host's own addresses, and records what TLS negotiates: protocol, key exchange group and the certificate the service presents. Fails when a service completes a TLS handshake without a hybrid ML-KEM group. This is the only rule that tests real negotiation; the others read versions and settings. It sends a TLS client hello and no data. Mail, FTP, LDAP and database ports use STARTTLS. Ports that do not answer with TLS are listed as NOTLS, which includes services that insist on a host name (SNI). Needs OpenSSL 3.5 or later and the tools ss, ip and timeout on the host; without it the result is Could not check. At most 64 ports, 5 seconds each. The rule ships inactive because the connections show up in the logs of the services and may trigger intrusion detection: activate it where that is acceptable. Runs once a day. Process names appear only when the agent runs as root. A readiness indicator with severity informative: a failure shows a post-quantum migration gap, not a vulnerability.",
+  "active": false,
+  "category": "network_security",
+  "severity": "informative",
+  "cycle": 86400,
+  "cmd_info_key": null,
+  "cmd": {
+    "validation": [
+      {
+        "command": "v=$(openssl version 2>&1); case \"$v\" in 'OpenSSL '3.[5-9]*|'OpenSSL '3.[1-9][0-9]*|'OpenSSL '[4-9].*|'OpenSSL '[1-9][0-9].*) ;; *) echo \"LEA_RULE_cannot_test: OpenSSL 3.5 or later is needed, found: $v\" >&2; exit 0;; esac; for t in ss ip timeout; do command -v \"$t\" >/dev/null || { echo \"LEA_RULE_cannot_test: $t is not installed\" >&2; exit 0; }; done; own=$(ip -o addr show | awk '{ sub(/\\/.*/, \"\", $4); print $4 }'); ss -ltnpH | awk '{ print $4, $6 }' | while read -r l u; do port=${l##*:}; a=${l%:*}; a=${a#[}; a=${a%]}; a=${a%%%*}; case \"$a\" in '*'|0.0.0.0) a=127.0.0.1;; ::) a=::1;; 127.*|::1) ;; *) echo \"$own\" | grep -qxF \"$a\" || continue;; esac; case \"$a\" in *:*) a=\"[$a]\";; esac; u=${u#*\\\"}; echo \"$a:$port ${u%%\\\"*}\"; done | sort -u | head -n 64 | while read -r c u; do case \"${c##*:}\" in 21) st='-starttls ftp';; 25|587) st='-starttls smtp';; 110) st='-starttls pop3';; 143) st='-starttls imap';; 389) st='-starttls ldap';; 3306) st='-starttls mysql';; 5432) st='-starttls postgres';; *) st='';; esac; o=$(timeout 5 openssl s_client -connect \"$c\" -groups X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024:X25519:P-256:P-384 $st </dev/null 2>&1); if ! echo \"$o\" | grep -q '^New, [TS]'; then echo \"NOTLS $c process=${u:--}\"; continue; fi; g=$(echo \"$o\" | sed -n 's/^Negotiated TLS1.3 group: *//p' | head -n 1); case \"$g\" in ''|'<NULL>') g=$(echo \"$o\" | sed -n 's/^\\(Peer\\|Server\\) Temp Key: *\\([^,]*\\).*/\\2/p' | head -n 1);; esac; p=$(echo \"$o\" | sed -n 's/^ *Protocol *: *//p' | head -n 1); x=$(echo \"$o\" | openssl x509 -noout -subject -issuer -enddate -text -certopt no_header,no_version,no_serial,no_validity,no_extensions,no_sigdump,no_issuer,no_subject 2>&1 | awk '/^(subject|issuer|notAfter)=/ { r = r \" \" $0 } /Public Key Algorithm:|Signature Algorithm:/ { sub(/^ +/, \"\"); r = r \" \" $0 } /Public-Key:/ { sub(/^.*\\(/, \"(\"); r = r \" \" $0 } END { print r }'); echo \"TLS $c process=${u:--} protocol=${p:--} group=${g:-RSA}$x\"; done; echo 'LEA_RULE_end'",
+        "timeout": 400,
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
+    "expect": [
+      {
+        "system": [
+          "Linux"
+        ],
+        "distribution": [],
+        "re": {
+          "stdout": "(?m)^LEA_RULE_end"
+        },
+        "not_re": {
+          "stdout": "(?m)^TLS [^\\n]*? group=(?!\\S*MLKEM)"
+        },
+        "unknown_re": {
+          "stderr": "Permission denied|Operation not permitted|LEA_RULE_cannot_test"
+        },
+        "label": "TLS service without hybrid key exchange"
+      }
+    ],
+    "_remedy": [],
+    "system": []
+  },
+  "parameters": [],
+  "tags": [
+    "std:NIST_800-53:SC-12",
+    "std:NIST_800-53:SC-13",
+    "std:ISO27001:A.8.24",
+    "std:SOC2:CC6.7",
+    "std:CMMC:SC.L2-3.13.11",
+    "std:PCI_DSS_4:12.3.3",
+    "std:NIS2:Art21.2(h)",
+    "std:DORA:Art9",
+    "std:HIPAA:164.312(a)(2)(iv)",
+    "std:HIPAA:164.312(e)(2)(ii)",
+    "std:NIST_CSF_2:PR.DS-01",
+    "std:NIST_CSF_2:PR.DS-02",
+    "std:NIST_PQC:FIPS-203",
+    "std:NIST_PQC:transition",
+    "std:NCSC:PQC_readiness",
+    "std:BIS:QuantumRoadmap",
+    "cat:network_security",
+    "env:linux",
+    "env:host_level",
+    "risk:low"
+  ]
+}

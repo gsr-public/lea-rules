@@ -48,6 +48,7 @@
     "std:HIPAA:164.312(e)(2)(ii)",
     "std:NIST_CSF_2:PR.DS-01",
     "std:NIST_CSF_2:PR.DS-02",
+    "std:NIST_PQC:transition",
     "cat:system_hardening",
     "env:linux",
     "env:host_level",

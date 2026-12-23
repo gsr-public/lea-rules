@@ -1,0 +1,73 @@
+{
+  "uid": "39c81d8b-7006-4546-9d0a-24fd4c8b8806",
+  "name": "Windows OpenSSH Server Keeps Post-Quantum Key Exchange",
+  "description": "Checks that a running OpenSSH server on Windows is version 9.0 or later, the first with the hybrid key exchange sntrup761x25519 on by default, and that sshd_config does not remove it: an explicit KexAlgorithms list must include sntrup761x25519 or mlkem768x25519. Reads the version of the sshd program the service runs and the KexAlgorithms lines of %ProgramData%\\ssh\\sshd_config. Passes with LEA_RULE_no_service when the sshd service is not running. A readiness indicator with severity informative: a failure shows a post-quantum migration gap, not a vulnerability.",
+  "active": true,
+  "category": "network_security",
+  "severity": "informative",
+  "cycle": 3600,
+  "cmd_info_key": null,
+  "cmd": {
+    "validation": [
+      {
+        "command": "$s = Get-CimInstance -ClassName Win32_Service -Filter \"Name='sshd'\"; if ($s -and $s.State -eq 'Running') { $e = if ($s.PathName -match '^\"([^\"]+)\"') { $Matches[1] } else { $s.PathName -replace '(?i)(\\.exe)\\s.*$', '$1' }; 'SshdVersion=' + (Get-Item -LiteralPath $e).VersionInfo.FileVersion; $c = Join-Path $env:ProgramData 'ssh\\sshd_config'; if (Test-Path -LiteralPath $c) { Get-Content -LiteralPath $c | Where-Object { $_ -match '^\\s*KexAlgorithms' } } } else { 'LEA_RULE_no_service' }",
+        "system": [
+          "Windows"
+        ],
+        "distribution": []
+      }
+    ],
+    "expect": [
+      {
+        "system": [
+          "Windows"
+        ],
+        "distribution": [],
+        "re": {
+          "stdout": "(?m)^SshdVersion=(?:9|[1-9]\\d)\\.|^LEA_RULE_no_service"
+        },
+        "unknown_re": {
+          "stderr": "(?i)Access is denied|Access to the path .* is denied|Requested registry access is not allowed|UnauthorizedAccess|PermissionDenied"
+        },
+        "label": "OpenSSH without post-quantum key exchange"
+      },
+      {
+        "system": [
+          "Windows"
+        ],
+        "distribution": [],
+        "not_re": {
+          "stdout": "(?mi)^[ \\t]*KexAlgorithms[ \\t]+(?:(?![+^-])(?![^\\n]*(?:sntrup761x25519|mlkem768x25519))\\S|-[^\\n]*(?:sntrup761x25519|mlkem768x25519))"
+        },
+        "unknown_re": {
+          "stderr": "(?i)Access is denied|Access to the path .* is denied|Requested registry access is not allowed|UnauthorizedAccess|PermissionDenied"
+        },
+        "label": "SSH post-quantum key exchange removed"
+      }
+    ],
+    "_remedy": [],
+    "system": []
+  },
+  "parameters": [],
+  "tags": [
+    "std:NIST_800-53:SC-12",
+    "std:NIST_800-53:SC-13",
+    "std:ISO27001:A.8.24",
+    "std:SOC2:CC6.7",
+    "std:CMMC:SC.L2-3.13.11",
+    "std:PCI_DSS_4:12.3.3",
+    "std:NIS2:Art21.2(h)",
+    "std:DORA:Art9",
+    "std:HIPAA:164.312(a)(2)(iv)",
+    "std:HIPAA:164.312(e)(2)(ii)",
+    "std:NIST_CSF_2:PR.DS-01",
+    "std:NIST_CSF_2:PR.DS-02",
+    "std:NIST_PQC:transition",
+    "std:NCSC:PQC_readiness",
+    "std:BIS:QuantumRoadmap",
+    "cat:network_security",
+    "env:windows",
+    "env:host_level",
+    "risk:low"
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "uid": "1f35db6f-f9e7-482a-aa75-53bc1821ac99",
+  "name": "Linux Cryptographic Inventory",
+  "description": "Collects the cryptographic state of the host for a post-quantum migration inventory and for later forensic work: operating system, immutable (ostree) or Kubernetes node with its API address, versions of cryptographic packages, OpenSSL build, providers and cipher suites, FIPS mode, crypto policy, GnuTLS version, type and size of every SSH host key, Kerberos PKINIT plugin and whether a keytab exists, strongSwan plugins that can provide ML-KEM, OpenVPN cipher and key settings, WireGuard interfaces, and TPM version and algorithms. The rule has no expect block: LEA stores the output with the host as information and gives no pass or fail. Keys and secrets are not read: OpenVPN key settings appear only as 'present'. Sections the agent cannot read show an error in the error output. TPM algorithms need tpm2-tools and access to the TPM; ML-KEM is 0xA0 and ML-DSA 0xA1 there. Runs once a day.",
+  "active": true,
+  "category": "inventory",
+  "severity": "informative",
+  "cycle": 86400,
+  "cmd_info_key": null,
+  "cmd": {
+    "validation": [
+      {
+        "command": "echo '## os'; cat /etc/os-release; uname -rm; [ -e /run/ostree-booted ] && echo 'immutable=ostree'; if [ -e /etc/kubernetes/kubelet.conf ]; then echo 'kubernetes_node=yes'; grep -oE 'server: https://[^[:space:]\"]+' /etc/kubernetes/kubelet.conf; fi; echo '## packages'; if command -v dpkg-query >/dev/null; then dpkg-query -W -f '${db:Status-Abbrev} ${Package} ${Version}\\n' | grep -E '^ii +(openssl|libssl|libgnutls|gnutls|libnss3|libgcrypt|libkrb5|krb5|libmbed|libwolfssl|libsodium|openssh|strongswan|libreswan|wireguard|openvpn|ca-certificates|oqsprovider|cryptsetup)'; elif command -v rpm >/dev/null; then rpm -qa --qf '%{NAME} %{VERSION}-%{RELEASE}\\n' | grep -E '^(openssl|libopenssl|compat-openssl|gnutls|libgnutls|nss|mozilla-nss|libgcrypt|krb5|crypto-policies|mbedtls|wolfssl|libsodium|openssh|strongswan|libreswan|wireguard|openvpn|ca-certificates|oqsprovider|cryptsetup)' | sort; fi; echo '## openssl'; if command -v openssl >/dev/null; then openssl version -a; openssl list -providers; openssl ciphers -s -v; fi; echo '## policy'; echo \"fips_enabled=$(cat /proc/sys/crypto/fips_enabled)\"; [ -e /etc/crypto-policies/state/current ] && echo \"crypto_policy=$(cat /etc/crypto-policies/state/current)\"; echo '## gnutls'; command -v gnutls-cli >/dev/null && gnutls-cli --version | head -n 1; echo '## ssh_host_keys'; for f in /etc/ssh/*.pub; do [ -f \"$f\" ] && echo \"$f $(ssh-keygen -l -f \"$f\")\"; done; if [ -r /etc/ssh/sshd_config ]; then cat /etc/ssh/sshd_config /etc/ssh/sshd_config.d/*.conf | awk 'tolower($1) == \"hostkey\" { print $2 }' | while read -r f; do case \"$f\" in /etc/ssh/*) ;; *) [ -f \"$f.pub\" ] && echo \"$f.pub $(ssh-keygen -l -f \"$f.pub\")\";; esac; done; fi; echo '## kerberos'; for f in /usr/lib*/krb5/plugins/preauth/pkinit.so /usr/lib/*/krb5/plugins/preauth/pkinit.so; do [ -f \"$f\" ] && echo \"pkinit_plugin=$f\"; done; [ -s /etc/krb5.keytab ] && echo 'keytab=present'; echo '## strongswan_plugins'; for f in /usr/lib/ipsec/plugins/libstrongswan-*.so /usr/lib/*/ipsec/plugins/libstrongswan-*.so /usr/lib64/strongswan/plugins/libstrongswan-*.so; do case \"$f\" in */libstrongswan-ml.so|*/libstrongswan-openssl.so|*/libstrongswan-botan.so|*/libstrongswan-wolfssl.so) echo \"$f\";; esac; done; echo '## openvpn'; for f in /etc/openvpn/*.conf /etc/openvpn/server/*.conf /etc/openvpn/client/*.conf; do [ -f \"$f\" ] && awk '/^[ \\t]*<\\//{ s = 0; next } /^[ \\t]*</{ t = $1; gsub(/[<>]/, \"\", t); if (t ~ /^(secret|tls-auth|tls-crypt|tls-crypt-v2)$/) print FILENAME \": \" t \" present\"; s = 1; next } s { next } $1 ~ /^(cipher|data-ciphers|data-ciphers-fallback|tls-groups|ecdh-curve|tls-version-min|auth)$/ { print FILENAME \": \" $1 \" \" $2 } $1 ~ /^(secret|tls-auth|tls-crypt|tls-crypt-v2)$/ { print FILENAME \": \" $1 \" present\" }' \"$f\"; done; echo '## wireguard'; grep -ls '^DEVTYPE=wireguard' /sys/class/net/*/uevent; echo '## tpm'; if [ -e /sys/class/tpm/tpm0 ]; then echo \"tpm_version_major=$(cat /sys/class/tpm/tpm0/tpm_version_major)\"; command -v tpm2_getcap >/dev/null && tpm2_getcap algorithms; else echo 'tpm=none'; fi; echo 'LEA_RULE_end'",
+        "timeout": 180,
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
+    "expect": [],
+    "_remedy": [],
+    "system": []
+  },
+  "parameters": [],
+  "tags": [
+    "std:NIST_PQC:transition",
+    "std:NCSC:PQC_readiness",
+    "std:BIS:QuantumRoadmap",
+    "cat:inventory",
+    "env:linux",
+    "env:host_level",
+    "risk:low"
+  ]
+}

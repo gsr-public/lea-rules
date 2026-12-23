@@ -1,0 +1,64 @@
+{
+  "uid": "a2eb3138-7dff-4b62-b7d1-9c1b920c920d",
+  "name": "Windows Hybrid Post-Quantum TLS Group Enabled",
+  "description": "Checks that Schannel offers a hybrid ML-KEM group (x25519_mlkem768, secp256r1_mlkem768 or secp384r1_mlkem1024) for TLS 1.3. Windows ships these groups disabled; an administrator enables one with Enable-TlsEccCurve or the Group Policy setting ECC Curve Order, which overrides the local list. Reads Get-TlsEccCurve and, when set, the policy list. In legacy FIPS mode the X25519 hybrid is not available. The rule shows what Windows offers, not what a connection negotiated, and does not cover programs with their own TLS library. A readiness indicator with severity informative: a failure shows a post-quantum migration gap, not a vulnerability.",
+  "active": true,
+  "category": "network_security",
+  "severity": "informative",
+  "cycle": 3600,
+  "cmd_info_key": null,
+  "cmd": {
+    "validation": [
+      {
+        "command": "Get-TlsEccCurve | ForEach-Object { 'Curve=' + $_ }; if (Test-Path -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Cryptography\\Configuration\\SSL\\00010002') { $c = (Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Cryptography\\Configuration\\SSL\\00010002').EccCurves; if ($c) { 'PolicyEccCurves=' + ($c -join ',') } }",
+        "system": [
+          "Windows"
+        ],
+        "distribution": []
+      }
+    ],
+    "expect": [
+      {
+        "system": [
+          "Windows"
+        ],
+        "distribution": [],
+        "re": {
+          "stdout": "(?mi)^(?:Curve|PolicyEccCurves)=[^\\n]*mlkem"
+        },
+        "not_re": {
+          "stdout": "(?mi)^PolicyEccCurves=(?![^\\n]*mlkem)"
+        },
+        "unknown_re": {
+          "stderr": "(?i)Access is denied|Access to the path .* is denied|Requested registry access is not allowed|UnauthorizedAccess|PermissionDenied"
+        },
+        "label": "Hybrid TLS group not enabled"
+      }
+    ],
+    "_remedy": [],
+    "system": []
+  },
+  "parameters": [],
+  "tags": [
+    "std:NIST_800-53:SC-12",
+    "std:NIST_800-53:SC-13",
+    "std:ISO27001:A.8.24",
+    "std:SOC2:CC6.7",
+    "std:CMMC:SC.L2-3.13.11",
+    "std:PCI_DSS_4:12.3.3",
+    "std:NIS2:Art21.2(h)",
+    "std:DORA:Art9",
+    "std:HIPAA:164.312(a)(2)(iv)",
+    "std:HIPAA:164.312(e)(2)(ii)",
+    "std:NIST_CSF_2:PR.DS-01",
+    "std:NIST_CSF_2:PR.DS-02",
+    "std:NIST_PQC:FIPS-203",
+    "std:NIST_PQC:transition",
+    "std:NCSC:PQC_readiness",
+    "std:BIS:QuantumRoadmap",
+    "cat:network_security",
+    "env:windows",
+    "env:host_level",
+    "risk:low"
+  ]
+}

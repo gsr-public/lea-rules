@@ -1,0 +1,65 @@
+{
+  "uid": "08f7876a-fe11-4f14-b015-2a6604597fc2",
+  "name": "Windows Local TLS Services Negotiate Hybrid Post-Quantum Key Exchange",
+  "description": "Connects to each TCP port that listens on this host, over the host's own addresses, and records what TLS negotiates: protocol, key exchange group and the certificate the service presents. Fails when a service completes a TLS handshake without a hybrid ML-KEM group. This is the only rule that tests real negotiation; the others read versions and settings. It sends a TLS client hello and no data. Mail, FTP, LDAP and database ports use STARTTLS. Ports that do not answer with TLS are listed as NOTLS, which includes services that insist on a host name (SNI). Needs OpenSSL 3.5 or later on the PATH of the agent; without it the result is Could not check. At most 64 ports, 5 seconds each. The rule ships inactive because the connections show up in the logs of the services and may trigger intrusion detection: activate it where that is acceptable. Runs once a day. A readiness indicator with severity informative: a failure shows a post-quantum migration gap, not a vulnerability.",
+  "active": false,
+  "category": "network_security",
+  "severity": "informative",
+  "cycle": 86400,
+  "cmd_info_key": null,
+  "cmd": {
+    "validation": [
+      {
+        "command": "$c = Get-Command -Name openssl -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1; $v = if ($c) { (& $c.Path version) -join ' ' } else { 'no openssl' }; if ($v -notmatch '^OpenSSL (3\\.([5-9]|[1-9]\\d)\\.|([4-9]|[1-9]\\d)\\.)') { [Console]::Error.WriteLine('LEA_RULE_cannot_test: OpenSSL 3.5 or later is needed, found: ' + $v); exit 0 }; function Invoke-Tls($a, $in) { $i = New-Object System.Diagnostics.ProcessStartInfo; $i.FileName = $c.Path; $i.Arguments = $a; $i.UseShellExecute = $false; $i.RedirectStandardInput = $true; $i.RedirectStandardOutput = $true; $i.RedirectStandardError = $true; $p = [System.Diagnostics.Process]::Start($i); $o = $p.StandardOutput.ReadToEndAsync(); $e = $p.StandardError.ReadToEndAsync(); if ($in) { $p.StandardInput.Write($in) }; $p.StandardInput.Close(); if (-not $p.WaitForExit(5000)) { $p.Kill(); $p.WaitForExit() }; $o.Result }; $st = @{ 21 = 'ftp'; 25 = 'smtp'; 587 = 'smtp'; 110 = 'pop3'; 143 = 'imap'; 3306 = 'mysql'; 5432 = 'postgres' }; Get-NetTCPConnection -State Listen | ForEach-Object { $a = $_.LocalAddress -replace '%.*$', ''; if ($a -eq '0.0.0.0') { $a = '127.0.0.1' } elseif ($a -eq '::') { $a = '::1' }; if ($a -match ':') { $a = '[' + $a + ']' }; New-Object PSObject -Property @{ Target = $a + ':' + $_.LocalPort; Port = [int]$_.LocalPort; Process = (Get-Process -Id $_.OwningProcess -ErrorAction SilentlyContinue).ProcessName } } | Sort-Object -Property Target -Unique | Select-Object -First 64 | ForEach-Object { $s = if ($st.ContainsKey($_.Port)) { ' -starttls ' + $st[$_.Port] } else { '' }; $o = Invoke-Tls ('s_client -connect ' + $_.Target + ' -groups X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024:X25519:P-256:P-384' + $s) ''; if ($o -notmatch '(?m)^New, [TS]') { 'NOTLS {0} process={1}' -f $_.Target, $_.Process } else { $g = if ($o -match '(?m)^Negotiated TLS1\\.3 group: *([^\\s<]+)') { $Matches[1] } elseif ($o -match '(?m)^(?:Peer|Server) Temp Key: *([^,\\r\\n]+)') { $Matches[1] } else { 'RSA' }; $p = if ($o -match '(?m)^ *Protocol *: *(\\S+)') { $Matches[1] } else { '-' }; $x = ((Invoke-Tls 'x509 -noout -subject -issuer -enddate' $o) -split '\\r?\\n' | Where-Object { $_ }) -join ' '; 'TLS {0} process={1} protocol={2} group={3} {4}' -f $_.Target, $_.Process, $p, $g, $x } }; 'LEA_RULE_end'",
+        "timeout": 400,
+        "system": [
+          "Windows"
+        ],
+        "distribution": []
+      }
+    ],
+    "expect": [
+      {
+        "system": [
+          "Windows"
+        ],
+        "distribution": [],
+        "re": {
+          "stdout": "(?m)^LEA_RULE_end"
+        },
+        "not_re": {
+          "stdout": "(?m)^TLS [^\\n]*? group=(?!\\S*MLKEM)"
+        },
+        "unknown_re": {
+          "stderr": "(?i)Access is denied|Access to the path .* is denied|Requested registry access is not allowed|UnauthorizedAccess|PermissionDenied|LEA_RULE_cannot_test"
+        },
+        "label": "TLS service without hybrid key exchange"
+      }
+    ],
+    "_remedy": [],
+    "system": []
+  },
+  "parameters": [],
+  "tags": [
+    "std:NIST_800-53:SC-12",
+    "std:NIST_800-53:SC-13",
+    "std:ISO27001:A.8.24",
+    "std:SOC2:CC6.7",
+    "std:CMMC:SC.L2-3.13.11",
+    "std:PCI_DSS_4:12.3.3",
+    "std:NIS2:Art21.2(h)",
+    "std:DORA:Art9",
+    "std:HIPAA:164.312(a)(2)(iv)",
+    "std:HIPAA:164.312(e)(2)(ii)",
+    "std:NIST_CSF_2:PR.DS-01",
+    "std:NIST_CSF_2:PR.DS-02",
+    "std:NIST_PQC:FIPS-203",
+    "std:NIST_PQC:transition",
+    "std:NCSC:PQC_readiness",
+    "std:BIS:QuantumRoadmap",
+    "cat:network_security",
+    "env:windows",
+    "env:host_level",
+    "risk:low"
+  ]
+}

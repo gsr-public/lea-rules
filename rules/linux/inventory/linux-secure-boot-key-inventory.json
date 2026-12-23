@@ -1,0 +1,34 @@
+{
+  "uid": "7fcfe3ba-4c12-46c0-aa55-41e2e2fecf72",
+  "name": "Linux Secure Boot Key Inventory",
+  "description": "Records the Secure Boot state and the platform key (PK), key exchange keys (KEK) and allowed signers (db) stored in the firmware. These keys decide what may boot; today they are RSA keys that a post-quantum migration has to replace, and an unexpected entry is evidence of tampering. The rule has no expect block: LEA stores the output with the host as information and gives no pass or fail. With mokutil installed the keys are printed as certificates; otherwise the raw firmware variables are sent as base64 (4 attribute bytes, then EFI signature lists). They hold public keys and hashes only. Hosts that did not boot through UEFI print LEA_RULE_no_uefi. Runs once a day.",
+  "active": true,
+  "category": "inventory",
+  "severity": "informative",
+  "cycle": 86400,
+  "cmd_info_key": null,
+  "cmd": {
+    "validation": [
+      {
+        "command": "if [ ! -d /sys/firmware/efi ]; then echo 'LEA_RULE_no_uefi'; elif command -v mokutil >/dev/null; then mokutil --sb-state; for k in pk kek db; do echo \"## $k\"; mokutil --$k; done; else for k in SecureBoot-8be4df61-93ca-11d2-aa0d-00e098032b8c PK-8be4df61-93ca-11d2-aa0d-00e098032b8c KEK-8be4df61-93ca-11d2-aa0d-00e098032b8c db-d719b2cb-3d3a-4596-a3bc-dad00e67656f; do echo \"## ${k%%-*} base64\"; [ -e \"/sys/firmware/efi/efivars/$k\" ] && cat \"/sys/firmware/efi/efivars/$k\" | base64; done; fi; echo 'LEA_RULE_end'",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
+    "expect": [],
+    "_remedy": [],
+    "system": []
+  },
+  "parameters": [],
+  "tags": [
+    "std:NIST_PQC:transition",
+    "std:NCSC:PQC_readiness",
+    "std:BIS:QuantumRoadmap",
+    "cat:inventory",
+    "env:linux",
+    "env:host_level",
+    "risk:low"
+  ]
+}

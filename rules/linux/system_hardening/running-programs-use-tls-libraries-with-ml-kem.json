@@ -1,0 +1,97 @@
+{
+  "uid": "a2fdd082-ff72-4628-bc6b-bdf4596461c0",
+  "name": "Running Programs Use TLS Libraries with ML-KEM",
+  "description": "Looks at the programs that run now, including those in containers, for TLS code the operating system's packages do not update, and checks that it supports ML-KEM: OpenSSL copies loaded from outside the system library folders or inside a container, OpenSSL built into a program (3.5 or later), Go programs (built with Go 1.24 or later, the first to offer X25519MLKEM768 by default) and Java (27 or later). Sends the kind, version and path only. A program that merely contains one of these is listed even when it opens no TLS connection. Runs once a day because it reads the program files.\nPrivilege: only an agent running as root sees the programs of other users; otherwise the result is Could not check unless an outdated copy was found. A readiness indicator with severity informative: a failure shows a post-quantum migration gap, not a vulnerability.",
+  "active": true,
+  "category": "system_hardening",
+  "severity": "informative",
+  "cycle": 86400,
+  "cmd_info_key": null,
+  "cmd": {
+    "validation": [
+      {
+        "command": "if [ \"$(id -u)\" -ne 0 ]; then echo 'LEA_RULE_partial: programs of other users: Permission denied' >&2; fi; for p in /proc/[0-9]*; do e=$(readlink \"$p/exe\") || continue; i=$(stat -Lc '%d:%i' \"$p/exe\") || continue; w=container; [ \"$p/ns/mnt\" -ef /proc/1/ns/mnt ] && w=host; awk -v p=\"$p\" -v i=\"$i\" -v w=\"$w\" -v e=\"$e\" '$6 ~ /\\/libcrypto[.-][^\\/]*$/ { any = 1; if ((w == \"container\" || $6 !~ /^\\/(usr\\/)?lib(32|64|x32)?\\//) && !s[$6]++) print \"lib \" $5 \":\" $4 \" \" w \" \" p \" \" $6 } END { if (!any) print \"exe \" i \" \" w \" \" p \" \" e }' \"$p/maps\"; done | sort -u -k1,2 | while read -r k i w p f; do if [ \"$k\" = lib ]; then v=$(grep -aoE 'OpenSSL [0-9]+\\.[0-9]+\\.[0-9]+[a-z]*' \"$p/root$f\" | head -n 1); [ -n \"$v\" ] && echo \"openssl ${v#OpenSSL } $w $f\"; continue; fi; case \"$f\" in */bin/java) for r in \"$p/root${f%/bin/java}/release\" \"$p/root${f%/jre/bin/java}/release\"; do [ -f \"$r\" ] && { sed -n \"s#^JAVA_VERSION=\\\"\\([0-9A-Za-z._+-]*\\)\\\".*#java \\1 $w $f#p\" \"$r\"; break; }; done; continue;; esac; [ -r \"$p/exe\" ] || continue; v=$(tr -d '\\000' <\"$p/exe\" | LC_ALL=C grep -aoE 'Go buildinf:.{0,12}go[0-9]+\\.[0-9]+(\\.[0-9]+)?|OpenSSL [0-9]+\\.[0-9]+\\.[0-9]+[a-z]*([-+][a-z0-9.+-]+)?( +FIPS)? +[0-9]{1,2} [A-Z][a-z]{2} [0-9]{4}' | LC_ALL=C sed -n 's/^Go buildinf:.*go\\([0-9][0-9.]*\\)$/go \\1/p; s/^OpenSSL \\([^ ]*\\) .*/openssl \\1/p' | sort | head -n 1); [ -n \"$v\" ] && echo \"$v $w $f\"; done; echo 'LEA_RULE_end'",
+        "timeout": 300,
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
+    "expect": [
+      {
+        "system": [
+          "Linux"
+        ],
+        "distribution": [],
+        "re": {
+          "stdout": "(?m)^LEA_RULE_end"
+        },
+        "not_re": {
+          "stdout": "(?m)^openssl (?:[0-2]\\.|3\\.[0-4]\\.)"
+        },
+        "unknown_re": {
+          "stderr": "Permission denied|Operation not permitted"
+        },
+        "label": "Running program with OpenSSL without ML-KEM"
+      },
+      {
+        "system": [
+          "Linux"
+        ],
+        "distribution": [],
+        "re": {
+          "stdout": "(?m)^LEA_RULE_end"
+        },
+        "not_re": {
+          "stdout": "(?m)^go (?:0\\.|1\\.(?:\\d|1\\d|2[0-3])(?:\\.| ))"
+        },
+        "unknown_re": {
+          "stderr": "Permission denied|Operation not permitted"
+        },
+        "label": "Running Go program without ML-KEM"
+      },
+      {
+        "system": [
+          "Linux"
+        ],
+        "distribution": [],
+        "re": {
+          "stdout": "(?m)^LEA_RULE_end"
+        },
+        "not_re": {
+          "stdout": "(?m)^java (?:\\d|1\\d|2[0-6])[^0-9]"
+        },
+        "unknown_re": {
+          "stderr": "Permission denied|Operation not permitted"
+        },
+        "label": "Running Java without hybrid TLS"
+      }
+    ],
+    "_remedy": [],
+    "system": []
+  },
+  "parameters": [],
+  "tags": [
+    "std:NIST_800-53:SC-12",
+    "std:NIST_800-53:SC-13",
+    "std:ISO27001:A.8.24",
+    "std:SOC2:CC6.7",
+    "std:CMMC:SC.L2-3.13.11",
+    "std:PCI_DSS_4:12.3.3",
+    "std:NIS2:Art21.2(h)",
+    "std:DORA:Art9",
+    "std:HIPAA:164.312(a)(2)(iv)",
+    "std:HIPAA:164.312(e)(2)(ii)",
+    "std:NIST_CSF_2:PR.DS-01",
+    "std:NIST_CSF_2:PR.DS-02",
+    "std:NIST_PQC:FIPS-203",
+    "std:NIST_PQC:transition",
+    "std:NCSC:PQC_readiness",
+    "std:BIS:QuantumRoadmap",
+    "cat:system_hardening",
+    "env:linux",
+    "env:host_level",
+    "risk:low"
+  ]
+}

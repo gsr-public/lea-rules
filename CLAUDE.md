@@ -16,6 +16,7 @@
 
 ## Could not check: `unknown_re`, keep stderr
 - Every expect block carries `unknown_re` (Linux/macOS `{"stderr": "Permission denied|Operation not permitted"}`, Windows the PowerShell access-denied pattern, see CONTRIBUTING); the LEA server records a match as *Could not check*, never a failure (`server/routes_client.py`)
+- Inventory rules have `"expect": []` (no pass or fail) and say so in the description; rules that scan many files use `cycle` 86400
 - Commands keep stderr: no `2>/dev/null` except in the `cat /proc/*/comm 2>/dev/null | grep -q` service guard
 - Never put an access marker (`Permission denied`, `LEA_RULE_no_access`) in `not_re`: a `not_re` match is a proven violation and wins over `unknown_re`
 - Linux `/proc/*/comm` reads test `[ -r /proc/1/comm ]` first and otherwise print `LEA_RULE_proc_hidden: /proc/1/comm: Permission denied (hidepid)` to stderr, never `LEA_RULE_no_service` (guard form in CONTRIBUTING): with `hidepid` a non-root agent sees only its own processes
