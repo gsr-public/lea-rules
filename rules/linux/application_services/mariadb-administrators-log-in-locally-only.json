@@ -1,0 +1,102 @@
+{
+  "uid": "a96f4f4d-7cc6-4389-9a7a-116fa6ac2b64",
+  "name": "MariaDB Administrators Log In Locally Only",
+  "description": "Verifies that no unlocked MariaDB account with administrative rights (SUPER, CREATE USER, GRANT OPTION, FILE or SHUTDOWN) accepts logins from other hosts. Remote administrator logins expose the server to password guessing. Limit these accounts to localhost and administer over SSH. Rule parameter MARIADB_ALLOWED_REMOTE_ADMINS (type internal, default none): approved accounts as a regular expression alternation of user@host, for example dba@10\\.0\\.0\\.5. Ships inactive: create the check account first (script and parameters in docs/application-services.md), then activate the rule. Passes with LEA_RULE_no_service when MariaDB does not run on the host; reports Could not check when the client program is missing, the login is refused or a right is missing. Limits: one MariaDB instance per host. MySQL is not supported: its account tables differ. Connection parameters (type environment; LEA environment variables of the same name on the host or group win over the rule's values): APP_MARIADB_BIN = client program, name or full path (mysql on old releases) (default mariadb); APP_MARIADB_SOCKET = socket file, used while APP_MARIADB_HOST is empty (default /run/mysqld/mysqld.sock); APP_MARIADB_HOST = host name for a TCP connection (default empty); APP_MARIADB_PORT = port for TCP (default 3306); APP_MARIADB_USER = database user (default lea); APP_MARIADB_SSL_CA = CA file; when set, TLS and a valid certificate are required (default empty); APP_MARIADB_PASSWORD = password; empty = unix_socket login, secret (default empty).",
+  "active": false,
+  "category": "application_services",
+  "severity": "high",
+  "cycle": 86400,
+  "cmd_info_key": null,
+  "cmd": {
+    "validation": [
+      {
+        "command": "if cat /proc/*/comm 2>/dev/null | grep -qE '^(mariadbd|mysqld)$'; then\nbin=${APP_MARIADB_BIN:-mariadb}\nif ! command -v \"$bin\" >/dev/null; then echo \"LEA_RULE_no_access: MariaDB client $bin not found\" >&2; exit 0; fi\nif [ -n \"$APP_MARIADB_PASSWORD\" ]; then export MYSQL_PWD=\"$APP_MARIADB_PASSWORD\"; fi\nif [ -n \"$APP_MARIADB_HOST\" ]; then set -- -h \"$APP_MARIADB_HOST\" -P \"${APP_MARIADB_PORT:-3306}\" --protocol=TCP; else set -- -S \"${APP_MARIADB_SOCKET:-/run/mysqld/mysqld.sock}\"; fi\nif [ -n \"$APP_MARIADB_SSL_CA\" ]; then set -- \"$@\" --ssl --ssl-ca=\"$APP_MARIADB_SSL_CA\" --ssl-verify-server-cert; fi\nout=$(\"$bin\" --no-defaults -N -B --connect-timeout=10 -u \"${APP_MARIADB_USER:-lea}\" \"$@\" <<'LEA_QUERY'\nSET SESSION TRANSACTION READ ONLY; SET SESSION max_statement_time = 20;\nSELECT CONCAT('remote_admin=', user, '@', host) FROM lea_check.accounts WHERE locked = 0 AND admin = 1 AND host NOT IN ('localhost', '127.0.0.1', '::1') ORDER BY 1;\nSELECT 'LEA_RULE_query_ok';\nLEA_QUERY\n)\nprintf '%s\\n' \"$out\"\ncase \"$out\" in *LEA_RULE_query_ok*) ;; *) echo 'LEA_RULE_no_access: MariaDB login or query failed' >&2;; esac\nelif [ -r /proc/1/comm ]; then echo 'LEA_RULE_no_service'; else echo 'LEA_RULE_proc_hidden: /proc/1/comm: Permission denied (hidepid)' >&2; fi",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
+    "expect": [
+      {
+        "system": [
+          "Linux"
+        ],
+        "distribution": [],
+        "re": {
+          "stdout": "(?m)^LEA_RULE_no_service\\r?$|^LEA_RULE_query_ok\\r?$"
+        },
+        "not_re": {
+          "stdout": "(?m)^remote_admin=(?!(?:%MARIADB_ALLOWED_REMOTE_ADMINS%)$)"
+        },
+        "unknown_re": {
+          "stderr": "Permission denied|Operation not permitted|LEA_RULE_no_access"
+        },
+        "label": "MariaDB administrator can log in remotely"
+      }
+    ],
+    "_remedy": [],
+    "system": []
+  },
+  "parameters": [
+    {
+      "name": "APP_MARIADB_BIN",
+      "value": "mariadb",
+      "type": "environment"
+    },
+    {
+      "name": "APP_MARIADB_SOCKET",
+      "value": "/run/mysqld/mysqld.sock",
+      "type": "environment"
+    },
+    {
+      "name": "APP_MARIADB_HOST",
+      "value": "",
+      "type": "environment"
+    },
+    {
+      "name": "APP_MARIADB_PORT",
+      "value": "3306",
+      "type": "environment"
+    },
+    {
+      "name": "APP_MARIADB_USER",
+      "value": "lea",
+      "type": "environment"
+    },
+    {
+      "name": "APP_MARIADB_SSL_CA",
+      "value": "",
+      "type": "environment"
+    },
+    {
+      "name": "APP_MARIADB_PASSWORD",
+      "value": "",
+      "type": "environment",
+      "secret": true
+    },
+    {
+      "name": "MARIADB_ALLOWED_REMOTE_ADMINS",
+      "value": "none",
+      "type": "internal"
+    }
+  ],
+  "tags": [
+    "std:CIS",
+    "std:CIS_Controls_v8:5.4",
+    "std:CIS_Controls_v8:6.8",
+    "std:NIST_800-53:AC-6",
+    "std:ISO27001:A.8.2",
+    "std:SOC2:CC6.3",
+    "std:CMMC:AC.L2-3.1.5",
+    "std:PCI_DSS_4:7.2.2",
+    "std:NIS2:Art21.2(i)",
+    "std:DORA:Art9",
+    "std:HIPAA:164.312(a)(1)",
+    "std:NIST_CSF_2:PR.AA-05",
+    "cat:application_services",
+    "env:linux",
+    "env:host_level",
+    "risk:high"
+  ]
+}

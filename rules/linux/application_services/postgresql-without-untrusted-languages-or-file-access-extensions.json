@@ -1,0 +1,103 @@
+{
+  "uid": "4b25ad26-9a23-4bdd-835a-c0436dd82049",
+  "name": "PostgreSQL Without Untrusted Languages or File Access Extensions",
+  "description": "Verifies that the connected database has no untrusted procedural language (such as plpython3u or plperlu) and none of the extensions file_fdw, dblink and adminpack. They reach files, programs or other servers from SQL. Checks only the database in APP_PG_DATABASE. Ships inactive: create the check account first (script and parameters in docs/application-services.md), then activate the rule. Passes with LEA_RULE_no_service when PostgreSQL does not run on the host; reports Could not check when the client program is missing, the login is refused or a right is missing. Limits: one PostgreSQL instance per host. Connection parameters (type environment; LEA environment variables of the same name on the host or group win over the rule's values): APP_PG_BIN = psql program, name or full path (default psql); APP_PG_HOST = socket directory or host name (default /var/run/postgresql); APP_PG_PORT = port (default 5432); APP_PG_USER = database role (default lea); APP_PG_DATABASE = database to connect to (default postgres); APP_PG_SSLMODE = libpq sslmode for TCP connections (default prefer); APP_PG_SSLROOTCERT = CA file for verify-ca and verify-full (default empty); APP_PG_PASSWORD = password; empty = peer login or .pgpass, secret (default empty).",
+  "active": false,
+  "category": "application_services",
+  "severity": "medium",
+  "cycle": 86400,
+  "cmd_info_key": null,
+  "cmd": {
+    "validation": [
+      {
+        "command": "if cat /proc/*/comm 2>/dev/null | grep -qE '^(postgres|postmaster)$'; then\nbin=${APP_PG_BIN:-psql}\nif ! command -v \"$bin\" >/dev/null; then echo \"LEA_RULE_no_access: PostgreSQL client $bin not found\" >&2; exit 0; fi\nif [ -n \"$APP_PG_PASSWORD\" ]; then export PGPASSWORD=\"$APP_PG_PASSWORD\"; fi\nif [ -n \"$APP_PG_SSLROOTCERT\" ]; then export PGSSLROOTCERT=\"$APP_PG_SSLROOTCERT\"; fi\nexport PGSSLMODE=\"${APP_PG_SSLMODE:-prefer}\" PGCONNECT_TIMEOUT=10 PGAPPNAME=lea-check PGOPTIONS='-c default_transaction_read_only=on -c statement_timeout=20000 -c search_path=pg_catalog'\nout=$(\"$bin\" -X -w -q -A -t -v ON_ERROR_STOP=1 -h \"${APP_PG_HOST:-/var/run/postgresql}\" -p \"${APP_PG_PORT:-5432}\" -U \"${APP_PG_USER:-lea}\" -d \"${APP_PG_DATABASE:-postgres}\" <<'LEA_QUERY'\nSELECT 'risky=' || translate(lanname::text, E'\\n\\r', '  ') FROM pg_language WHERE NOT lanpltrusted AND lanname NOT IN ('internal', 'c');\nSELECT 'risky=' || extname FROM pg_extension WHERE extname IN ('file_fdw', 'dblink', 'adminpack');\nSELECT 'LEA_RULE_query_ok';\nLEA_QUERY\n)\nprintf '%s\\n' \"$out\"\ncase \"$out\" in *LEA_RULE_query_ok*) ;; *) echo 'LEA_RULE_no_access: PostgreSQL login or query failed' >&2;; esac\nelif [ -r /proc/1/comm ]; then echo 'LEA_RULE_no_service'; else echo 'LEA_RULE_proc_hidden: /proc/1/comm: Permission denied (hidepid)' >&2; fi",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
+    "expect": [
+      {
+        "system": [
+          "Linux"
+        ],
+        "distribution": [],
+        "re": {
+          "stdout": "(?m)^LEA_RULE_no_service\\r?$|^LEA_RULE_query_ok\\r?$"
+        },
+        "not_re": {
+          "stdout": "(?m)^risky="
+        },
+        "unknown_re": {
+          "stderr": "Permission denied|Operation not permitted|LEA_RULE_no_access"
+        },
+        "label": "Risky PostgreSQL language or extension"
+      }
+    ],
+    "_remedy": [],
+    "system": []
+  },
+  "parameters": [
+    {
+      "name": "APP_PG_BIN",
+      "value": "psql",
+      "type": "environment"
+    },
+    {
+      "name": "APP_PG_HOST",
+      "value": "/var/run/postgresql",
+      "type": "environment"
+    },
+    {
+      "name": "APP_PG_PORT",
+      "value": "5432",
+      "type": "environment"
+    },
+    {
+      "name": "APP_PG_USER",
+      "value": "lea",
+      "type": "environment"
+    },
+    {
+      "name": "APP_PG_DATABASE",
+      "value": "postgres",
+      "type": "environment"
+    },
+    {
+      "name": "APP_PG_SSLMODE",
+      "value": "prefer",
+      "type": "environment"
+    },
+    {
+      "name": "APP_PG_SSLROOTCERT",
+      "value": "",
+      "type": "environment"
+    },
+    {
+      "name": "APP_PG_PASSWORD",
+      "value": "",
+      "type": "environment",
+      "secret": true
+    }
+  ],
+  "tags": [
+    "std:CIS",
+    "std:CIS_Controls_v8:4.1",
+    "std:CIS_Controls_v8:4.8",
+    "std:NIST_800-53:CM-6",
+    "std:NIST_800-53:CM-7",
+    "std:ISO27001:A.8.9",
+    "std:SOC2:CC6.1",
+    "std:CMMC:CM.L2-3.4.2",
+    "std:PCI_DSS_4:2.2.6",
+    "std:NIS2:Art21.2(e)",
+    "std:DORA:Art9",
+    "std:HIPAA:164.308(a)(1)(ii)(B)",
+    "std:NIST_CSF_2:PR.PS-01",
+    "cat:application_services",
+    "env:linux",
+    "env:host_level",
+    "risk:medium"
+  ]
+}

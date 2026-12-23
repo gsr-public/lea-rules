@@ -1,0 +1,136 @@
+# Application service rules
+
+The rules in the category `application_services` log in to a service on the host and query the policy it enforces: accounts, privileges, authentication, encryption. They see what files and ports do not show, for example a role that still has an MD5 password hash.
+
+All of them ship **inactive**, because each one needs a login that you create first.
+
+## Setting up an engine
+
+1. Create the check account on the service with the script below. It gets only the rights the rules need.
+2. Set the connection parameters (next section).
+3. Activate the rule *... Check Account Logs In With Least Privilege* on the hosts and wait for it to pass.
+4. Activate the other rules of the engine.
+
+## Parameters and secrets
+
+Host, port, user, password, client path and similar settings are rule parameters of the type `environment`. You can set them in two places:
+
+- **As LEA environment variables on a host or group** (recommended): enter the login once, and every rule of the engine uses it. Mark the password as secret. These values win over the rule's own.
+- **On the rule**: applies to all hosts that run the rule.
+
+Passwords and tokens are secret parameters: LEA hides them in the console, replaces them with `********` in stored output and does not send these rules to hosts in probation. The rules never put them in command arguments. Prefer a login without a password where the engine offers one.
+
+## Results
+
+| Situation | Result |
+|---|---|
+| The service does not run on the host | Pass (`LEA_RULE_no_service`) |
+| Client program missing, login refused, grant missing, query failed | *Could not check* |
+| The query ran and found a violation | Fail |
+
+The rules run once a day (`cycle` 86400). Each rule logs in separately, so one wrong password causes one failed login per active rule and day. If the service locks accounts after failed logins, exempt the check account or allow for that number, and accept its login only from the host itself.
+
+## PostgreSQL
+
+Supported: PostgreSQL 10 and later. The host needs `psql`.
+
+| Parameter | Default | Meaning |
+|---|---|---|
+| `APP_PG_BIN` | `psql` | Client program, name or full path |
+| `APP_PG_HOST` | `/var/run/postgresql` | Socket directory or host name |
+| `APP_PG_PORT` | `5432` | Port |
+| `APP_PG_USER` | `lea` | Database role |
+| `APP_PG_DATABASE` | `postgres` | Database to connect to; run the setup script in the same one |
+| `APP_PG_SSLMODE` | `prefer` | libpq `sslmode` for TCP connections; use `verify-full` when the host is not local |
+| `APP_PG_SSLROOTCERT` | empty | CA file for `verify-ca` and `verify-full` |
+| `APP_PG_PASSWORD` (secret) | empty | Password; empty means peer login or the agent user's `.pgpass` |
+
+Run as a superuser in the database named by `APP_PG_DATABASE`:
+
+```sql
+CREATE ROLE lea LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION CONNECTION LIMIT 5;
+CREATE SCHEMA lea_check;
+REVOKE ALL ON SCHEMA lea_check FROM PUBLIC;
+GRANT USAGE ON SCHEMA lea_check TO lea;
+CREATE FUNCTION lea_check.password_methods() RETURNS TABLE (rolname text, method text)
+  LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp AS $$
+  SELECT a.rolname::text, CASE WHEN a.rolpassword LIKE 'SCRAM-SHA-256$%' THEN 'scram-sha-256' WHEN a.rolpassword LIKE 'md5%' THEN 'md5' ELSE 'other' END
+  FROM pg_authid a WHERE a.rolpassword IS NOT NULL $$;
+REVOKE ALL ON FUNCTION lea_check.password_methods() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION lea_check.password_methods() TO lea;
+CREATE FUNCTION lea_check.settings() RETURNS TABLE (name text, value text)
+  LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp AS $$
+  SELECT s.name, s.setting FROM pg_settings s WHERE s.name IN ('ssl_min_protocol_version', 'ssl_groups', 'ssl_ecdh_curve', 'shared_preload_libraries') $$;
+REVOKE ALL ON FUNCTION lea_check.settings() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION lea_check.settings() TO lea;
+GRANT SELECT ON pg_hba_file_rules TO lea;
+GRANT EXECUTE ON FUNCTION pg_hba_file_rules() TO lea;
+```
+
+The two functions run with their owner's rights. `password_methods()` returns role names and hash types, never a hash; `settings()` returns four settings that ordinary roles cannot read. The rule parameter `PG_ALLOWED_SUPERUSERS` names approved superusers.
+
+**Login without a password:** the agent runs as the operating system user `lea`, so a `peer` line in `pg_hba.conf` is enough. Put it above other `local` lines that match, then reload:
+
+```
+local   postgres   lea   peer
+```
+
+**Login with a password:** set one with `\password lea` in `psql`, then set `APP_PG_HOST` to `127.0.0.1` and `APP_PG_PASSWORD`.
+
+## MariaDB
+
+Tested with 10.6 and 11.8. The host needs the `mariadb` client. MySQL is not supported: its account tables differ.
+
+| Parameter | Default | Meaning |
+|---|---|---|
+| `APP_MARIADB_BIN` | `mariadb` | Client program, name or full path (`mysql` on old releases) |
+| `APP_MARIADB_SOCKET` | `/run/mysqld/mysqld.sock` | Socket file, used while `APP_MARIADB_HOST` is empty |
+| `APP_MARIADB_HOST` | empty | Host name for a TCP connection |
+| `APP_MARIADB_PORT` | `3306` | Port for TCP |
+| `APP_MARIADB_USER` | `lea` | Database user |
+| `APP_MARIADB_SSL_CA` | empty | CA file; when set, TLS and a valid certificate are required |
+| `APP_MARIADB_PASSWORD` (secret) | empty | Password; empty means `unix_socket` login |
+
+The rule parameters `MARIADB_ALLOWED_ADMINS` and `MARIADB_ALLOWED_REMOTE_ADMINS` name approved accounts. Run as root:
+
+```sql
+CREATE DATABASE lea_check;
+CREATE SQL SECURITY DEFINER VIEW lea_check.accounts AS
+SELECT User AS user, Host AS host,
+  COALESCE(JSON_VALUE(Priv, '$.account_locked') IN ('true', '1'), 0) AS locked,
+  COALESCE(JSON_VALUE(Priv, '$.plugin'), '') IN ('', 'mysql_native_password', 'mysql_old_password', 'ed25519', 'parsec')
+    AND COALESCE(JSON_VALUE(Priv, '$.authentication_string'), '') = '' AS no_password,
+  CONCAT_WS(' ', IF(COALESCE(JSON_VALUE(Priv, '$.authentication_string'), '') = 'invalid', NULL, JSON_VALUE(Priv, '$.plugin')),
+    JSON_EXTRACT(Priv, '$.auth_or[*].plugin')) AS plugins,
+  (CAST(COALESCE(JSON_VALUE(Priv, '$.access'), 0) AS UNSIGNED) & (128 | 512 | 1024 | 32768 | 33554432)) > 0 AS admin,
+  COALESCE(JSON_VALUE(Priv, '$.ssl_type'), 0) > 0 AS tls_required
+FROM mysql.global_priv WHERE COALESCE(JSON_VALUE(Priv, '$.is_role'), 'false') NOT IN ('true', '1');
+CREATE SQL SECURITY DEFINER VIEW lea_check.`databases` AS SELECT SCHEMA_NAME AS name FROM information_schema.SCHEMATA;
+CREATE USER lea@localhost IDENTIFIED VIA unix_socket WITH MAX_USER_CONNECTIONS 5;
+GRANT SELECT ON lea_check.* TO lea@localhost;
+```
+
+The views run with their owner's rights and return account facts, never a hash. The account logs in through the socket as the operating system user `lea`. For a password login over TCP, create `lea@'127.0.0.1'` with a password and the same grant.
+
+## Redis and Valkey
+
+Tested with Redis 8. Needs `redis-cli` (or `valkey-cli`) and Redis 7 or Valkey; Redis 6 is untested.
+
+| Parameter | Default | Meaning |
+|---|---|---|
+| `APP_REDIS_BIN` | `redis-cli` | Client program, name or full path |
+| `APP_REDIS_HOST` | `127.0.0.1` | Host name |
+| `APP_REDIS_PORT` | `6379` | Port |
+| `APP_REDIS_SOCKET` | empty | Socket file; when set, host and port are not used |
+| `APP_REDIS_TLS` | `no` | `yes` connects with TLS |
+| `APP_REDIS_CACERT` | empty | CA file for TLS |
+| `APP_REDIS_USER` | `lea` | ACL user, used together with a password |
+| `APP_REDIS_PASSWORD` (secret) | empty | Password; empty connects as the default user |
+
+The rule parameter `REDIS_ALLOWED_ADMINS` names approved administrators. Create the account in `redis-cli` with a password of your own, then `ACL SAVE` or add it to the configuration:
+
+```
+ACL SETUSER lea on >YOUR_PASSWORD resetkeys resetchannels -@all +config|get +acl|list +acl|whoami +info
+```
+
+`CONFIG GET` can also read `requirepass`, so protect this password like an administrator's. The rules replace password hashes with `REDACTED` on the host.

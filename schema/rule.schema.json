@@ -17,7 +17,7 @@
     "builtin": {"type": "boolean", "description": "Platform rule (host name, MAC address, package inventory): LEA creates and activates it when the pack is imported, because host metadata and dynamic groups depend on it."},
     "category": {
       "type": "string",
-      "enum": ["access_control", "application_security", "audit", "authentication", "container_security", "identity_management", "integrity", "inventory", "kernel_security", "metadata", "network_security", "password_policy", "system_hardening"]
+      "enum": ["access_control", "application_security", "application_services", "audit", "authentication", "container_security", "identity_management", "integrity", "inventory", "kernel_security", "metadata", "network_security", "password_policy", "system_hardening"]
     },
     "severity": {"type": "string", "enum": ["informative", "low", "medium", "high", "critical"]},
     "cycle": {"type": "integer", "minimum": 60},

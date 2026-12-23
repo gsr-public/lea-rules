@@ -169,7 +169,7 @@ A framework is any `<id>` used in `std:<id>` and `std:<id>:<control>` tags. The 
 
 ## Coverage
 
-Rules are grouped by platform folder (`linux`, `macos`, `windows`, `multi`) and by category: `access_control`, `application_security`, `audit`, `authentication`, `container_security`, `identity_management`, `integrity`, `inventory`, `kernel_security`, `metadata`, `network_security`, `password_policy` and `system_hardening` (the list is fixed by `schema/rule.schema.json`).
+Rules are grouped by platform folder (`linux`, `macos`, `windows`, `multi`) and by category: `access_control`, `application_security`, `application_services`, `audit`, `authentication`, `container_security`, `identity_management`, `integrity`, `inventory`, `kernel_security`, `metadata`, `network_security`, `password_policy` and `system_hardening` (the list is fixed by `schema/rule.schema.json`).
 
 Each framework the rules are mapped to has a report profile in [`frameworks/`](frameworks/) (CIS Controls v8, NIST SP 800-53, ISO/IEC 27001, SOC 2, CMMC, PCI DSS, NIS2, DORA, HIPAA, NIST CSF and others). [MAPPINGS.md](MAPPINGS.md) lists, per framework and control, the rules that carry the tag.
 
@@ -178,6 +178,10 @@ The rule files are the source of truth for counts. For example, to count rules p
 ```sh
 for d in rules/*/; do printf '%s %s\n' "$(basename "$d")" "$(find "$d" -name '*.json' | wc -l)"; done
 ```
+
+## Application service rules
+
+Rules in the category `application_services` log in to a service (PostgreSQL, MariaDB, Redis) with a least-privilege account and query the policy it enforces. They ship inactive. [docs/application-services.md](docs/application-services.md) has the setup scripts, parameters and result meanings.
 
 ## Post-quantum readiness pack
 
