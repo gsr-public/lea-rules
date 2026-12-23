@@ -61,5 +61,19 @@
  "SQL Server Databases Backed Up Recently": "643d52d5-a065-4587-9b68-5f818e30909c",
  "SQL Server Audit Records Failed Logins": "bbdc4a9f-11a3-42f6-801c-0d7aa44a6298",
  "SQL Server public Role Without Extra Rights": "1bf172a6-564b-485e-a096-6cb51f53878b",
- "SQL Server Release Supported": "8ea27e6a-69ef-4f47-aa07-efe8146b813b"
+ "SQL Server Release Supported": "8ea27e6a-69ef-4f47-aa07-efe8146b813b",
+ "Oracle Database Check User Has Least Privilege": "439b382c-6134-43e7-bef9-44aff7a81c79",
+ "Oracle Database Accounts Without Default Passwords": "27643bbc-a16e-4b33-99da-7250c10a846d",
+ "Oracle Database Administrators Limited to Approved Accounts": "48160112-ca42-42f6-80b7-c3cb5c5bedb4",
+ "Oracle Database Password Profiles Lock and Verify": "503c36b0-5396-4aee-be51-047115266bfe",
+ "Oracle Database Accounts Without 10G Password Hashes": "312775e1-cd91-457a-a601-c4b874a3baf9",
+ "Oracle Database Risky Packages Not Executable by PUBLIC": "76cdab60-7cb3-4b5b-b943-c595e1e57135",
+ "Oracle Database Powerful Privileges Limited to Approved Accounts": "12dad707-d261-4ecf-9f5b-54405178efc6",
+ "Oracle Database Audits Failed Logins": "4a915928-1831-4b96-bd7e-1d848bd140bc",
+ "Oracle Database Security Parameters Hardened": "cb3b1cd2-05b2-49cf-b01c-88d6ec1c419d",
+ "Oracle Database Remote Sessions Encrypted": "e09edf1d-5fc1-4055-84e0-422340e51f55",
+ "Oracle Database Tablespaces Encrypted at Rest": "52c66841-1647-4675-b22f-89d1fd5cc20d",
+ "Oracle Database Backed Up Recently": "13be9336-3b87-4b09-bc81-558774ef84ff",
+ "Oracle Database Unused Accounts Locked": "aa082f92-170d-469e-8698-589dc39b73c7",
+ "Oracle Database Release Supported": "04cdbe4e-c31e-4990-b583-cf6fdd16bef6"
 }

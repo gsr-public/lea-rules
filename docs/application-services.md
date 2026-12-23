@@ -219,3 +219,53 @@ GO
 The rights let the login see definitions and server state, not table data. Each rule tests its rights first: SQL Server otherwise hides rows without an error, and a missing right would look like a pass.
 
 **Integrated login on Windows:** leave `APP_MSSQL_USER` empty and create the login for the account the agent runs as instead: `CREATE LOGIN [NT AUTHORITY\SYSTEM] FROM WINDOWS`, with the same grants. An agent that runs as an administrator may already be a member of sysadmin; the least privilege rule then fails.
+
+## Oracle Database
+
+Tested with 18c (Express Edition) and 26ai (Free). Written for 12.2 and later; 19c and 21c were not tested. The host needs `sqlplus`.
+
+| Parameter | Default | Meaning |
+|---|---|---|
+| `APP_ORACLE_BIN` | `sqlplus` | Client program, name or full path |
+| `APP_ORACLE_HOME` | empty | Oracle home; when set, its `bin` and `lib` directories are used |
+| `APP_ORACLE_HOST` | `localhost` | Host name |
+| `APP_ORACLE_PORT` | `1521` | Listener port |
+| `APP_ORACLE_SERVICE` | empty | Service name of the root container (or of a database without containers); empty means a local connection to `APP_ORACLE_SID` |
+| `APP_ORACLE_SID` | empty | Instance name for a local connection |
+| `APP_ORACLE_CONNECT` | empty | Connect identifier from `tnsnames.ora`, for TCPS or a wallet; used instead of host, port and service (not tested) |
+| `APP_ORACLE_TNS_ADMIN` | empty | Directory with `tnsnames.ora` and `sqlnet.ora` |
+| `APP_ORACLE_USER` | `c##lea` | Database user |
+| `APP_ORACLE_PASSWORD` (secret) | empty | Password without double quotes; empty means an external login or a wallet |
+
+| Rule parameter | Default | Meaning |
+|---|---|---|
+| `ORACLE_ALLOWED_ADMINS` | `SYS\|SYSTEM\|SYSBACKUP\|SYSDG\|SYSKM` | Approved administrators as a regular expression |
+| `ORACLE_ALLOWED_PRIVILEGED` | `none` | Users and roles that may hold ANY and similar privileges |
+| `ORACLE_MAX_FAILED_LOGINS` | `10` | Most failed logins a password profile may allow |
+| `ORACLE_MAX_BACKUP_HOURS` | `48` | Oldest accepted RMAN backup in hours |
+| `ORACLE_MAX_UNUSED_DAYS` | `90` | Days without login after which an account counts as unused |
+| `ORACLE_ALLOWED_UNUSED` | `none` | Accounts that may stay unused |
+| `ORACLE_UNENCRYPTED_TABLESPACES` | `none` | Tablespaces that may stay unencrypted |
+
+Connect to the root container as SYSDBA and run, with a password of your own:
+
+```sql
+CREATE USER c##lea IDENTIFIED BY "YOUR_PASSWORD" CONTAINER = ALL;
+GRANT CREATE SESSION TO c##lea CONTAINER = ALL;
+BEGIN
+  FOR v IN (SELECT column_value AS name FROM TABLE(sys.odcivarchar2list(
+    'CDB_USERS', 'CDB_USERS_WITH_DEFPWD', 'CDB_ROLE_PRIVS', 'CDB_SYS_PRIVS', 'CDB_TAB_PRIVS', 'CDB_ROLES', 'CDB_PROFILES', 'CDB_TABLESPACES',
+    'AUDIT_UNIFIED_POLICIES', 'AUDIT_UNIFIED_ENABLED_POLICIES', 'V_$CONTAINERS', 'V_$DATABASE', 'V_$INSTANCE', 'V_$PARAMETER', 'V_$PWFILE_USERS',
+    'V_$RMAN_BACKUP_JOB_DETAILS', 'V_$SESSION', 'V_$SESSION_CONNECT_INFO'))) LOOP
+    EXECUTE IMMEDIATE 'GRANT SELECT ON sys.' || v.name || ' TO c##lea CONTAINER = ALL';
+  END LOOP;
+END;
+/
+ALTER USER c##lea SET CONTAINER_DATA = ALL CONTAINER = CURRENT;
+```
+
+The user can read these dictionary views and nothing else. From the root container it covers all open pluggable databases. The last statement matters: without it Oracle shows only the root container and no error. The rules test for this and report *Could not check*.
+
+For a database without containers, create the user as `lea` without the `CONTAINER` clauses, leave out the last statement and set `APP_ORACLE_USER` (not tested).
+
+The rule for password profiles judges this user too, so give it a profile with a lockout and a verify function. sqlplus gets the login over standard input, never as an argument.

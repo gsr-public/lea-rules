@@ -1,0 +1,117 @@
+{
+  "uid": "48160112-ca42-42f6-80b7-c3cb5c5bedb4",
+  "name": "Oracle Database Administrators Limited to Approved Accounts",
+  "description": "Verifies that only approved Oracle Database accounts are administrators: unlocked users with the role DBA, also through other roles, and unlocked users in the password file with SYSDBA, SYSOPER, SYSBACKUP, SYSDG or SYSKM. Members of the operating system group dba also log in as SYSDBA and are not seen here. Rule parameter ORACLE_ALLOWED_ADMINS (type internal, default SYS|SYSTEM|SYSBACKUP|SYSDG|SYSKM): approved user names as a regular expression alternation; the default lists the accounts Oracle delivers, some releases have the last three in the password file from the start. Ships inactive: create the check account first (script and parameters in docs/application-services.md), then activate the rule. Passes with LEA_RULE_no_service when Oracle Database does not run on the host; reports Could not check when the client program is missing, the login is refused or a right is missing. Limits: one Oracle Database instance per host. Covers Oracle Database 12.2 and later; pluggable databases that are not open are not seen. Connection parameters (type environment; LEA environment variables of the same name on the host or group win over the rule's values): APP_ORACLE_BIN = client program, name or full path (default sqlplus); APP_ORACLE_HOME = Oracle home; when set, its bin and lib directories are used (default empty); APP_ORACLE_HOST = host name (default localhost); APP_ORACLE_PORT = listener port (default 1521); APP_ORACLE_SERVICE = service name of the root container or the database; empty = local connection to APP_ORACLE_SID (default empty); APP_ORACLE_SID = instance name for a local connection (default empty); APP_ORACLE_CONNECT = connect identifier from tnsnames.ora, for TCPS or a wallet; used instead of host, port and service (default empty); APP_ORACLE_TNS_ADMIN = directory with tnsnames.ora and sqlnet.ora (default empty); APP_ORACLE_USER = database user (default c##lea); APP_ORACLE_PASSWORD = password without double quotes; empty = external login or wallet, secret (default empty).",
+  "active": false,
+  "category": "application_services",
+  "severity": "high",
+  "cycle": 86400,
+  "cmd_info_key": null,
+  "cmd": {
+    "validation": [
+      {
+        "command": "if cat /proc/*/comm 2>/dev/null | grep -qE '^(ora|db)_pmon_'; then\nif [ -n \"$APP_ORACLE_HOME\" ]; then export ORACLE_HOME=\"$APP_ORACLE_HOME\" LD_LIBRARY_PATH=\"$APP_ORACLE_HOME/lib\" PATH=\"$PATH:$APP_ORACLE_HOME/bin\"; fi\nbin=${APP_ORACLE_BIN:-sqlplus}\nif ! command -v \"$bin\" >/dev/null; then echo \"LEA_RULE_no_access: Oracle Database client $bin not found\" >&2; exit 0; fi\nif [ -n \"$APP_ORACLE_SID\" ]; then export ORACLE_SID=\"$APP_ORACLE_SID\"; fi\nif [ -n \"$APP_ORACLE_TNS_ADMIN\" ]; then export TNS_ADMIN=\"$APP_ORACLE_TNS_ADMIN\"; fi\nunset SQLPATH ORACLE_PATH; export NLS_LANG=.AL32UTF8\nlimit=; if command -v timeout >/dev/null; then limit='timeout 90'; fi\nlogin() {\nif [ -n \"$APP_ORACLE_CONNECT\" ]; then to=\"@$APP_ORACLE_CONNECT\"; elif [ -n \"$APP_ORACLE_SERVICE\" ]; then to=\"@//${APP_ORACLE_HOST:-localhost}:${APP_ORACLE_PORT:-1521}/$APP_ORACLE_SERVICE\"; else to=; fi\nif [ -n \"$APP_ORACLE_PASSWORD\" ]; then printf 'connect %s/\"%s\"%s\\n' \"${APP_ORACLE_USER:-c##lea}\" \"$APP_ORACLE_PASSWORD\" \"$to\"; else printf 'connect /%s\\n' \"$to\"; fi\n}\nout=$({ printf 'set echo off define off\\nwhenever sqlerror exit 1\\nwhenever oserror exit 1\\n'; login; cat <<'LEA_QUERY'\nset heading off feedback off pagesize 0 linesize 4000 trimout on tab off verify off sqlblanklines on\nDECLARE n NUMBER; BEGIN SELECT COUNT(*) INTO n FROM v$containers;\nIF SYS_CONTEXT('USERENV', 'CON_ID') = 1 AND n < 2 THEN RAISE_APPLICATION_ERROR(-20001, 'the check user sees only the root container, see CONTAINER_DATA in the setup script'); END IF; END;\n/\nWITH g AS (SELECT /*+ MATERIALIZE */ con_id, grantee, granted_role FROM cdb_role_privs),\nd AS (SELECT DISTINCT con_id, grantee FROM g START WITH granted_role = 'DBA' CONNECT BY NOCYCLE PRIOR grantee = granted_role AND PRIOR con_id = con_id)\nSELECT 'administrator=' || TRANSLATE(u.username, CHR(10) || CHR(13), '  ') || ' via=DBA container=' || u.con_id FROM d JOIN cdb_users u ON u.con_id = d.con_id AND u.username = d.grantee WHERE u.account_status NOT LIKE '%LOCKED%' ORDER BY 1;\nSELECT 'administrator=' || TRANSLATE(username, CHR(10) || CHR(13), '  ') || ' via=password file' || DECODE(sysdba, 'TRUE', ' SYSDBA') || DECODE(sysoper, 'TRUE', ' SYSOPER') || DECODE(sysbackup, 'TRUE', ' SYSBACKUP') || DECODE(sysdg, 'TRUE', ' SYSDG') || DECODE(syskm, 'TRUE', ' SYSKM') FROM v$pwfile_users WHERE NVL(account_status, 'OPEN') NOT LIKE '%LOCKED%' ORDER BY 1;\nSELECT 'LEA_RULE_query_ok' FROM dual;\nexit\nLEA_QUERY\n} | $limit \"$bin\" -S /nolog\n)\nprintf '%s\\n' \"$out\"\ncase \"$out\" in *LEA_RULE_query_ok*) ;; *) echo 'LEA_RULE_no_access: Oracle Database login or query failed' >&2;; esac\nelif [ -r /proc/1/comm ]; then echo 'LEA_RULE_no_service'; else echo 'LEA_RULE_proc_hidden: /proc/1/comm: Permission denied (hidepid)' >&2; fi",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
+    "expect": [
+      {
+        "system": [
+          "Linux"
+        ],
+        "distribution": [],
+        "re": {
+          "stdout": "(?m)^LEA_RULE_no_service\\r?$|^administrator=[\\s\\S]*^LEA_RULE_query_ok\\r?$"
+        },
+        "not_re": {
+          "stdout": "(?m)^administrator=(?!(?:%ORACLE_ALLOWED_ADMINS%) via=)"
+        },
+        "unknown_re": {
+          "stderr": "Permission denied|Operation not permitted|LEA_RULE_no_access"
+        },
+        "label": "Unapproved Oracle administrator"
+      }
+    ],
+    "_remedy": [],
+    "system": []
+  },
+  "parameters": [
+    {
+      "name": "APP_ORACLE_BIN",
+      "value": "sqlplus",
+      "type": "environment"
+    },
+    {
+      "name": "APP_ORACLE_HOME",
+      "value": "",
+      "type": "environment"
+    },
+    {
+      "name": "APP_ORACLE_HOST",
+      "value": "localhost",
+      "type": "environment"
+    },
+    {
+      "name": "APP_ORACLE_PORT",
+      "value": "1521",
+      "type": "environment"
+    },
+    {
+      "name": "APP_ORACLE_SERVICE",
+      "value": "",
+      "type": "environment"
+    },
+    {
+      "name": "APP_ORACLE_SID",
+      "value": "",
+      "type": "environment"
+    },
+    {
+      "name": "APP_ORACLE_CONNECT",
+      "value": "",
+      "type": "environment"
+    },
+    {
+      "name": "APP_ORACLE_TNS_ADMIN",
+      "value": "",
+      "type": "environment"
+    },
+    {
+      "name": "APP_ORACLE_USER",
+      "value": "c##lea",
+      "type": "environment"
+    },
+    {
+      "name": "APP_ORACLE_PASSWORD",
+      "value": "",
+      "type": "environment",
+      "secret": true
+    },
+    {
+      "name": "ORACLE_ALLOWED_ADMINS",
+      "value": "SYS|SYSTEM|SYSBACKUP|SYSDG|SYSKM",
+      "type": "internal"
+    }
+  ],
+  "tags": [
+    "std:CIS",
+    "std:CIS_Controls_v8:5.4",
+    "std:CIS_Controls_v8:6.8",
+    "std:NIST_800-53:AC-6",
+    "std:ISO27001:A.8.2",
+    "std:SOC2:CC6.3",
+    "std:CMMC:AC.L2-3.1.5",
+    "std:PCI_DSS_4:7.2.2",
+    "std:NIS2:Art21.2(i)",
+    "std:DORA:Art9",
+    "std:HIPAA:164.312(a)(1)",
+    "std:NIST_CSF_2:PR.AA-05",
+    "cat:application_services",
+    "env:linux",
+    "env:host_level",
+    "risk:high"
+  ]
+}
