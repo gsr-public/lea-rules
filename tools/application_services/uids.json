@@ -87,5 +87,15 @@
  "GitLab Webhooks Cannot Reach the Local Network": "d0ad2831-5316-4531-9873-b77cb8048bec",
  "GitLab Access Tokens Expire": "cfed026e-19d9-4c6b-abaf-4fbc5f727912",
  "GitLab Admin Mode Enabled": "ff64910f-b44d-4652-9e4b-a43b67e102d9",
- "GitLab Release Supported": "fb4295d9-f089-4f45-9954-4bd001793277"
+ "GitLab Release Supported": "fb4295d9-f089-4f45-9954-4bd001793277",
+ "SAP HANA Check User Has Least Privilege": "0e643b7b-0a73-4aca-a584-e932e358ac6e",
+ "SAP HANA SYSTEM User Deactivated": "19cc7960-ae5b-491c-a886-16ecc87e5977",
+ "SAP HANA Password Policy Enforced": "6ce8eb08-d3f9-457e-aa3e-b3b078a2105c",
+ "SAP HANA Audits Failed Logins": "6b79ab4c-b795-4ef3-8e7a-5231e8e0f63a",
+ "SAP HANA Data, Log and Backup Encrypted": "02c29b96-2d00-4628-9e78-25a21237b689",
+ "SAP HANA Client Connections Require TLS": "35664afa-e99c-48a7-9d69-66aad646d65d",
+ "SAP HANA Internal Services Not on All Interfaces": "1213dcd3-abf0-405d-9c48-d36428ed03da",
+ "SAP HANA Critical Privileges Limited to Approved Grantees": "1dc13412-d6b2-46e1-b53d-0df08711bb05",
+ "SAP HANA Backed Up Recently": "fd4d6966-b20e-4c4d-baf5-98e084682f74",
+ "SAP HANA Release Supported": "e2558730-0ea9-4afa-8fb0-4e860489a534"
 }

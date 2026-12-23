@@ -298,3 +298,39 @@ GitLab shows its settings only to administrators, so there is no low-privilege l
 **This token can read every project on the server, including private code.** It cannot change anything. Protect it like an administrator password, let it expire, and leave these rules out where that risk is too high. After the expiry date the rules report *Could not check*.
 
 The settings contain secrets of other services. The rules print only the settings they judge, plus user names of administrators and numbers of tokens without an expiry date.
+
+## SAP HANA
+
+**Not tested against a live server.** The rules were written from SAP's SQL Reference Guide and Security Checklists for 2.0 SPS07. The shell part and the patterns were tested with a stand-in for `hdbsql`, the SQL and the `hdbsql` options were not. Read the output of every rule on one host before you rely on it.
+
+The host needs `hdbsql` and a key in the secure user store. There is no password parameter: `hdbsql -p` would show the password in the process list.
+
+| Parameter | Default | Meaning |
+|---|---|---|
+| `APP_HANA_BIN` | `hdbsql` | Client program, name or full path, for example `/usr/sap/SID/HDB00/exe/hdbsql` |
+| `APP_HANA_KEY` | `LEA` | Key in the user store that holds host, port, user and password |
+| `APP_HANA_HOME` | empty | Home directory that contains the user store (`.hdb`); empty means the home of the agent user |
+| `APP_HANA_TLS` | `no` | `yes` connects with TLS |
+| `APP_HANA_CACERT` | empty | CA file for TLS |
+
+| Rule parameter | Default | Meaning |
+|---|---|---|
+| `HANA_ALLOWED_ADMINS` | `none` | Users and roles that may hold critical privileges, as a regular expression |
+| `HANA_MIN_PASSWORD_LENGTH` | `12` | Lowest accepted minimum password length |
+| `HANA_MAX_FAILED_LOGINS` | `10` | Most failed logins the policy may allow |
+| `HANA_MAX_BACKUP_HOURS` | `48` | Oldest accepted data backup in hours |
+
+As an administrator of the database, with a password of your own:
+
+```sql
+CREATE USER LEA PASSWORD "YOUR_PASSWORD" NO FORCE_FIRST_PASSWORD_CHANGE;
+GRANT CATALOG READ TO LEA;
+```
+
+Then store the login as the operating system user the agent runs as; without a password on the command line, `hdbuserstore` asks for it:
+
+```sh
+hdbuserstore SET LEA "localhost:30015" LEA
+```
+
+`CATALOG READ` shows the system views unfiltered, but no table data. Without it SAP HANA hides rows and reports no error, so the rules test for it and report *Could not check*. One key covers one database: use the port of the tenant, or of the system database.

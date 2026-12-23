@@ -1,0 +1,86 @@
+{
+  "uid": "0e643b7b-0a73-4aca-a584-e932e358ac6e",
+  "name": "SAP HANA Check User Has Least Privilege",
+  "description": "Logs in to SAP HANA with the LEA check user and verifies that it holds no system privilege except CATALOG READ and no role except PUBLIC. CATALOG READ shows the system views unfiltered, not table data. A monitoring user with more rights turns a stolen agent credential into control over the data. Activate this rule first: while it reports Could not check, the other SAP HANA rules cannot check either. Ships inactive: create the check account first (script and parameters in docs/application-services.md), then activate the rule. Passes with LEA_RULE_no_service when SAP HANA does not run on the host; reports Could not check when the client program is missing, the login is refused or a right is missing. Limits: one SAP HANA instance per host. Not tested against a live server: check the output of each rule before you rely on it. Looks at the one database (tenant or system database) named by the key. Connection parameters (type environment; LEA environment variables of the same name on the host or group win over the rule's values): APP_HANA_BIN = client program, name or full path, for example /usr/sap/SID/HDB00/exe/hdbsql (default hdbsql); APP_HANA_KEY = key in the secure user store (hdbuserstore) that holds host, port, user and password (default LEA); APP_HANA_HOME = home directory that contains the user store (.hdb); empty = home of the agent user (default empty); APP_HANA_TLS = yes connects with TLS (default no); APP_HANA_CACERT = CA file for TLS (default empty).",
+  "active": false,
+  "category": "application_services",
+  "severity": "medium",
+  "cycle": 86400,
+  "cmd_info_key": null,
+  "cmd": {
+    "validation": [
+      {
+        "command": "if cat /proc/*/comm 2>/dev/null | grep -qE '^hdb(indexserver|nameserver)$'; then\nif [ -n \"$APP_HANA_HOME\" ]; then export HOME=\"$APP_HANA_HOME\"; fi\nbin=${APP_HANA_BIN:-hdbsql}\nif ! command -v \"$bin\" >/dev/null; then echo \"LEA_RULE_no_access: SAP HANA client $bin not found\" >&2; exit 0; fi\nset -- -U \"${APP_HANA_KEY:-LEA}\" -a -x -j -C\ncase \"$APP_HANA_TLS\" in yes) set -- \"$@\" -e; if [ -n \"$APP_HANA_CACERT\" ]; then set -- \"$@\" -sslprovider openssl -ssltruststore \"$APP_HANA_CACERT\"; fi;; esac\nlimit=; if command -v timeout >/dev/null; then limit='timeout 30'; fi\nq() {\ns=$1; shift\nv=$($limit \"$bin\" \"$@\" \"$s\" 2>&1 </dev/null) || { printf '%s\\n' \"$v\" >&2; exit 1; }\nif printf '%s\\n' \"$v\" | grep -qE '^[*] *-?[0-9]+:'; then printf '%s\\n' \"$v\" >&2; exit 1; fi\nif [ -n \"$v\" ]; then printf '%s\\n' \"$v\" | sed -E 's/^\"(.*)\"$/\\1/'; fi\n}\nout=$(q \"SELECT 'account=' || REPLACE(REPLACE(CURRENT_USER, CHAR(10), ' '), CHAR(13), ' ') || ' version=' || VERSION FROM M_DATABASE\" \"$@\"\nq \"SELECT DISTINCT 'excess=' || PRIVILEGE FROM EFFECTIVE_PRIVILEGES WHERE USER_NAME = CURRENT_USER AND OBJECT_TYPE = 'SYSTEMPRIVILEGE' AND PRIVILEGE <> 'CATALOG READ'\" \"$@\"\nq \"SELECT 'excess=role ' || REPLACE(REPLACE(ROLE_NAME, CHAR(10), ' '), CHAR(13), ' ') FROM GRANTED_ROLES WHERE GRANTEE = CURRENT_USER AND ROLE_NAME <> 'PUBLIC'\" \"$@\"\nq \"SELECT 'LEA_RULE_query_ok' FROM DUMMY WHERE EXISTS (SELECT 1 FROM EFFECTIVE_PRIVILEGES WHERE USER_NAME = CURRENT_USER AND PRIVILEGE = 'CATALOG READ')\" \"$@\"\n)\nprintf '%s\\n' \"$out\"\ncase \"$out\" in *LEA_RULE_query_ok*) ;; *) echo 'LEA_RULE_no_access: SAP HANA login or query failed' >&2;; esac\nelif [ -r /proc/1/comm ]; then echo 'LEA_RULE_no_service'; else echo 'LEA_RULE_proc_hidden: /proc/1/comm: Permission denied (hidepid)' >&2; fi",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
+    "expect": [
+      {
+        "system": [
+          "Linux"
+        ],
+        "distribution": [],
+        "re": {
+          "stdout": "(?m)^LEA_RULE_no_service\\r?$|^account=[\\s\\S]*^LEA_RULE_query_ok\\r?$"
+        },
+        "not_re": {
+          "stdout": "(?m)^excess="
+        },
+        "unknown_re": {
+          "stderr": "Permission denied|Operation not permitted|LEA_RULE_no_access"
+        },
+        "label": "Check user has excess rights"
+      }
+    ],
+    "_remedy": [],
+    "system": []
+  },
+  "parameters": [
+    {
+      "name": "APP_HANA_BIN",
+      "value": "hdbsql",
+      "type": "environment"
+    },
+    {
+      "name": "APP_HANA_KEY",
+      "value": "LEA",
+      "type": "environment"
+    },
+    {
+      "name": "APP_HANA_HOME",
+      "value": "",
+      "type": "environment"
+    },
+    {
+      "name": "APP_HANA_TLS",
+      "value": "no",
+      "type": "environment"
+    },
+    {
+      "name": "APP_HANA_CACERT",
+      "value": "",
+      "type": "environment"
+    }
+  ],
+  "tags": [
+    "std:CIS",
+    "std:CIS_Controls_v8:5.4",
+    "std:CIS_Controls_v8:6.8",
+    "std:NIST_800-53:AC-6",
+    "std:ISO27001:A.8.2",
+    "std:SOC2:CC6.3",
+    "std:CMMC:AC.L2-3.1.5",
+    "std:PCI_DSS_4:7.2.2",
+    "std:NIS2:Art21.2(i)",
+    "std:DORA:Art9",
+    "std:HIPAA:164.312(a)(1)",
+    "std:NIST_CSF_2:PR.AA-05",
+    "cat:application_services",
+    "env:linux",
+    "env:host_level",
+    "risk:medium"
+  ]
+}
