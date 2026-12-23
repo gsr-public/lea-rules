@@ -6,7 +6,7 @@ Working notes for whoever continues the branch `application-services`. Delete th
 
 Rules that log in to a service on the host with a least-privilege account and query the policy it enforces. All ship inactive. Every connection setting is a parameter, every password or token a secret parameter. User documentation: [application-services.md](application-services.md).
 
-Engines, in this order: PostgreSQL, MariaDB, Redis, OpenBao, SQL Server, Oracle (done), then GitLab, SAP HANA.
+Engines, in this order: PostgreSQL, MariaDB, Redis, OpenBao, SQL Server, Oracle, GitLab (done), then SAP HANA.
 
 ## Done
 
@@ -17,6 +17,7 @@ Engines, in this order: PostgreSQL, MariaDB, Redis, OpenBao, SQL Server, Oracle 
 - OpenBao, 11 rules (`bao.py`, `bao_setup.hcl`, `test_bao.py`), tested on 2026-12-24 against 2.5.0 and 2.7.4 with a restricted token.
 - SQL Server, 13 rules (`mssql.py`, `mssql_setup.sql`, `test_mssql.py`): 12 in `rules/multi`, 1 in `rules/windows`. Tested on 2026-12-24 against 2017, 2022 and 2025 on Linux; the PowerShell commands ran in PowerShell 7 on Linux with a stand-in for `Get-Service`. Still open: a real Windows host, Windows PowerShell 5.1, integrated login, `-J`.
 - Oracle, 14 rules (`oracle.py`, `oracle_setup.sql`, `test_oracle.py`), tested on 2026-12-24 against 26ai Free and 18c XE. Together they cover pass, fail and *Could not check* of every rule: 10G hashes and an unsupported release need 18c, a backup needs the regular image (the slim one has no `rman`). Still open: 19c, a database without containers, TCPS, wallet login.
+- GitLab, 12 rules (`gitlab.py`, `test_gitlab.py`), tested on 2026-12-24 against 19.7.0 Community Edition. Still open: HTTPS with a CA file, an old GitLab release (the release rule failed only through its parameter).
 - `origin/main` with the post-quantum rules is merged in.
 - The `Validate rules` checks pass.
 
@@ -40,6 +41,7 @@ python3 test_redis.py                    # redis:8-alpine
 python3 test_bao.py openbao/openbao:latest    # also 2.5.0
 python3 test_mssql.py mcr.microsoft.com/mssql/server:2022-latest powershell-linux-x64.tar.gz   # also 2017, 2025; amd64, runs under emulation on arm64
 python3 test_oracle.py gvenzl/oracle-free:slim    # also gvenzl/oracle-free:latest and gvenzl/oracle-xe:18-slim (amd64)
+python3 test_gitlab.py gitlab/gitlab-ce:latest      # --reuse keeps the server for the next run
 ```
 
 "coverage gap" lines for version, checksum and TLS rules are expected: each needs another server version, and together the versions cover them.
@@ -62,7 +64,6 @@ python3 test_oracle.py gvenzl/oracle-free:slim    # also gvenzl/oracle-free:late
 
 ## Next
 
-5. **GitLab** (REST API with `curl`, token over stdin): token scopes, sign-up, two-factor enforcement and administrators without it, public visibility, password length, SSH key types, requests to the local network, token expiry. The settings response contains secrets: print only the keys a rule needs.
 6. **SAP HANA** (`hdbsql` with an `hdbuserstore` key, since `-p` would show the password in the process list): check account rights, `SYSTEM` deactivated, password policy, auditing, encryption of data, log and backup, enforced TLS, backup age, broad privileges, internal network interface. There is no test system: say "not tested against a live server" in the descriptions and the documentation.
 7. The inactive login attempts and the column-name scan (see Decisions).
 8. Run all rules through a real LEA agent and server with the rule harness of the LEA repository. So far they ran only in the test runner here.

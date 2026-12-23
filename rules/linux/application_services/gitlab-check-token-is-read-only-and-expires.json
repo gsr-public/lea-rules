@@ -1,0 +1,87 @@
+{
+  "uid": "699140e4-a179-4cac-9cac-8dd27f99885f",
+  "name": "GitLab Check Token Is Read-Only and Expires",
+  "description": "Logs in to the GitLab API with the LEA token and verifies that it cannot change anything and does not live forever: every scope must be read_api, read_user, admin_mode or self_rotate, and an expiry date must be set. GitLab shows its settings only to administrators, so the token belongs to one and can read every project: protect it like an administrator password. Prints scopes and expiry, never the token. Activate this rule first: while it reports Could not check, the other GitLab rules cannot check either. Ships inactive: create the check account first (script and parameters in docs/application-services.md), then activate the rule. Passes with LEA_RULE_no_service when GitLab does not run on the host; reports Could not check when the client program is missing, the login is refused or a right is missing. Limits: one GitLab instance per host. For self-managed GitLab. Connection parameters (type environment; LEA environment variables of the same name on the host or group win over the rule's values): APP_GITLAB_CURL = curl program, name or full path (default curl); APP_GITLAB_URL = base URL without a slash at the end; the name must match the certificate (default https://localhost); APP_GITLAB_CACERT = CA file for the server certificate (default empty); APP_GITLAB_TOKEN_FILE = file that holds the token; used while APP_GITLAB_TOKEN is empty (default empty); APP_GITLAB_TOKEN = personal access token of an administrator with the scope read_api, secret (default empty).",
+  "active": false,
+  "category": "application_services",
+  "severity": "medium",
+  "cycle": 86400,
+  "cmd_info_key": null,
+  "cmd": {
+    "validation": [
+      {
+        "command": "if cat /proc/*/comm 2>/dev/null | grep -qE '^gitlab-workhors'; then\nbin=${APP_GITLAB_CURL:-curl}\nif ! command -v \"$bin\" >/dev/null; then echo \"LEA_RULE_no_access: GitLab client $bin not found\" >&2; exit 0; fi\ntok=\"$APP_GITLAB_TOKEN\"; if [ -z \"$tok\" ] && [ -n \"$APP_GITLAB_TOKEN_FILE\" ]; then tok=$(cat \"$APP_GITLAB_TOKEN_FILE\"); fi\nif [ -z \"$tok\" ]; then echo 'LEA_RULE_no_access: no GitLab token set' >&2; exit 0; fi\nurl=\"${APP_GITLAB_URL:-https://localhost}\"; set -- -q -sS --max-time 30\nif [ -n \"$APP_GITLAB_CACERT\" ]; then set -- \"$@\" --cacert \"$APP_GITLAB_CACERT\"; fi\nget() {\nv=$(printf 'header = \"PRIVATE-TOKEN: %s\"\\n' \"$tok\" | \"$bin\" \"$@\" -K - -w '\\n%{http_code}' \"$url/api/v4/$path\") || exit 1\ncode=$(printf '%s\\n' \"$v\" | tail -n 1); v=$(printf '%s\\n' \"$v\" | sed '$d')\nif [ \"$code\" != 200 ]; then echo \"GitLab answered $code for $path\" >&2; exit 1; fi\n}\nkeys() { printf '%s' \"$v\" | grep -oE \"\\\"($1)\\\":(\\[[^]]*\\]|\\\"[^\\\"]*\\\"|[^,}]*)\" | tr -d '\" ' | sed 's/:/=/'; }\nout=$(path='personal_access_tokens/self'; get \"$@\"\nkeys 'scopes|expires_at|active'\npath='application/settings'; get \"$@\"\necho 'LEA_RULE_query_ok'\n)\nprintf '%s\\n' \"$out\"\ncase \"$out\" in *LEA_RULE_query_ok*) ;; *) echo 'LEA_RULE_no_access: GitLab login or query failed' >&2;; esac\nelif [ -r /proc/1/comm ]; then echo 'LEA_RULE_no_service'; else echo 'LEA_RULE_proc_hidden: /proc/1/comm: Permission denied (hidepid)' >&2; fi",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
+    "expect": [
+      {
+        "system": [
+          "Linux"
+        ],
+        "distribution": [],
+        "re": {
+          "stdout": "(?m)^LEA_RULE_no_service\\r?$|^(?:\\w+=.*\\n)*scopes=[\\s\\S]*^LEA_RULE_query_ok\\r?$"
+        },
+        "not_re": {
+          "stdout": "(?m)^scopes=\\[(?:.*,)?(?!(?:read_api|read_user|admin_mode|self_rotate)[,\\]])[^,\\]]+|^expires_at=null$"
+        },
+        "unknown_re": {
+          "stderr": "Permission denied|Operation not permitted|LEA_RULE_no_access"
+        },
+        "label": "Check token can write or never expires"
+      }
+    ],
+    "_remedy": [],
+    "system": []
+  },
+  "parameters": [
+    {
+      "name": "APP_GITLAB_CURL",
+      "value": "curl",
+      "type": "environment"
+    },
+    {
+      "name": "APP_GITLAB_URL",
+      "value": "https://localhost",
+      "type": "environment"
+    },
+    {
+      "name": "APP_GITLAB_CACERT",
+      "value": "",
+      "type": "environment"
+    },
+    {
+      "name": "APP_GITLAB_TOKEN_FILE",
+      "value": "",
+      "type": "environment"
+    },
+    {
+      "name": "APP_GITLAB_TOKEN",
+      "value": "",
+      "type": "environment",
+      "secret": true
+    }
+  ],
+  "tags": [
+    "std:CIS",
+    "std:CIS_Controls_v8:5.4",
+    "std:CIS_Controls_v8:6.8",
+    "std:NIST_800-53:AC-6",
+    "std:ISO27001:A.8.2",
+    "std:SOC2:CC6.3",
+    "std:CMMC:AC.L2-3.1.5",
+    "std:PCI_DSS_4:7.2.2",
+    "std:NIS2:Art21.2(i)",
+    "std:DORA:Art9",
+    "std:HIPAA:164.312(a)(1)",
+    "std:NIST_CSF_2:PR.AA-05",
+    "cat:application_services",
+    "env:linux",
+    "env:host_level",
+    "risk:medium"
+  ]
+}

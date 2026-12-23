@@ -75,5 +75,17 @@
  "Oracle Database Tablespaces Encrypted at Rest": "52c66841-1647-4675-b22f-89d1fd5cc20d",
  "Oracle Database Backed Up Recently": "13be9336-3b87-4b09-bc81-558774ef84ff",
  "Oracle Database Unused Accounts Locked": "aa082f92-170d-469e-8698-589dc39b73c7",
- "Oracle Database Release Supported": "04cdbe4e-c31e-4990-b583-cf6fdd16bef6"
+ "Oracle Database Release Supported": "04cdbe4e-c31e-4990-b583-cf6fdd16bef6",
+ "GitLab Check Token Is Read-Only and Expires": "699140e4-a179-4cac-9cac-8dd27f99885f",
+ "GitLab Sign-Up Restricted": "da90b203-5306-4791-8387-fc8921a9dc5c",
+ "GitLab Two-Factor Authentication Enforced": "3b55192b-9d11-453b-9c48-5b11c3930c6e",
+ "GitLab Administrators Use Two-Factor Authentication": "6c2bd64a-e369-4cbd-8927-bf1a8d663b2d",
+ "GitLab Administrators Limited to Approved Users": "6aae9d6a-6c3b-4bb3-aa89-11660d85165d",
+ "GitLab Public Visibility Restricted": "2068f207-9677-40ec-a333-fd1b28c9f4b1",
+ "GitLab Minimum Password Length Set": "f944679d-f714-462f-ae01-b95fbbfab313",
+ "GitLab Weak SSH Keys Refused": "528a95b4-ec9e-4d1c-b413-44d65d36b3e1",
+ "GitLab Webhooks Cannot Reach the Local Network": "d0ad2831-5316-4531-9873-b77cb8048bec",
+ "GitLab Access Tokens Expire": "cfed026e-19d9-4c6b-abaf-4fbc5f727912",
+ "GitLab Admin Mode Enabled": "ff64910f-b44d-4652-9e4b-a43b67e102d9",
+ "GitLab Release Supported": "fb4295d9-f089-4f45-9954-4bd001793277"
 }

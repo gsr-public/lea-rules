@@ -269,3 +269,32 @@ The user can read these dictionary views and nothing else. From the root contain
 For a database without containers, create the user as `lea` without the `CONTAINER` clauses, leave out the last statement and set `APP_ORACLE_USER` (not tested).
 
 The rule for password profiles judges this user too, so give it a profile with a lockout and a verify function. sqlplus gets the login over standard input, never as an argument.
+
+## GitLab
+
+For self-managed GitLab. Tested with GitLab 19.7 (Community Edition, HTTP inside the host). The host needs `curl`; Linux packages bring one in `/opt/gitlab/embedded/bin/curl`.
+
+| Parameter | Default | Meaning |
+|---|---|---|
+| `APP_GITLAB_CURL` | `curl` | curl program, name or full path |
+| `APP_GITLAB_URL` | `https://localhost` | Base URL without a slash at the end; the name must match the certificate |
+| `APP_GITLAB_CACERT` | empty | CA file for the server certificate |
+| `APP_GITLAB_TOKEN_FILE` | empty | File that holds the token; used while `APP_GITLAB_TOKEN` is empty |
+| `APP_GITLAB_TOKEN` (secret) | empty | Personal access token of an administrator with the scope `read_api` |
+
+| Rule parameter | Default | Meaning |
+|---|---|---|
+| `GITLAB_ALLOWED_ADMINS` | `root\|lea` | Approved administrators as a regular expression |
+| `GITLAB_2FA_EXCEPTIONS` | `none` | Administrators that may do without two-factor authentication |
+| `GITLAB_MIN_PASSWORD_LENGTH` | `12` | Lowest accepted minimum password length |
+| `GITLAB_MIN_RSA_BITS` | `3072` | Lowest accepted RSA key size for SSH keys |
+| `GITLAB_MIN_RELEASE` | `19.5` | Oldest release that still gets security fixes. **Raise it every month**: GitLab patches the current release and the two before it |
+
+GitLab shows its settings only to administrators, so there is no low-privilege login for these rules:
+
+1. Create a user `lea` as an administrator, with a random password and two-factor authentication.
+2. As this user, create a personal access token with the scope `read_api` and an expiry date. Add the scope `admin_mode` when Admin Mode is on.
+
+**This token can read every project on the server, including private code.** It cannot change anything. Protect it like an administrator password, let it expire, and leave these rules out where that risk is too high. After the expiry date the rules report *Could not check*.
+
+The settings contain secrets of other services. The rules print only the settings they judge, plus user names of administrators and numbers of tokens without an expiry date.
