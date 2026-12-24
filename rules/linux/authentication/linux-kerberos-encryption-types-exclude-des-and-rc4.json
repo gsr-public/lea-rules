@@ -1,7 +1,7 @@
 {
   "uid": "6f9608c3-610e-4eaa-8f61-fe3d7fcde779",
   "name": "Linux Kerberos Encryption Types Exclude DES and RC4",
-  "description": "Ensures the Kerberos client configuration does not enable DES, 3DES or RC4: no allow_weak_crypto, allow_des3 or allow_rc4 set to true, and none of these types in permitted_enctypes, default_tkt_enctypes or default_tgs_enctypes. These ciphers are broken today and are part of the algorithms to retire before a post-quantum migration. Entries that remove a type (-rc4) are ignored. Reads /etc/krb5.conf and /etc/krb5.conf.d; other included files are not read. Passes with LEA_RULE_no_krb5_conf when the host has no /etc/krb5.conf.",
+  "description": "Ensures the Kerberos client configuration does not enable DES, 3DES or RC4: no allow_weak_crypto, allow_des3 or allow_rc4 set to true, and none of these types in permitted_enctypes, default_tkt_enctypes or default_tgs_enctypes. These ciphers are broken today and are part of the algorithms to retire before a post-quantum migration. Entries that remove a type (-rc4) are ignored. Reads /etc/krb5.conf and every file it includes with include and includedir, which on RHEL covers the types the system crypto policy permits. An unreadable file reports Could not check. Also records whether the host has a keytab and the PKINIT plugin; the keytab itself is not read. Settings an application makes itself (KRB5_CONFIG) are not seen. Passes with LEA_RULE_no_krb5_conf when the host has no /etc/krb5.conf.",
   "active": true,
   "category": "authentication",
   "cycle": 3600,
@@ -9,11 +9,12 @@
   "cmd": {
     "validation": [
       {
-        "command": "if [ -e /etc/krb5.conf ]; then cat /etc/krb5.conf /etc/krb5.conf.d/*; else echo 'LEA_RULE_no_krb5_conf'; fi",
+        "command": "export LC_ALL=C; if [ -e /etc/krb5.conf ]; then echo '## krb5'; seen=' '; inc='s/^[[:space:]]*include[[:space:]]+([^[:space:]]+).*/\\1/p; s/^[[:space:]]*includedir[[:space:]]+([^[:space:]]+).*/\\1\\/*/p'; show() { sed 's/^##*/#/' \"$1\"; }; walk() { k=$1; todo=$2; while [ -n \"$todo\" ]; do set -- $todo; [ $# -gt 0 ] || break; f=$1; shift; todo=\"$*\"; case \"$seen\" in *\" $f \"*) continue;; esac; seen=\"$seen$f \"; d=${f%/*}; if [ ! -e \"$f\" ]; then p=$d; while [ -n \"$p\" ] && [ ! -e \"$p\" ]; do p=${p%/*}; done; { [ -r \"${p:-/}\" ] && [ -x \"${p:-/}\" ]; } || echo \"${p:-/}: Permission denied\" >&2; continue; fi; echo \"LEA_FILE $f\"; o=$(show \"$f\"); printf '%s\\n' \"$o\"; for i in $(set -f; printf '%s\\n' \"$o\" | sed -nE \"$inc\" | tr -d '\"'); do case \"$i\" in /*) todo=\"$todo $i\";; *) todo=\"$todo $d/$i\";; esac; done; done; }; walk krb5 /etc/krb5.conf; echo '## kerberos'; [ -s /etc/krb5.keytab ] && echo 'keytab=present'; for f in /usr/lib*/krb5/plugins/preauth/pkinit.so /usr/lib/*/krb5/plugins/preauth/pkinit.so; do [ -f \"$f\" ] && echo \"pkinit_plugin=$f\"; done; echo 'LEA_RULE_end'; else echo 'LEA_RULE_no_krb5_conf'; echo 'LEA_RULE_end'; fi",
         "system": [
           "Linux"
         ],
-        "distribution": []
+        "distribution": [],
+        "format_function": "kerberos"
       }
     ],
     "expect": [
@@ -23,7 +24,8 @@
         ],
         "distribution": [],
         "re": {
-          "stdout": "\\S"
+          "stdout": "(?m)^LEA_RULE_end",
+          "stderr": "\\A(?![\\s\\S]*(?:Permission denied|Operation not permitted))"
         },
         "not_re": {
           "stdout": "(?mi)^[ \\t]*allow_(?:weak_crypto|des3|rc4)[ \\t]*=[ \\t]*(?:true|yes|y|t|on|1)\\b"
@@ -39,7 +41,8 @@
         ],
         "distribution": [],
         "re": {
-          "stdout": "\\S"
+          "stdout": "(?m)^LEA_RULE_end",
+          "stderr": "\\A(?![\\s\\S]*(?:Permission denied|Operation not permitted))"
         },
         "not_re": {
           "stdout": "(?mi)^[ \\t]*(?:permitted_enctypes|default_tkt_enctypes|default_tgs_enctypes)[ \\t]*=[^\\n]*(?<![\\w-])(?:des|des3|rc4|arcfour)(?![a-z0-9])"
@@ -73,6 +76,8 @@
     "std:NIST_CSF_2:PR.DS-02",
     "std:NIST_PQC:transition",
     "std:NCSC:PQC_readiness",
+    "std:BOI_202501:7",
+    "std:OMB_PQC:M-23-02",
     "std:BIS:QuantumRoadmap",
     "cat:authentication",
     "env:linux",

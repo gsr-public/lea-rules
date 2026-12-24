@@ -113,3 +113,6 @@ jobs:
               print(line)
           print(f"{len(files)} framework profiles checked, {len(errors)} problems")
           sys.exit(1 if errors else 0)
+
+      - name: Test the cryptography rules on sample output
+        run: python3 tests/crypto/test_rules.py

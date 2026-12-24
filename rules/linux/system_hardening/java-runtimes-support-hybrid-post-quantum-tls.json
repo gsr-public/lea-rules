@@ -1,7 +1,7 @@
 {
   "uid": "389ef5f8-a5b0-4cd3-98c4-6bab87f15419",
   "name": "Java Runtimes Support Hybrid Post-Quantum TLS",
-  "description": "Finds Java runtimes under /usr/lib/jvm, /opt, /usr/local and /srv and checks that each is version 27 or later, the first that offers X25519MLKEM768 in TLS by default (JEP 527). Java brings its own TLS, so the system OpenSSL does not matter to it. Reads the JAVA_VERSION line of each runtime's release file. A vendor that ports hybrid TLS back to an older release is still reported, and an application can turn it off with jdk.tls.namedGroups. Hosts without Java pass. Runs once a day. A readiness indicator with severity informative: a failure shows a post-quantum migration gap, not a vulnerability.",
+  "description": "Finds Java runtimes under /usr/lib/jvm, /opt, /usr/local and /srv and checks that each is version 27 or later, the first that offers X25519MLKEM768 in TLS by default (JEP 527). Java brings its own TLS, so the system OpenSSL does not matter to it. Reads the JAVA_VERSION line of each runtime's release file and names the package that owns it. A vendor that ports hybrid TLS back to an older release is still reported, and an application can turn it off with jdk.tls.namedGroups. Hosts without Java pass. Runs once a day. A readiness indicator with severity informative: a failure shows a post-quantum migration gap, not a vulnerability. When something could not be read, the result is Could not check, unless a problem was found in what could be read.",
   "active": true,
   "category": "system_hardening",
   "severity": "informative",
@@ -10,7 +10,7 @@
   "cmd": {
     "validation": [
       {
-        "command": "for d in /usr/lib/jvm /opt /usr/local /srv; do [ -d \"$d\" ] && find \"$d\" -xdev -maxdepth 8 -type f -path '*/bin/java' -print; done | sort -u | while IFS= read -r f; do r=${f%/bin/java}; r=${r%/jre}/release; [ -f \"$r\" ] || r=${f%/bin/java}/release; if [ -f \"$r\" ]; then echo \"$f $(sed -n 's/^\\(JAVA_VERSION=\"[0-9A-Za-z._+-]*\"\\).*/\\1/p' \"$r\")\"; else echo \"$f JAVA_VERSION=not_found\"; fi; done; echo 'LEA_RULE_end'",
+        "command": "export LC_ALL=C; owner() { o=; if command -v rpm >/dev/null; then o=$(rpm -qf --qf '%{NAME}\\n' \"$1\" 2>/dev/null | head -n 1); elif command -v dpkg-query >/dev/null; then o=$(dpkg-query -S \"$1\" 2>/dev/null | sed -n '1s/[:,].*//p'); fi; case \"$o\" in ''|*' '*) o=-;; esac; printf '%s' \"$o\"; }; exec 3>&1; e=$({ for d in /usr/lib/jvm /opt /usr/local /srv; do [ -d \"$d\" ] && find \"$d\" -xdev -maxdepth 8 -type f -path '*/bin/java' -print; done | sort -u | while IFS= read -r f; do r=${f%/bin/java}; r=${r%/jre}/release; [ -f \"$r\" ] || r=${f%/bin/java}/release; if [ -f \"$r\" ]; then echo \"$f $(sed -n 's/^\\(JAVA_VERSION=\"[0-9A-Za-z._+-]*\"\\).*/\\1/p' \"$r\")\"; else echo \"$f JAVA_VERSION=not_found\"; fi; echo \"PACKAGE $(owner \"$f\") $f\"; done; } 2>&1 >&3); [ -n \"$e\" ] && printf '%s\\n' \"$e\" >&2; case \"$e\" in *'Permission denied'*|*'Operation not permitted'*) ;; *) echo 'LEA_RULE_end';; esac",
         "timeout": 120,
         "system": [
           "Linux"
@@ -25,7 +25,8 @@
         ],
         "distribution": [],
         "re": {
-          "stdout": "(?m)^LEA_RULE_end"
+          "stdout": "(?m)^LEA_RULE_end",
+          "stderr": "\\A(?![\\s\\S]*(?:Permission denied|Operation not permitted))"
         },
         "not_re": {
           "stdout": "(?m)^/[^\\n]* JAVA_VERSION=\"(?:\\d|1\\d|2[0-6])(?:[^0-9]|$)"
@@ -56,6 +57,9 @@
     "std:NIST_PQC:FIPS-203",
     "std:NIST_PQC:transition",
     "std:NCSC:PQC_readiness",
+    "std:BOI_202501:7",
+    "std:OMB_PQC:M-23-02",
+    "std:OMB_PQC:M-26-15",
     "std:BIS:QuantumRoadmap",
     "cat:system_hardening",
     "env:linux",

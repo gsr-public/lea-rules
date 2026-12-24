@@ -1,0 +1,12 @@
+{
+  "id": "OMB_PQC",
+  "display_name": "OMB Memoranda on Migrating to Post-Quantum Cryptography",
+  "short_label": "OMB PQC",
+  "authority": "U.S. Office of Management and Budget",
+  "region": "United States",
+  "url": "https://bidenwhitehouse.archives.gov/wp-content/uploads/2022/11/M-23-02-M-Memo-on-Migrating-to-Post-Quantum-Cryptography.pdf",
+  "description": "Selected automated technical checks associated with the cryptographic inventory and migration OMB memoranda M-23-02 and M-26-15 describe.",
+  "report_title": "OMB Post-Quantum Migration Evidence",
+  "legal_context": "OMB memorandum M-23-02 directs U.S. federal agencies to inventory their quantum-vulnerable cryptography, and M-26-15 covers the execution of the migration. Suppliers to federal agencies can expect the same questions.",
+  "control_label": "Memorandum"
+}

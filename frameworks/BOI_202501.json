@@ -1,0 +1,12 @@
+{
+  "id": "BOI_202501",
+  "display_name": "Bank of Israel Letter 202501, Preparing for Quantum Computing Cyber Risks",
+  "short_label": "Bank of Israel PQC",
+  "authority": "Bank of Israel, Banking Supervision Department",
+  "region": "Israel",
+  "url": "https://boi.org.il/media/sm4f1ssu/202501en.pdf",
+  "description": "Selected automated technical checks associated with the cryptographic inventory the Bank of Israel asks banks to keep.",
+  "report_title": "Bank of Israel Cryptographic Inventory Evidence",
+  "legal_context": "The Bank of Israel's Banking Supervision Department addressed letter 202501 to the banking corporations it supervises. It asks them to prepare for the risks quantum computing poses to cryptography, which includes mapping the encryption they use.",
+  "control_label": "Section"
+}

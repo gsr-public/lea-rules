@@ -86,6 +86,8 @@
     "std:NIST_CSF_2:PR.IR-01",
     "std:NIST_PQC:transition",
     "std:NCSC:PQC_readiness",
+    "std:BOI_202501:7",
+    "std:OMB_PQC:M-23-02",
     "std:BIS:QuantumRoadmap",
     "cat:access_control",
     "env:linux",

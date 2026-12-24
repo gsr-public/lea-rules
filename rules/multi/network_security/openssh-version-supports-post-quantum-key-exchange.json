@@ -71,6 +71,8 @@
     "std:NIST_CSF_2:PR.DS-02",
     "std:NIST_PQC:transition",
     "std:NCSC:PQC_readiness",
+    "std:BOI_202501:7",
+    "std:OMB_PQC:M-23-02",
     "std:BIS:QuantumRoadmap",
     "cat:network_security",
     "env:linux",

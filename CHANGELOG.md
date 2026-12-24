@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-1027 rules. Adds the category `application_services`: rules that log in to databases and other services and query the policy they enforce. Extends the post-quantum readiness pack and adds inventory rules, among them the trusted root CAs of each host.
+1030 rules. Adds the category `application_services`: rules that log in to databases and other services and query the policy they enforce. Extends the post-quantum readiness pack and adds inventory rules, among them the trusted root CAs of each host.
 
 ### Added
 
@@ -20,6 +20,13 @@
 - Java Runtimes Support Hybrid Post-Quantum TLS and Running Programs Use TLS Libraries with ML-KEM (Linux).
 - SSH Match Blocks Do Not Re-enable Password or Root Login (Linux, macOS).
 - The rule schema accepts an empty `expect` list, for inventory rules.
+- Linux Mounted Volumes and Swap Encrypted: follows the whole device chain of every mounted volume and swap area and gives plaintext volumes of virtual machines their own label. Needs an LEA release that reads its output (`format_function` `volume_encryption`); earlier releases report Could not check.
+- Linux Cryptographic Inventory also collects the hashed machine ID, CPU level, virtual or physical platform, primary IP address (parameter `INVENTORY_IP`), the OpenSSL configuration with its includes, GnuTLS and NSS groups and TPM details older kernels have. Newer LEA releases add their reading of it below the raw output.
+- `tests/crypto`: sample output for pass, fail and Could not check, and a run of the real commands in UBI 8, 9 and 10 containers.
+- SSH Server Offers Hybrid Post-Quantum Key Exchange (Linux): reads the offer the running SSH server sends before login, on every port it listens on, with the host keys it presents. Separates sntrup761 from ML-KEM. No root needed.
+- SSH Server Effective Settings Refuse Password and Root Login (Linux): `sshd -T` through an opt-in sudo parameter, and Match blocks from the configuration files.
+- Opt-in sudo parameters, all `no` by default and each with one fixed read-only command in the description: `CRYPTTAB_SUDO`, `IKE_SUDO`, `INVENTORY_TPM_SUDO`, `SSH_MATCH_SUDO`, `SSH_SETTINGS_SUDO`, `TLS_PROCESS_SUDO`, `VOLUMES_SUDO` and `WIREGUARD_SUDO`.
+- Framework profiles and tags for Bank of Israel letter 202501 (`std:BOI_202501`) and the OMB memoranda M-23-02 and M-26-15 (`std:OMB_PQC`) on the Linux cryptography rules. `std:PCI_DSS_4:12.3.3` and `std:DORA:Art9` added to the cryptographic inventory rules.
 - None of the new rules has a remedy: changing key exchange settings can lock out older clients.
 
 ### Changed
@@ -28,11 +35,24 @@
 - SSH Server Post-Quantum Key Exchange Not Removed (Linux) also reads the system crypto policy and tests the first KexAlgorithms line, the one sshd uses. RHEL 8 and 9 hosts on the DEFAULT policy now fail: their policy offers classical key exchange only.
 - `std:NIST_PQC:transition` added to SSH DSA Host Key Absent, SSH Weak Ciphers Not Enabled, SSH Weak MAC Algorithms Not Enabled, Kernel FIPS Mode Enabled and Windows Kerberos Encryption Types Exclude DES and RC4.
 
+- Rules with a `format_function` (certificates, trust store, Secure Boot keys, TLS services, SSH, encrypted volumes, programs, IKE, OpenVPN, WireGuard) are judged by newer LEA releases from the values read out of the raw output. Earlier releases report Could not check for them, not a pass.
+- Local TLS Services Negotiate Hybrid Post-Quantum Key Exchange no longer needs OpenSSL 3.5 on the host. It also tests SMTP, IMAP, POP3, FTP, PostgreSQL, MySQL and LDAP, static RSA and finite-field Diffie-Hellman.
+- Bundled OpenSSL Copies Provide ML-KEM is now Bundled OpenSSL, Node.js and Go Programs Provide ML-KEM: programs with an OpenSSL older than 3.5 built in, such as Node.js 20, and Go programs built before Go 1.24 fail.
+- IPsec IKE Proposals Include ML-KEM judges every connection by itself. One classical connection now fails even when another one offers ML-KEM, and so do connections that use the built-in or system policy defaults, which have no ML-KEM. A strongSwan daemon without connections in its files changes from fail to Could not check.
+- OpenVPN TLS Groups Include ML-KEM: configurations without `tls-groups` change from fail to pass where OpenVPN runs with OpenSSL 3.5 or later and the system policy keeps its hybrid defaults (RHEL 10). TLS 1.2 as the maximum, static key mode, and one classical configuration among several now fail.
+- WireGuard Peers Use a Preshared Key sends only interface names and two counts. It sent peer public keys, endpoints and allowed addresses before.
+- Linux Kerberos Encryption Types Exclude DES and RC4 follows every `include` and `includedir`.
+- Linux Encrypted Volumes Configured (crypttab): the suggested sudo rule had no effect, because the command never used sudo. It works with `CRYPTTAB_SUDO` set to `yes`. The default result is the same.
+
 ### Fixed
 
 - `std:NIST_PQC:FIPS-203`, `FIPS-204` and `FIPS-205` removed from rules that do not test for these algorithms: OpenSSL 1.1.1 or 3.x Crypto Baseline, OpenSSL System Minimum Protocol TLS 1.2 or Higher, Windows TLS 1.2 Server Protocol Not Disabled, and the two SSH key exchange rules, which also accept sntrup761.
+- **Check hosts where you enabled the remedy of System Crypto Policy Not LEGACY.** In v1.9.2 and earlier the check always failed on RHEL-family 8, 9 and 10 and Fedora, so the remedy, once enabled or run by hand, set the DEFAULT policy even on hosts with FUTURE, FIPS or a custom policy. The remedy now changes nothing unless the policy is LEGACY.
 - System Crypto Policy Not LEGACY and System Crypto Policy FUTURE or FIPS read `/etc/crypto-policies/state/CURRENT`, which does not exist on RHEL-family 8, 9 and 10 or Fedora, and always failed there. They read `state/current` now.
 - OpenSSL System Minimum Protocol TLS 1.2 or Higher did not recognize `TLS.MinProtocol`, the form the RHEL-family crypto policy uses, and failed on hosts with a correct setting.
+- GnuTLS Legacy Protocols Disabled read `/etc/gnutls/config`, which RHEL-family systems do not have, and always failed there. It reads the crypto policy there now, so results change from fail to pass on hosts whose policy turns SSL 3.0, TLS 1.0 and TLS 1.1 off.
+- Not in a release before, corrected during development: SSH Match Blocks, TLS Certificates, Bundled OpenSSL Copies, Java Runtimes, Running Programs and Encrypted Volumes Use AES-256 passed when a file or folder could not be read. They report Could not check now. So do IPsec, OpenVPN, WireGuard and Kerberos.
+- SSH Server Post-Quantum Key Exchange Not Removed (Linux), OpenSSL System Minimum Protocol TLS 1.2 or Higher and OpenSSL Configuration Keeps Hybrid Post-Quantum Groups passed when one of several files could not be read. They report Could not check now.
 - MAPPINGS.md regenerated; it lacked rules added in earlier releases.
 
 ## v1.9.2 - 2026-12-19

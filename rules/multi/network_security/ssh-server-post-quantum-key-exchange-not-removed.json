@@ -31,7 +31,8 @@
         ],
         "distribution": [],
         "re": {
-          "stdout": "\\S"
+          "stdout": "\\S",
+          "stderr": "\\A(?![\\s\\S]*(?:Permission denied|Operation not permitted))"
         },
         "not_re": {
           "stdout": "(?i)\\A(?:(?![ \\t]*(?:KexAlgorithms[ \\t]|CRYPTO_POLICY=[^\\n]*-oKexAlgorithms=))[^\\n]*\\n)*[ \\t]*(?:KexAlgorithms[ \\t]+|CRYPTO_POLICY=[^\\n]*?-oKexAlgorithms=)(?![+^-])(?![^\\s']*(?:sntrup761x25519|mlkem768x25519|mlkem768nistp256|mlkem1024nistp384))\\S"
@@ -62,6 +63,9 @@
           "Linux"
         ],
         "distribution": [],
+        "re": {
+          "stderr": "\\A(?![\\s\\S]*(?:Permission denied|Operation not permitted))"
+        },
         "not_re": {
           "stdout": "(?mi)^[ \\t]*KexAlgorithms[ \\t]+-[^\\n]*(?:sntrup761x25519|mlkem768x25519)"
         },
@@ -110,6 +114,8 @@
     "std:NIST_CSF_2:PR.IR-01",
     "std:NIST_PQC:transition",
     "std:NCSC:PQC_readiness",
+    "std:BOI_202501:7",
+    "std:OMB_PQC:M-23-02",
     "std:BIS:QuantumRoadmap",
     "cat:network_security",
     "env:linux",

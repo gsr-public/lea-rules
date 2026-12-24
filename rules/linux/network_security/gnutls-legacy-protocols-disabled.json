@@ -1,7 +1,7 @@
 {
   "uid": "08a4ecbb-ac4f-42cf-8725-5e0075d0e48c",
   "name": "GnuTLS Legacy Protocols Disabled",
-  "description": "Ensures the GnuTLS system priority configuration excludes legacy protocols SSL 3.0, TLS 1.0, and TLS 1.1, aligning system services using GnuTLS with quantum-resilient protocol baselines.",
+  "description": "Ensures the GnuTLS system configuration excludes the legacy protocols SSL 3.0, TLS 1.0 and TLS 1.1. Reads the file GnuTLS uses: the crypto policy (/etc/crypto-policies/back-ends/gnutls.config) on RHEL-family systems, /etc/gnutls/config elsewhere. In the allowlist form of RHEL 9 and 10 a protocol is off unless the file enables it; otherwise the priority string must remove it.",
   "active": true,
   "category": "network_security",
   "cycle": 3600,
@@ -9,7 +9,7 @@
   "cmd": {
     "validation": [
       {
-        "command": "cat /etc/gnutls/config",
+        "command": "if [ -e /etc/crypto-policies/back-ends/gnutls.config ]; then cat /etc/crypto-policies/back-ends/gnutls.config; else cat /etc/gnutls/config; fi",
         "system": [
           "Linux"
         ],
@@ -23,7 +23,8 @@
         ],
         "distribution": [],
         "re": {
-          "stdout": "(?m)^\\s*(?!#)system_priority\\s*=.*-VERS-SSL3\\.0.*$"
+          "stdout": "(?m)^\\s*(?!#)(?:system_priority|SYSTEM)\\s*=.*-VERS-SSL3\\.0(?![0-9]).*$|\\A(?=(?:[^\\n]*\\n)*?[ \\t]*override-mode[ \\t]*=[ \\t]*allowlist\\b)(?=(?:[^\\n]*\\n)*?[ \\t]*enabled-version[ \\t]*=)(?!(?:[^\\n]*\\n)*?[ \\t]*enabled-version[ \\t]*=[ \\t]*SSL3\\.0[ \\t]*$)",
+          "stderr": "\\A(?![\\s\\S]*(?:Permission denied|Operation not permitted))"
         },
         "unknown_re": {
           "stderr": "Permission denied|Operation not permitted"
@@ -36,7 +37,8 @@
         ],
         "distribution": [],
         "re": {
-          "stdout": "(?m)^\\s*(?!#)system_priority\\s*=.*-VERS-TLS1\\.0.*$"
+          "stdout": "(?m)^\\s*(?!#)(?:system_priority|SYSTEM)\\s*=.*-VERS-TLS1\\.0(?![0-9]).*$|\\A(?=(?:[^\\n]*\\n)*?[ \\t]*override-mode[ \\t]*=[ \\t]*allowlist\\b)(?=(?:[^\\n]*\\n)*?[ \\t]*enabled-version[ \\t]*=)(?!(?:[^\\n]*\\n)*?[ \\t]*enabled-version[ \\t]*=[ \\t]*TLS1\\.0[ \\t]*$)",
+          "stderr": "\\A(?![\\s\\S]*(?:Permission denied|Operation not permitted))"
         },
         "unknown_re": {
           "stderr": "Permission denied|Operation not permitted"
@@ -49,7 +51,8 @@
         ],
         "distribution": [],
         "re": {
-          "stdout": "(?m)^\\s*(?!#)system_priority\\s*=.*-VERS-TLS1\\.1.*$"
+          "stdout": "(?m)^\\s*(?!#)(?:system_priority|SYSTEM)\\s*=.*-VERS-TLS1\\.1(?![0-9]).*$|\\A(?=(?:[^\\n]*\\n)*?[ \\t]*override-mode[ \\t]*=[ \\t]*allowlist\\b)(?=(?:[^\\n]*\\n)*?[ \\t]*enabled-version[ \\t]*=)(?!(?:[^\\n]*\\n)*?[ \\t]*enabled-version[ \\t]*=[ \\t]*TLS1\\.1[ \\t]*$)",
+          "stderr": "\\A(?![\\s\\S]*(?:Permission denied|Operation not permitted))"
         },
         "unknown_re": {
           "stderr": "Permission denied|Operation not permitted"

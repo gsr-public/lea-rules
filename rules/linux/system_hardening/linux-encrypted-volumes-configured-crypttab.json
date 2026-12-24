@@ -4,7 +4,7 @@
   "former_names": [
     "Disk Encryption Enabled (Linux)"
   ],
-  "description": "Checks if the system is configured with at least one encrypted disk/partition (presence of entries in /etc/crypttab). /etc/crypttab is mode 0600 on RHEL-family systems.\nRequired sudo rule: allow user lea to run ONLY this exact command without a password: lea ALL=(root) NOPASSWD: /bin/cat /etc/crypttab",
+  "description": "Checks if the system is configured with at least one encrypted disk/partition (presence of entries in /etc/crypttab). The entries name devices, key file paths and options, never a key. Whether each mounted volume is really encrypted is checked by Linux Mounted Volumes and Swap Encrypted.\nPrivilege: /etc/crypttab is mode 0600 on RHEL-family systems. Parameter CRYPTTAB_SUDO: no (default) reads the file as the agent user, so those hosts report Could not check; yes reads it through sudo -n. Any other value counts as no.\nRequired sudo rule (only with CRYPTTAB_SUDO set to yes): allow user lea to run ONLY this exact command without a password: lea ALL=(root) NOPASSWD: /bin/cat /etc/crypttab",
   "active": true,
   "category": "system_hardening",
   "cycle": 3600,
@@ -12,7 +12,7 @@
   "cmd": {
     "validation": [
       {
-        "command": "cat /etc/crypttab",
+        "command": "case '%CRYPTTAB_SUDO%' in yes) sudo -n /bin/cat /etc/crypttab;; *) cat /etc/crypttab;; esac",
         "system": [
           "Linux"
         ],
@@ -29,7 +29,7 @@
           "stdout": "(?m)^(?!#)\\S+"
         },
         "unknown_re": {
-          "stderr": "Permission denied|Operation not permitted"
+          "stderr": "Permission denied|Operation not permitted|sudo:"
         },
         "label": "No encrypted volumes configured"
       }
@@ -37,7 +37,13 @@
     "_remedy": [],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "CRYPTTAB_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:CIS",
     "std:CIS_Controls_v8:3.6",

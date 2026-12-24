@@ -1,7 +1,7 @@
 {
   "uid": "c748152c-6c91-4727-a2e5-992b6115ad93",
   "name": "Linux Programs Using Cryptographic Libraries",
-  "description": "Lists which running programs have loaded a cryptographic library (OpenSSL, GnuTLS, NSS, libgcrypt, mbed TLS, wolfSSL, libsodium), with the library file, the number of processes, the package that owns the program, and whether it runs on the host or in a container. It shows what a library update affects and what must restart, and gives later forensic work a record of which program used which library on a given day; '(deleted)' marks a library that was replaced while in use. The rule has no expect block: LEA stores the output with the host as information and gives no pass or fail. Sends paths and package names, no command lines. Runs once a day.\nPrivilege: only an agent running as root sees the programs of other users.",
+  "description": "Lists which running programs have loaded a cryptographic library (OpenSSL, GnuTLS, NSS, libgcrypt, mbed TLS, wolfSSL, libsodium), with the library file, the number of processes, the package that owns the program, and whether it runs on the host or in a container. It shows what a library update affects and what must restart, and gives later forensic work a record of which program used which library on a given day; '(deleted)' marks a library that was replaced while in use. LEA adds the number of programs and processes per library. The rule passes when the list is complete; it does not judge what it lists. Sends paths and package names, no command lines. Runs once a day.\nPrivilege: only an agent running as root sees the programs of other users. LEA does not ask for that: as a normal user the rule lists the agent's own programs and reports Could not check.",
   "active": true,
   "category": "inventory",
   "severity": "informative",
@@ -10,15 +10,31 @@
   "cmd": {
     "validation": [
       {
-        "command": "if [ \"$(id -u)\" -ne 0 ]; then echo 'LEA_RULE_partial: programs of other users: Permission denied' >&2; fi; for p in /proc/[0-9]*; do e=$(readlink \"$p/exe\") || continue; w=container; [ \"$p/ns/mnt\" -ef /proc/1/ns/mnt ] && w=host; awk -v w=\"$w\" -v e=\"$e\" '$6 ~ /\\/lib(ssl|crypto|gnutls|nss3|gcrypt|mbedtls|mbedcrypto|wolfssl|sodium)[^\\/]*\\.so/ { l = $6; if ($7 != \"\") l = l \" \" $7; if (!s[l]++) print w \"\\t\" e \"\\t\" l }' \"$p/maps\"; done | sort | uniq -c | while read -r n w r; do e=$(printf '%s' \"$r\" | cut -f1); l=$(printf '%s' \"$r\" | cut -f2); o=-; if [ \"$w\" = host ] && [ \"$e\" != \"$last\" ]; then if command -v dpkg-query >/dev/null; then own=$(dpkg-query -S \"$e\" 2>&1 | sed -n 's/^\\([^ :]*\\).*: \\/.*/\\1/p' | head -n 1); elif command -v rpm >/dev/null; then own=$(rpm -qf --qf '%{NAME}\\n' \"$e\" 2>&1 | grep -v ' ' | head -n 1); fi; last=$e; fi; [ \"$w\" = host ] && o=${own:--}; echo \"PROGRAM $e library=$l processes=$n where=$w package=$o\"; done; echo 'LEA_RULE_end'",
+        "command": "echo '## programs'; if [ \"$(id -u)\" -ne 0 ]; then echo 'PARTIAL programs of other users'; echo 'LEA_RULE_partial: programs of other users: Permission denied' >&2; fi; for p in /proc/[0-9]*; do e=$(readlink \"$p/exe\") || continue; w=container; { [ \"$p/ns/mnt\" -ef /proc/1/ns/mnt ] || [ \"$p/root/usr/lib\" -ef /usr/lib ] || [ \"$p/exe\" -ef \"$e\" ]; } && w=host; awk -v w=\"$w\" -v e=\"$e\" '$6 ~ /\\/lib(ssl|crypto|gnutls|nss3|gcrypt|mbedtls|mbedcrypto|wolfssl|sodium)[^\\/]*\\.so/ { l = $6; if ($7 != \"\") l = l \" \" $7; if (!s[l]++) print w \"\\t\" e \"\\t\" l }' \"$p/maps\"; done | sort | uniq -c | while read -r n w r; do e=$(printf '%s' \"$r\" | cut -f1); l=$(printf '%s' \"$r\" | cut -f2); o=-; if [ \"$w\" = host ] && [ \"$e\" != \"$last\" ]; then if command -v dpkg-query >/dev/null; then own=$(dpkg-query -S \"$e\" 2>&1 | sed -n 's/^\\([^ :]*\\).*: \\/.*/\\1/p' | head -n 1); elif command -v rpm >/dev/null; then own=$(rpm -qf --qf '%{NAME}\\n' \"$e\" 2>&1 | grep -v ' ' | head -n 1); fi; last=$e; fi; [ \"$w\" = host ] && o=${own:--}; echo \"PROGRAM $e library=$l processes=$n where=$w package=$o\"; done; echo 'LEA_RULE_end'",
         "timeout": 180,
         "system": [
           "Linux"
         ],
-        "distribution": []
+        "distribution": [],
+        "format_function": "crypto_programs"
       }
     ],
-    "expect": [],
+    "expect": [
+      {
+        "system": [
+          "Linux"
+        ],
+        "distribution": [],
+        "re": {
+          "stdout": "(?m)\\A(?![\\s\\S]*^PARTIAL )[\\s\\S]*^LEA_RULE_end"
+        },
+        "unknown_re": {
+          "stderr": "Permission denied|Operation not permitted",
+          "stdout": "(?m)^PARTIAL [^\\n]*"
+        },
+        "label": "Program list incomplete"
+      }
+    ],
     "_remedy": [],
     "system": []
   },
@@ -26,6 +42,10 @@
   "tags": [
     "std:NIST_PQC:transition",
     "std:NCSC:PQC_readiness",
+    "std:PCI_DSS_4:12.3.3",
+    "std:DORA:Art9",
+    "std:BOI_202501:7",
+    "std:OMB_PQC:M-23-02",
     "std:BIS:QuantumRoadmap",
     "cat:inventory",
     "env:linux",

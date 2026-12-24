@@ -1,7 +1,7 @@
 {
   "uid": "a863627a-08d1-413d-9937-aae862afb1a4",
   "name": "WireGuard Peers Use a Preshared Key",
-  "description": "Checks that every WireGuard peer has a preshared key. WireGuard's key exchange is Curve25519 only and has no post-quantum mode; the optional symmetric preshared key is the documented protection against later decryption by a quantum computer. Runs wg show, which prints '(hidden)' in place of private and preshared keys; public keys, endpoints and allowed IPs are part of the output. Hosts without the wg tool pass with LEA_RULE_no_wireguard. A readiness indicator with severity informative: a failure shows a post-quantum migration gap, not a vulnerability.\nRequired sudo rule: allow user lea to run ONLY this exact command without a password: lea ALL=(root) NOPASSWD: /usr/bin/wg show",
+  "description": "Checks that every WireGuard peer has a preshared key. WireGuard's key exchange is Curve25519 only and has no post-quantum mode; the optional symmetric preshared key is the documented protection against later decryption by a quantum computer. Finds the interfaces of the kernel module in /sys and counts the peers, and the peers with a preshared key, of each one from 'wg show', which prints '(hidden)' in place of keys. Only the interface name and the two counts leave the host: public keys, endpoints and allowed IPs do not. Tunnels that are configured but not up, and userspace implementations, are not seen. Hosts without a WireGuard interface pass with LEA_RULE_no_wireguard. A readiness indicator with severity informative: a failure shows a post-quantum migration gap, not a vulnerability. Parameter WIREGUARD_SUDO: no (default) runs wg as the agent user, which the kernel refuses, so hosts with an interface report Could not check; yes runs it through sudo -n. Any other value counts as no. Needs an LEA release that reads this output; earlier releases report Could not check.\nRequired sudo rule (only with WIREGUARD_SUDO set to yes): allow user lea to run ONLY this exact command without a password: lea ALL=(root) NOPASSWD: /usr/bin/wg show",
   "active": true,
   "category": "network_security",
   "severity": "informative",
@@ -10,11 +10,12 @@
   "cmd": {
     "validation": [
       {
-        "command": "if command -v wg >/dev/null; then wg show && echo 'LEA_RULE_end'; else echo 'LEA_RULE_no_wireguard'; fi",
+        "command": "export LC_ALL=C; echo '## interfaces'; n=0; for u in /sys/class/net/*/uevent; do [ -e \"$u\" ] && grep -q '^DEVTYPE=wireguard$' \"$u\" && n=1 && u=${u%/uevent} && echo \"interface=${u##*/}\"; done; if [ \"$n\" = 0 ]; then echo 'LEA_RULE_no_wireguard'; else echo '## peers'; case '%WIREGUARD_SUDO%' in yes) s='sudo -n';; *) s=;; esac; $s /usr/bin/wg show | awk 'function put() { if (i != \"\") print \"wireguard=\" i \" peers=\" p + 0 \" preshared=\" k + 0 } /^interface: /{ put(); i = $2; p = k = 0 } /^peer: /{ p++ } /^[ \\t]+preshared key: /{ k++ } END { put() }'; fi; echo 'LEA_RULE_end'",
         "system": [
           "Linux"
         ],
-        "distribution": []
+        "distribution": [],
+        "format_function": "wireguard"
       }
     ],
     "expect": [
@@ -24,13 +25,15 @@
         ],
         "distribution": [],
         "re": {
-          "stdout": "(?m)^LEA_RULE_(?:end|no_wireguard)"
+          "stdout": "(?m)^LEA_PARSED wireguard complete=yes interfaces=\\d+ undetermined=0$",
+          "stderr": "\\A(?![\\s\\S]*(?:\\S))"
         },
         "not_re": {
-          "stdout": "(?m)^peer:[^\\n]*\\n(?![ \\t]+preshared key:)"
+          "stdout": "(?m)^lea\\.vpn product=wireguard [^\\n]*reason=no_psk$"
         },
         "unknown_re": {
-          "stderr": "Permission denied|Operation not permitted"
+          "stdout": "(?m)^(?:LEA_PARSED wireguard (?:complete=no|[^\\n]*undetermined=[1-9])[^\\n]*|## interfaces)$",
+          "stderr": "\\S"
         },
         "label": "WireGuard peer without preshared key"
       }
@@ -38,7 +41,13 @@
     "_remedy": [],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "WIREGUARD_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:NIST_800-53:SC-12",
     "std:NIST_800-53:SC-13",
@@ -54,6 +63,8 @@
     "std:NIST_CSF_2:PR.DS-02",
     "std:NIST_PQC:transition",
     "std:NCSC:PQC_readiness",
+    "std:BOI_202501:7",
+    "std:OMB_PQC:M-23-02",
     "std:BIS:QuantumRoadmap",
     "cat:network_security",
     "env:linux",

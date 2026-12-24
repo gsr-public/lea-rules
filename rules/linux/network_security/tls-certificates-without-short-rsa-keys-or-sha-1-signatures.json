@@ -1,7 +1,7 @@
 {
   "uid": "6ef7e289-e119-46b0-87ea-f1de985c30f0",
   "name": "TLS Certificates Without Short RSA Keys or SHA-1 Signatures",
-  "description": "Checks server certificates for RSA or DSA keys under 2048 bits and MD5 or SHA-1 signatures. Looks at the certificates that the nginx, Apache and HAProxy configurations name by absolute path, wherever they are, all .crt, .pem and .cer files below /etc/pki, /etc/ssl, /etc/nginx, /etc/httpd, /etc/apache2 and /etc/haproxy, and Let's Encrypt certificates. Skipped: the system's own bundle of public root CAs (see 'Trusted Root CA Inventory'), vendor firmware roots and folders named private, unless a configuration names a file there. The output lists subject, expiry, key type and signature algorithm of each certificate, which serves as the certificate part of a cryptographic inventory: RSA and elliptic-curve keys of any size need replacing in a post-quantum migration. Only the first certificate of a file is read, at most 500 files; private keys are never sent. Runs once a day.\nPrivilege: files and folders the agent cannot read (often /etc/letsencrypt/live) report Could not check.",
+  "description": "Collects the certificates of this host and checks them for RSA or DSA keys under 2048 bits and MD5 or SHA-1 signatures; the size limit does not apply to elliptic-curve keys. Looks at the certificates that the nginx, Apache and HAProxy configurations name, including files those configurations include from other folders, at all .crt, .pem and .cer files below /etc/pki, /etc/ssl, /etc/nginx, /etc/httpd, /etc/apache2 and /etc/haproxy, at the folders for locally added CAs and at Let's Encrypt certificates. LEA lists for each one: path, where it was found, owning package, subject, issuer, validity, key, signature, CA flag and SHA-256 fingerprint. Expired certificates are marked, not judged. RSA and elliptic-curve keys of any size need replacing in a post-quantum migration. Skipped: the system's own bundle of public root CAs (see 'Trusted Root CA Inventory'), vendor firmware roots, the keys and certificates of the Red Hat update client and folders named private, unless a configuration names a file there. /etc/pki/rsyslog is closed on RHEL-family systems: it is skipped only when its size on XFS proves that it is empty (EMPTY in the output); otherwise the result is Could not check. Only the first certificate of a file is read; private keys are never sent. More than 500 files, or a configured name LEA cannot resolve (a variable, or a relative HAProxy path), give Could not check. Needs an LEA release that reads this output; earlier releases report Could not check. Runs once a day.\nPrivilege: files and folders the agent cannot read (often /etc/letsencrypt/live) report Could not check.",
   "active": true,
   "category": "network_security",
   "cycle": 86400,
@@ -9,8 +9,9 @@
   "cmd": {
     "validation": [
       {
-        "command": "for d in /etc/letsencrypt/live; do if [ -d \"$d\" ] && ! { [ -r \"$d\" ] && [ -x \"$d\" ]; }; then echo \"$d: Permission denied\" >&2; fi; done; { for d in /etc/nginx /etc/httpd /etc/apache2 /etc/haproxy; do [ -d \"$d\" ] && grep -RhE '(ssl_certificate|SSLCertificateFile|crt)[[:space:]]' \"$d\"; done | tr ';{}' '\\n\\n\\n' | awk '{ sub(/#.*/, \"\"); gsub(/\"/, \"\"); k = tolower($1); if (k == \"bind\") { for (i = 2; i < NF; i++) if ($i == \"crt\") print $(i + 1) } else if (k == \"ssl_certificate\" || k == \"sslcertificatefile\") print $2 }' | grep '^/'; for d in /etc/pki /etc/ssl /etc/nginx /etc/httpd /etc/apache2 /etc/haproxy; do [ -d \"$d\" ] && find \"$d\" \\( -name private -o -path /etc/pki/ca-trust -o -path '/etc/pki/fwupd*' \\) -prune -o -type f \\( -name '*.crt' -o -name '*.pem' -o -name '*.cer' \\) ! -name 'ca-bundle*' ! -name ca-certificates.crt ! -path /etc/pki/tls/cert.pem ! -path /etc/ssl/cert.pem -print; done; for f in /etc/letsencrypt/live/*/cert.pem; do [ -f \"$f\" ] && echo \"$f\"; done; } | sort -u | head -n 500 | while IFS= read -r f; do [ -f \"$f\" ] || continue; if [ ! -r \"$f\" ]; then echo \"$f: Permission denied\" >&2; continue; fi; grep -q 'BEGIN CERTIFICATE' \"$f\" || continue; echo \"FILE $f\"; openssl x509 -in \"$f\" -noout -subject -enddate -text -certopt no_header,no_version,no_serial,no_validity,no_extensions,no_sigdump,no_issuer,no_subject; done; echo 'LEA_RULE_end'",
-        "timeout": 300,
+        "command": "export LC_ALL=C; echo '## certificates'; command -v openssl >/dev/null || { echo 'LEA_RULE_cannot_test: openssl is not installed' >&2; exit 0; }; skip=/nonexistent; d=/etc/pki/rsyslog; if [ -d $d ] && [ ! -r $d ] && [ \"$(stat -f -c %T $d)\" = xfs ] && [ \"$(stat -c %s $d)\" -le 10 ]; then skip=$d; echo \"EMPTY $d\"; fi; find_in() { d=$1; shift; if [ -d \"$d\" ]; then find \"$d\" \"$@\"; fi; }; owner() { o=; if command -v rpm >/dev/null; then o=$(rpm -qf --qf '%{NAME}\\n' \"$1\" 2>/dev/null | head -n 1); elif command -v dpkg-query >/dev/null; then o=$(dpkg-query -S \"$1\" 2>/dev/null | sed -n '1s/[:,].*//p'); fi; case \"$o\" in ''|*' '*) o=-;; esac; printf '%s' \"$o\"; }; x='--exclude-dir=logs --exclude-dir=run --exclude-dir=state --exclude-dir=modules'; { for d in /etc/letsencrypt /etc/letsencrypt/live; do if [ -d \"$d\" ] && ! { [ -r \"$d\" ] && [ -x \"$d\" ]; }; then echo \"$d: Permission denied\" >&2; fi; done; c=$(for d in /etc/nginx /etc/httpd /etc/apache2 /etc/haproxy; do if [ -d \"$d\" ]; then echo \"$d\"; grep -RhiE $x '^[[:space:]]*include(optional)?[[:space:]]+\"?/' \"$d\" | awk '{ gsub(/[\";]/, \"\", $2); print $2 }' | grep -vE '^/etc/(nginx|httpd|apache2|haproxy)/'; fi; done | sort -u); for g in $c; do for p in $g; do [ -e \"$p\" ] && grep -RHE $x '(ssl_certificate|SSLCertificateFile|crt)[[:space:]]' \"$p\"; done; done | awk '{ i = index($0, \":\"); f = substr($0, 1, i - 1); s = substr($0, i + 1); sub(/#.*/, \"\", s); gsub(/\"/, \"\", s); n = split(s, part, /[;{}]/); for (j = 1; j <= n; j++) { m = split(part[j], w, /[ \\t]+/); a = w[1] == \"\" ? 2 : 1; k = tolower(w[a]); v = \"\"; if (k == \"ssl_certificate\" || k == \"sslcertificatefile\") v = w[a + 1]; else for (q = a; q < m; q++) if (w[q] == \"crt\") v = w[q + 1]; if (v == \"\") continue; if (v !~ /^\\//) { if (v ~ /[$:]/ || f ~ /^\\/etc\\/haproxy/) { print \"UNRESOLVED\\t\" v; continue } b = k == \"ssl_certificate\" ? \"/etc/nginx\" : f ~ /^\\/etc\\/apache2/ ? \"/etc/apache2\" : \"/etc/httpd\"; v = b \"/\" v } print \"config\\t\" v } }' | sort -u | while IFS='\t' read -r s v; do if [ \"$s\" = config ] && [ -d \"$v\" ]; then find \"$v\" -maxdepth 1 -type f | sed 's/^/config\t/'; else printf '%s\\t%s\\n' \"$s\" \"$v\"; fi; done; for d in /etc/pki/ca-trust/source/anchors /etc/pki/trust/anchors /usr/local/share/ca-certificates; do find_in \"$d\" -type f -print | sed 's/^/local_ca\t/'; done; for d in /etc/pki /etc/ssl /etc/nginx /etc/httpd /etc/apache2 /etc/haproxy; do find_in \"$d\" \\( -name private -o -path \"$skip\" -o -path /etc/pki/rhui -o -path /etc/pki/consumer/key.pem -o -path '/etc/pki/entitlement/*-key.pem' -o -path /etc/pki/ca-trust -o -path '/etc/pki/fwupd*' \\) -prune -o -type f \\( -name '*.crt' -o -name '*.pem' -o -name '*.cer' \\) ! -name 'ca-bundle*' ! -name ca-certificates.crt ! -path /etc/pki/tls/cert.pem ! -path /etc/ssl/cert.pem -print | sed 's/^/folder\t/'; done; for f in /etc/letsencrypt/live/*/cert.pem; do [ -f \"$f\" ] && printf 'folder\\t%s\\n' \"$f\"; done; } | awk -F '\\t' '!s[$2]++' | { n=0; while IFS='\t' read -r s f; do if [ \"$s\" = UNRESOLVED ]; then echo \"UNRESOLVED $f\"; continue; fi; if [ ! -e \"$f\" ]; then if [ -x \"${f%/*}\" ] || [ ! -e \"${f%/*}\" ]; then echo \"MISSING $f\"; else echo \"$f: Permission denied\" >&2; fi; continue; fi; if [ ! -r \"$f\" ]; then echo \"$f: Permission denied\" >&2; continue; fi; n=$((n+1)); if [ \"$n\" -gt 500 ]; then echo 'TRUNCATED 500'; break; fi; if grep -qE 'BEGIN (TRUSTED |X509 )?CERTIFICATE-' \"$f\"; then p=$(awk '/-----BEGIN (TRUSTED |X509 )?CERTIFICATE-----/ { p = 1 } p { print } p && /-----END / { exit }' \"$f\"); elif grep -q 'BEGIN ' \"$f\"; then continue; else p=$(openssl x509 -inform DER -in \"$f\" -outform PEM 2>/dev/null) || continue; fi; echo \"LEA_FILE $s $(owner \"$f\") $f\"; printf '%s\\n' \"$p\"; done; }; echo 'LEA_RULE_end'",
+        "timeout": 180,
+        "format_function": "certificates",
         "system": [
           "Linux"
         ],
@@ -24,13 +25,15 @@
         ],
         "distribution": [],
         "re": {
-          "stdout": "(?m)^LEA_RULE_end"
+          "stdout": "(?m)^LEA_PARSED certificates complete=yes certificates=\\d+ undetermined=0$",
+          "stderr": "\\A(?![\\s\\S]*(?:Permission denied|Operation not permitted|LEA_RULE_cannot_test))"
         },
         "not_re": {
-          "stdout": "(?m)Public Key Algorithm: (?:rsaEncryption|rsassaPss|dsaEncryption)[ \\t]*\\n[^\\n]*Public-Key: \\((?:\\d{1,3}|1\\d{3}|20[0-3]\\d|204[0-7]) bit"
+          "stdout": "(?m)^lea\\.certificate weak=\\S*short_key[^\\n]*$"
         },
         "unknown_re": {
-          "stderr": "Permission denied|Operation not permitted"
+          "stdout": "(?m)^(?:LEA_PARSED certificates (?:complete=no|[^\\n]*undetermined=[1-9])[^\\n]*|## certificates)$",
+          "stderr": "Permission denied|Operation not permitted|LEA_RULE_cannot_test"
         },
         "label": "Certificate key under 2048 bits"
       },
@@ -40,13 +43,15 @@
         ],
         "distribution": [],
         "re": {
-          "stdout": "(?m)^LEA_RULE_end"
+          "stdout": "(?m)^LEA_PARSED certificates complete=yes certificates=\\d+ undetermined=0$",
+          "stderr": "\\A(?![\\s\\S]*(?:Permission denied|Operation not permitted|LEA_RULE_cannot_test))"
         },
         "not_re": {
-          "stdout": "(?mi)Signature Algorithm: (?:md5|sha1|ecdsa-with-SHA1|dsaWithSHA1|dsa_with_SHA1)"
+          "stdout": "(?m)^lea\\.certificate weak=\\S*(?:md5|sha1)[^\\n]*$"
         },
         "unknown_re": {
-          "stderr": "Permission denied|Operation not permitted"
+          "stdout": "(?m)^(?:LEA_PARSED certificates (?:complete=no|[^\\n]*undetermined=[1-9])[^\\n]*|## certificates)$",
+          "stderr": "Permission denied|Operation not permitted|LEA_RULE_cannot_test"
         },
         "label": "Certificate signed with MD5 or SHA-1"
       }
@@ -70,6 +75,8 @@
     "std:NIST_CSF_2:PR.DS-02",
     "std:NIST_PQC:transition",
     "std:NCSC:PQC_readiness",
+    "std:BOI_202501:7",
+    "std:OMB_PQC:M-23-02",
     "std:BIS:QuantumRoadmap",
     "cat:network_security",
     "env:linux",

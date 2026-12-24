@@ -44,7 +44,8 @@
           "AlmaLinux"
         ],
         "re": {
-          "stdout": "(?m)^(?:FUTURE|FIPS)\\b"
+          "stdout": "(?m)^(?:FUTURE|FIPS)\\b",
+          "stderr": "\\A(?![\\s\\S]*(?:Permission denied|Operation not permitted))"
         },
         "unknown_re": {
           "stderr": "Permission denied|Operation not permitted"

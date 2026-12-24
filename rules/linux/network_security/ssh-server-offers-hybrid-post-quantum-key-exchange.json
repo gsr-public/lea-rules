@@ -1,0 +1,81 @@
+{
+  "uid": "da2d1c10-93cd-4ace-9de5-433dd119b8a8",
+  "name": "SSH Server Offers Hybrid Post-Quantum Key Exchange",
+  "description": "Connects to the SSH server of this host over its own address and records what it really offers: software version, key exchange methods, ciphers, MACs, host key algorithms and every host key it serves (type, size and SHA-256 fingerprint). Fails when a port offers no hybrid post-quantum key exchange (sntrup761x25519-sha512 or ML-KEM: mlkem768x25519-sha256, mlkem768nistp256-sha256, mlkem1024nistp384-sha384). This is the most reliable of the SSH rules: it needs no root, and it sees defaults, the system crypto policy and command line options, which on RHEL 8 'sshd -T' does not show. The connection stops before any login, so no user name reaches the server; its log shows a few connections per run that were closed early. Parameter SSH_PORTS lists the ports to test (default 22); when sshd runs on another port the result is Could not check. Passes with LEA_RULE_no_service when no SSH server runs. Host keys are public keys; private keys are never read. LEA adds its reading of the output below it. A readiness indicator with severity informative: a failure shows a post-quantum migration gap, not a vulnerability. Runs once a day.",
+  "active": true,
+  "category": "network_security",
+  "severity": "informative",
+  "cycle": 86400,
+  "cmd_info_key": null,
+  "cmd": {
+    "validation": [
+      {
+        "command": "p='%SSH_PORTS%'; case \"$p\" in ''|*[!0-9\\ ]*) echo 'LEA_RULE_cannot_test: SSH_PORTS must hold port numbers separated by spaces' >&2; exit 0;; esac; for t in ssh ssh-keyscan ss timeout; do command -v \"$t\" >/dev/null || { echo \"LEA_RULE_cannot_test: $t is not installed\" >&2; exit 0; }; done; r=0; for n in $p; do a=$(ss -ltnH \"sport = :$n\" | awk 'NR == 1 { print $4 }'); [ -n \"$a\" ] || { echo \"NOT_LISTENING $n\"; continue; }; r=1; a=${a%:*}; a=${a#[}; a=${a%]}; a=${a%%%*}; case \"$a\" in '*'|0.0.0.0) a=127.0.0.1;; ::) a=::1;; esac; echo '## offer'; echo \"LEA_PORT $n $a\"; o=$(timeout 15 ssh -F /dev/null -vv -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=/dev/null -o GlobalKnownHostsFile=/dev/null -o ConnectTimeout=5 -p \"$n\" lea-check@\"$a\" true </dev/null 2>&1 | tr -d '\\r'); printf '%s\\n' \"$o\"; case \"$o\" in *'peer server KEXINIT proposal'*) ;; *) echo \"LEA_RULE_cannot_test: no SSH key exchange offer on port $n\" >&2;; esac; echo '## keys'; timeout 25 ssh-keyscan -T 5 -p \"$n\" \"$a\" 2>/dev/null; done; if [ \"$r\" = 0 ]; then if cat /proc/*/comm 2>/dev/null | grep -q '^sshd$'; then echo 'LEA_RULE_cannot_test: sshd runs but listens on none of the ports in SSH_PORTS' >&2; elif [ -r /proc/1/comm ]; then echo 'LEA_RULE_no_service'; else echo 'LEA_RULE_proc_hidden: /proc/1/comm: Permission denied (hidepid)' >&2; fi; fi; echo; echo 'LEA_RULE_end'",
+        "timeout": 120,
+        "format_function": "ssh_offer",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
+    "expect": [
+      {
+        "system": [
+          "Linux"
+        ],
+        "distribution": [],
+        "re": {
+          "stdout": "(?m)\\A(?=[\\s\\S]*^LEA_RULE_end)(?=[\\s\\S]*(?:peer server KEXINIT proposal|^LEA_RULE_no_service))",
+          "stderr": "\\A(?![\\s\\S]*(?:Permission denied|Operation not permitted|LEA_RULE_cannot_test|sudo:))"
+        },
+        "not_re": {
+          "stdout": "peer server KEXINIT proposal\\s*\\n[^\\n]*KEX algorithms: (?![^\\n]*(?:sntrup761x25519|mlkem768x25519|mlkem768nistp256|mlkem1024nistp384))"
+        },
+        "unknown_re": {
+          "stderr": "Permission denied|Operation not permitted|LEA_RULE_cannot_test|sudo:"
+        },
+        "label": "SSH server without post-quantum key exchange"
+      }
+    ],
+    "_remedy": [],
+    "system": []
+  },
+  "parameters": [
+    {
+      "name": "SSH_PORTS",
+      "value": "22",
+      "type": "internal"
+    }
+  ],
+  "tags": [
+    "std:NIST_800-53:AC-17",
+    "std:NIST_800-53:SC-12",
+    "std:NIST_800-53:SC-13",
+    "std:ISO27001:A.8.24",
+    "std:SOC2:CC6.7",
+    "std:CMMC:AC.L2-3.1.12",
+    "std:CMMC:SC.L2-3.13.11",
+    "std:PCI_DSS_4:2.2.7",
+    "std:PCI_DSS_4:12.3.3",
+    "std:NIS2:Art21.2(h)",
+    "std:DORA:Art9",
+    "std:HIPAA:164.312(a)(1)",
+    "std:HIPAA:164.312(a)(2)(iv)",
+    "std:HIPAA:164.312(e)(1)",
+    "std:HIPAA:164.312(e)(2)(ii)",
+    "std:NIST_CSF_2:PR.AA-05",
+    "std:NIST_CSF_2:PR.DS-01",
+    "std:NIST_CSF_2:PR.DS-02",
+    "std:NIST_CSF_2:PR.IR-01",
+    "std:NIST_PQC:transition",
+    "std:NCSC:PQC_readiness",
+    "std:BOI_202501:7",
+    "std:OMB_PQC:M-23-02",
+    "std:BIS:QuantumRoadmap",
+    "cat:network_security",
+    "env:linux",
+    "env:host_level",
+    "risk:medium"
+  ]
+}

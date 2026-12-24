@@ -24,7 +24,8 @@
         ],
         "distribution": [],
         "re": {
-          "stdout": "\\S"
+          "stdout": "\\S",
+          "stderr": "\\A(?![\\s\\S]*(?:Permission denied|Operation not permitted))"
         },
         "not_re": {
           "stdout": "(?mi)^[ \\t]*(?:Groups|Curves)[ \\t]*=[ \\t]*(?![^\\n]*(?:mlkem|\\bDEFAULT\\b))[^\\s#]"
@@ -55,6 +56,9 @@
     "std:NIST_PQC:FIPS-203",
     "std:NIST_PQC:transition",
     "std:NCSC:PQC_readiness",
+    "std:BOI_202501:7",
+    "std:OMB_PQC:M-23-02",
+    "std:OMB_PQC:M-26-15",
     "std:BIS:QuantumRoadmap",
     "cat:network_security",
     "env:linux",

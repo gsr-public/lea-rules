@@ -1,7 +1,7 @@
 {
   "uid": "c8d5c6cc-e61f-441e-80b2-beff88281ca0",
   "name": "IPsec IKE Proposals Include ML-KEM",
-  "description": "Checks that IKE proposals of a running strongSwan or Libreswan daemon include ML-KEM as an additional key exchange (strongSwan: aes256-sha256-x25519-ke1_mlkem768). VPN traffic is a prime target for harvest-now-decrypt-later collection. Fails when an explicit IKE proposal (proposals or ike) has no ML-KEM, or when no proposal names it and the built-in defaults apply. Only proposal lines of swanctl.conf, ipsec.conf and their drop-in directories are sent; secrets are not. Connections loaded over VICI by other software are not seen. Passes with LEA_RULE_no_service when no IKE daemon is running.\nPrivilege: the agent needs read access to these files; an unreadable file or directory reports Could not check. A readiness indicator with severity informative: a failure shows a post-quantum migration gap, not a vulnerability.",
+  "description": "Checks that every IKE connection of a running strongSwan or Libreswan daemon offers ML-KEM as an additional key exchange (strongSwan: aes256-sha256-x25519-ke1_mlkem768; Libreswan 5: ike=aes_gcm256-sha2_512-dh19;addke1=ml_kem_768). VPN traffic is a prime target for harvest-now-decrypt-later collection. Lists for each connection its name, IKE version, IKE, ESP and AH proposals, perfect forward secrecy, preshared key for post-quantum protection (RFC 8784) and whether the software has ML-KEM. Fails when a connection has no ML-KEM proposal: the built-in defaults of strongSwan 6.0 and the RHEL crypto policies up to RHEL 10.2 have none, and IKEv1 cannot use it. A required RFC 8784 preshared key also protects the traffic and is shown as such in the inventory, but this check still asks for ML-KEM. Reads swanctl.conf and ipsec.conf with every file they include. From swanctl files only connection names and proposal settings are sent, never the secrets section; ipsec.conf holds no secrets. Connections that other software loads over VICI or NetworkManager are not in these files: a strongSwan daemon without a connection in its files reports Could not check. Passes with LEA_RULE_no_service when no IKE daemon is running.\nPrivilege: the agent needs read access to these files; an unreadable file or directory reports Could not check. RHEL closes /etc/ipsec.d to everyone but root, so Libreswan hosts usually need parameter IKE_SUDO: no (default) reads the files; yes reads the loaded connections of Libreswan with 'whack --status' through sudo -n instead, which prints no keys. Any other value counts as no. strongSwan has no such option because it is not a RHEL package: give the agent user read access to its swanctl files. A readiness indicator with severity informative: a failure shows a post-quantum migration gap, not a vulnerability. Needs an LEA release that reads this output; earlier releases report Could not check.\nRequired sudo rule (only with IKE_SUDO set to yes): allow user lea to run ONLY this exact command without a password: lea ALL=(root) NOPASSWD: /usr/libexec/ipsec/whack --status",
   "active": true,
   "category": "network_security",
   "severity": "informative",
@@ -10,11 +10,12 @@
   "cmd": {
     "validation": [
       {
-        "command": "if cat /proc/*/comm 2>/dev/null | grep -qE '^(charon|charon-systemd|pluto)$'; then for d in /etc/swanctl /etc/swanctl/conf.d /etc/strongswan /etc/strongswan/swanctl /etc/strongswan/swanctl/conf.d /etc/ipsec.d; do if [ -d \"$d\" ] && ! { [ -r \"$d\" ] && [ -x \"$d\" ]; }; then echo \"$d: Permission denied\" >&2; fi; done; for f in /etc/swanctl/swanctl.conf /etc/swanctl/conf.d/*.conf /etc/strongswan/swanctl/swanctl.conf /etc/strongswan/swanctl/conf.d/*.conf /etc/ipsec.conf /etc/strongswan/ipsec.conf /etc/ipsec.d/*.conf; do [ -f \"$f\" ] && awk '{ sub(/#.*/, \"\") } match($0, /(^|[ \\t{;])(proposals|ike)[ \\t]*=[^}]*/) { l = substr($0, RSTART, RLENGTH); sub(/^[ \\t{;]+/, \"\", l); print FILENAME \": \" l }' \"$f\"; done; echo 'LEA_RULE_end'; elif [ -r /proc/1/comm ]; then echo 'LEA_RULE_no_service'; else echo 'LEA_RULE_proc_hidden: /proc/1/comm: Permission denied (hidepid)' >&2; fi",
+        "command": "export LC_ALL=C; l=; for p in /proc/[0-9]*/comm; do read -r n <\"$p\" && case \"$n\" in charon|charon-systemd|charon-nm|starter|pluto) l=\"$l $n\";; esac; done 2>/dev/null; if [ -n \"$l\" ]; then echo '## daemons'; for n in $l; do echo \"daemon=$n\"; done | sort -u; echo '## versions'; if command -v dpkg-query >/dev/null; then dpkg-query -W -f '${Package}=${Version}\\n' strongswan libreswan 2>/dev/null; else rpm -q --qf '%{NAME}=%{VERSION}-%{RELEASE}\\n' strongswan libreswan | grep =; fi; for f in /usr/lib/ipsec/plugins/libstrongswan-ml.so /usr/lib/*/ipsec/plugins/libstrongswan-ml.so /usr/lib64/strongswan/plugins/libstrongswan-ml.so; do [ -e \"$f\" ] && echo \"$f\"; done; seen=' '; walk() { k=$1; todo=$2; while [ -n \"$todo\" ]; do set -- $todo; [ $# -gt 0 ] || break; f=$1; shift; todo=\"$*\"; case \"$seen\" in *\" $f \"*) continue;; esac; seen=\"$seen$f \"; d=${f%/*}; if [ ! -e \"$f\" ]; then p=$d; while [ -n \"$p\" ] && [ ! -e \"$p\" ]; do p=${p%/*}; done; { [ -r \"${p:-/}\" ] && [ -x \"${p:-/}\" ]; } || echo \"${p:-/}: Permission denied\" >&2; continue; fi; echo \"LEA_FILE $f\"; o=$(show \"$f\"); printf '%s\\n' \"$o\"; for i in $(set -f; printf '%s\\n' \"$o\" | sed -nE \"$inc\" | tr -d '\"'); do case \"$i\" in /*) todo=\"$todo $i\";; *) todo=\"$todo $d/$i\";; esac; done; done; }; s=no; case \"$l\" in *pluto*) case '%IKE_SUDO%' in yes) s=yes;; esac;; esac; if [ \"$s\" = yes ]; then echo '## status'; sudo -n /usr/libexec/ipsec/whack --status; fi; echo '## files'; inc='s/^include[[:space:]]+([^#]+).*/\\1/p'; case \"$l\" in *charon*) show() { awk '{ t = t $0 \"\\n\" } function put() { gsub(/^[ \\t\\r]+|[ \\t\\r]+$/, \"\", b); if (b != \"\" && !hide) { if (b ~ /^include[ \\t]/) print b; else if (b ~ /^(version|proposals|esp_proposals|ah_proposals|ppk_id|ppk_required|childless)[ \\t]*=/) { if (b ~ /^ppk_id/) print \"set ppk_id = present\"; else print \"set \" b } } b = \"\" } END { n = length(t); for (i = 1; i <= n; i++) { c = substr(t, i, 1); if (q) { if (c == \"\\\\\") { b = b c substr(t, i + 1, 1); i++; continue } if (c == \"\\\"\") q = 0; b = b (c == \"\\n\" ? \" \" : c) } else if (c == \"\\\"\") { q = 1; b = b c } else if (c == \"#\") { while (i <= n && substr(t, i, 1) != \"\\n\") i++; put() } else if (c == \"{\") { gsub(/^[ \\t\\r]+|[ \\t\\r]+$/, \"\", b); if (b == \"\") b = pend; if (depth == 0) hide = (b ~ /^secrets([ \\t:]|$)/); depth++; if (!hide) print \"open \" b; b = \"\"; pend = \"\" } else if (c == \"}\") { put(); if (!hide) print \"close\"; depth--; if (depth == 0) hide = 0 } else if (c == \"\\n\") { x = b; gsub(/^[ \\t\\r]+|[ \\t\\r]+$/, \"\", x); if (x != \"\" && x !~ /=/ && x !~ /^include[ \\t]/) { pend = x; b = \"\" } else put() } else b = b c } }' \"$1\"; }; for f in /etc/swanctl/swanctl.conf /etc/strongswan/swanctl/swanctl.conf; do [ -e \"$f\" ] && walk swanctl \"$f\"; done;; esac; show() { sed 's/^##*/#/' \"$1\"; }; case \"$l\" in *starter*) for f in /etc/strongswan/ipsec.conf /etc/ipsec.conf; do [ -e \"$f\" ] && walk ipsec \"$f\" && break; done;; *pluto*) [ \"$s\" = yes ] || walk ipsec /etc/ipsec.conf;; esac; echo 'LEA_RULE_end'; elif [ -r /proc/1/comm ]; then echo 'LEA_RULE_no_service'; echo 'LEA_RULE_end'; else echo 'LEA_RULE_proc_hidden: /proc/1/comm: Permission denied (hidepid)' >&2; fi",
         "system": [
           "Linux"
         ],
-        "distribution": []
+        "distribution": [],
+        "format_function": "ike"
       }
     ],
     "expect": [
@@ -24,21 +25,29 @@
         ],
         "distribution": [],
         "re": {
-          "stdout": "(?mi)^/[^\\n]*: (?:proposals|ike)[ \\t]*=[^\\n]*ml_?kem|^LEA_RULE_no_service"
+          "stdout": "(?m)^LEA_PARSED ike complete=yes connections=\\d+ undetermined=0$",
+          "stderr": "\\A(?![\\s\\S]*(?:Permission denied|Operation not permitted|a password is required|not allowed to|command not found|No such file or directory))"
         },
         "not_re": {
-          "stdout": "(?mi)^/[^\\n:]*: (?:proposals|ike)[ \\t]*=(?![^\\n]*ml_?kem)"
+          "stdout": "(?m)^lea\\.vpn [^\\n]*ml_kem=no\\b[^\\n]*$"
         },
         "unknown_re": {
-          "stderr": "Permission denied|Operation not permitted"
+          "stdout": "(?m)^(?:LEA_PARSED ike (?:complete=no|[^\\n]*undetermined=[1-9])[^\\n]*|## daemons|LEA_RULE_no_service)$",
+          "stderr": "Permission denied|Operation not permitted|a password is required|not allowed to|command not found|No such file or directory"
         },
-        "label": "IKE proposal without ML-KEM"
+        "label": "IKE connection without ML-KEM"
       }
     ],
     "_remedy": [],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "IKE_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:NIST_800-53:SC-12",
     "std:NIST_800-53:SC-13",
@@ -55,10 +64,14 @@
     "std:NIST_PQC:FIPS-203",
     "std:NIST_PQC:transition",
     "std:NCSC:PQC_readiness",
+    "std:BOI_202501:7",
+    "std:OMB_PQC:M-23-02",
+    "std:OMB_PQC:M-26-15",
     "std:BIS:QuantumRoadmap",
     "cat:network_security",
     "env:linux",
     "env:host_level",
-    "risk:low"
+    "risk:low",
+    "priv:required"
   ]
 }

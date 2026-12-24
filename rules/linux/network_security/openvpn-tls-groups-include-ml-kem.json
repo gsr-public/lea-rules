@@ -1,7 +1,7 @@
 {
   "uid": "19c186a2-0404-48ea-954f-4b7ea0ec9c19",
   "name": "OpenVPN TLS Groups Include ML-KEM",
-  "description": "Checks that the tls-groups setting of a running OpenVPN names a hybrid ML-KEM group (for example tls-groups X25519MLKEM768:X25519). The OpenVPN manual lists classical groups only as the default with OpenSSL, so a configuration without tls-groups fails. OpenSSL 3.5 or later is needed on both ends. Reads *.conf in /etc/openvpn, /etc/openvpn/server and /etc/openvpn/client and sends only the tls-groups and ecdh-curve lines, never keys or inline blocks. Passes with LEA_RULE_no_service when no openvpn process is running.\nPrivilege: RHEL-family systems restrict the server and client directories to root and group openvpn; an unreadable directory or file reports Could not check. A readiness indicator with severity informative: a failure shows a post-quantum migration gap, not a vulnerability.",
+  "description": "Checks that every configuration of a running OpenVPN can use a hybrid ML-KEM key exchange. A configuration passes when its tls-groups names a hybrid group (for example X25519MLKEM768:X25519), or when it sets no groups and OpenVPN runs with OpenSSL 3.5 or later, whose defaults and the RHEL crypto policy offer X25519MLKEM768; both ends need it. Fails when tls-groups or the system crypto policy names classical groups only, when tls-version-max stops below TLS 1.3, when the TLS library has no ML-KEM, and for static key mode (secret), which has no forward secrecy. The inventory also shows broken ciphers (BF-CBC, DES, RC2, CAST5, none) and whether tls-crypt protects the control channel. Reads *.conf in /etc/openvpn, /etc/openvpn/server and /etc/openvpn/client, the files the running processes were started with, and nested config files. Sends only algorithm settings, never keys or inline blocks: key settings appear as 'present'. Passes with LEA_RULE_no_service when no openvpn process is running.\nPrivilege: RHEL-family systems restrict the server and client directories to root and group openvpn; an unreadable directory or file reports Could not check. To let the agent read them, add the user lea to group openvpn. A readiness indicator with severity informative: a failure shows a post-quantum migration gap, not a vulnerability. Needs an LEA release that reads this output; earlier releases report Could not check.",
   "active": true,
   "category": "network_security",
   "severity": "informative",
@@ -10,11 +10,12 @@
   "cmd": {
     "validation": [
       {
-        "command": "if cat /proc/*/comm 2>/dev/null | grep -q '^openvpn$'; then for d in /etc/openvpn /etc/openvpn/server /etc/openvpn/client; do if [ -d \"$d\" ] && ! { [ -r \"$d\" ] && [ -x \"$d\" ]; }; then echo \"$d: Permission denied\" >&2; fi; done; for f in /etc/openvpn/*.conf /etc/openvpn/server/*.conf /etc/openvpn/client/*.conf; do [ -f \"$f\" ] && awk '/^[ \\t]*<\\//{ s = 0; next } /^[ \\t]*</{ s = 1; next } !s && ($1 == \"tls-groups\" || $1 == \"ecdh-curve\") { print FILENAME \": \" $1 \" \" $2 }' \"$f\"; done; echo 'LEA_RULE_end'; elif [ -r /proc/1/comm ]; then echo 'LEA_RULE_no_service'; else echo 'LEA_RULE_proc_hidden: /proc/1/comm: Permission denied (hidepid)' >&2; fi",
+        "command": "export LC_ALL=C; run=; for p in /proc/[0-9]*/comm; do read -r n <\"$p\" && [ \"$n\" = openvpn ] && run=\"$run ${p%/comm}\"; done 2>/dev/null; if [ -n \"$run\" ]; then echo '## version'; openvpn --version | head -n 2; echo '## openssl_groups'; [ -e /etc/crypto-policies/back-ends/opensslcnf.config ] && cat /etc/crypto-policies/back-ends/opensslcnf.config; echo; echo '## files'; seen=' '; inc='s/^config (.*)/\\1/p'; show() { awk '/^[ \\t]*[#;]/{ next } /^[ \\t]*<\\//{ s = 0; next } /^[ \\t]*</{ t = $1; gsub(/[<>]/, \"\", t); if (t ~ /^(secret|tls-auth|tls-crypt|tls-crypt-v2)$/) print t \" present\"; s = 1; next } s { next } { k = $1; sub(/^--/, \"\", k) } k ~ /^(cipher|data-ciphers|ncp-ciphers|data-ciphers-fallback|tls-groups|ecdh-curve|tls-version-min|tls-version-max|auth|config)$/ { print k \" \" $2 } k ~ /^(secret|tls-auth|tls-crypt|tls-crypt-v2|tls-server|tls-client|client|server)$/ { print k \" present\" }' \"$1\"; }; walk() { k=$1; todo=$2; while [ -n \"$todo\" ]; do set -- $todo; [ $# -gt 0 ] || break; f=$1; shift; todo=\"$*\"; case \"$seen\" in *\" $f \"*) continue;; esac; seen=\"$seen$f \"; d=${f%/*}; if [ ! -e \"$f\" ]; then p=$d; while [ -n \"$p\" ] && [ ! -e \"$p\" ]; do p=${p%/*}; done; { [ -r \"${p:-/}\" ] && [ -x \"${p:-/}\" ]; } || echo \"${p:-/}: Permission denied\" >&2; continue; fi; echo \"LEA_FILE $f\"; o=$(show \"$f\"); printf '%s\\n' \"$o\"; for i in $(set -f; printf '%s\\n' \"$o\" | sed -nE \"$inc\" | tr -d '\"'); do case \"$i\" in /*) todo=\"$todo $i\";; *) todo=\"$todo $d/$i\";; esac; done; done; }; for p in $run; do for f in $(set -f; tr '\\0' '\\n' <\"$p/cmdline\" | awk 'p == \"--cd\" { d = $0 } p == \"--config\" { print ($0 ~ /^\\// ? \"\" : d \"/\") $0 } { p = $0 }'); do case \"$f\" in /*) walk x \"$f\";; esac; done; done; for d in /etc/openvpn /etc/openvpn/server /etc/openvpn/client; do if [ -d \"$d\" ] && ! { [ -r \"$d\" ] && [ -x \"$d\" ]; }; then echo \"$d: Permission denied\" >&2; fi; done; for f in /etc/openvpn/*.conf /etc/openvpn/server/*.conf /etc/openvpn/client/*.conf; do [ -f \"$f\" ] && walk x \"$f\"; done; echo 'LEA_RULE_end'; elif [ -r /proc/1/comm ]; then echo 'LEA_RULE_no_service'; echo 'LEA_RULE_end'; else echo 'LEA_RULE_proc_hidden: /proc/1/comm: Permission denied (hidepid)' >&2; fi",
         "system": [
           "Linux"
         ],
-        "distribution": []
+        "distribution": [],
+        "format_function": "openvpn"
       }
     ],
     "expect": [
@@ -24,15 +25,17 @@
         ],
         "distribution": [],
         "re": {
-          "stdout": "(?mi)^/[^\\n]*: tls-groups [^\\n]*mlkem|^LEA_RULE_no_service"
+          "stdout": "(?m)^LEA_PARSED openvpn complete=yes configurations=\\d+ undetermined=0$",
+          "stderr": "\\A(?![\\s\\S]*(?:Permission denied|Operation not permitted))"
         },
         "not_re": {
-          "stdout": "(?mi)^/[^\\n:]*: tls-groups (?![^\\n]*mlkem)"
+          "stdout": "(?m)^lea\\.vpn product=openvpn [^\\n]*ml_kem=no\\b[^\\n]*$"
         },
         "unknown_re": {
+          "stdout": "(?m)^(?:LEA_PARSED openvpn (?:complete=no|[^\\n]*undetermined=[1-9])[^\\n]*|## version|LEA_RULE_no_service)$",
           "stderr": "Permission denied|Operation not permitted"
         },
-        "label": "OpenVPN without ML-KEM group"
+        "label": "OpenVPN configuration without ML-KEM"
       }
     ],
     "_remedy": [],
@@ -55,6 +58,9 @@
     "std:NIST_PQC:FIPS-203",
     "std:NIST_PQC:transition",
     "std:NCSC:PQC_readiness",
+    "std:BOI_202501:7",
+    "std:OMB_PQC:M-23-02",
+    "std:OMB_PQC:M-26-15",
     "std:BIS:QuantumRoadmap",
     "cat:network_security",
     "env:linux",

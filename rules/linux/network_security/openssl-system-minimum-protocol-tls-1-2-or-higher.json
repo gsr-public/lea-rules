@@ -26,7 +26,8 @@
         ],
         "distribution": [],
         "re": {
-          "stdout": "(?mi)^[ \\t]*(?:TLS\\.)?MinProtocol[ \\t]*=[ \\t]*TLSv1\\.[23]\\b"
+          "stdout": "(?mi)^[ \\t]*(?:TLS\\.)?MinProtocol[ \\t]*=[ \\t]*TLSv1\\.[23]\\b",
+          "stderr": "\\A(?![\\s\\S]*(?:Permission denied|Operation not permitted))"
         },
         "not_re": {
           "stdout": "(?mi)^[ \\t]*(?:TLS\\.)?MinProtocol[ \\t]*=[ \\t]*(?:SSLv3|TLSv1(?:\\.[01])?)[ \\t]*$"

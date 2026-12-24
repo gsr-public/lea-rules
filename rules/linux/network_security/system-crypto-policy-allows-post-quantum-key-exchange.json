@@ -24,7 +24,8 @@
         ],
         "distribution": [],
         "re": {
-          "stdout": "(?mi)^[ \\t]*Groups[ \\t]*=[^\\n]*mlkem|^LEA_RULE_no_crypto_policies"
+          "stdout": "(?mi)^[ \\t]*Groups[ \\t]*=[^\\n]*mlkem|^LEA_RULE_no_crypto_policies",
+          "stderr": "\\A(?![\\s\\S]*(?:Permission denied|Operation not permitted))"
         },
         "unknown_re": {
           "stderr": "Permission denied|Operation not permitted"
@@ -37,7 +38,8 @@
         ],
         "distribution": [],
         "re": {
-          "stdout": "(?mi)^[ \\t]*tls-enabled-group[ \\t]*=[ \\t]*GROUP-[A-Z0-9-]*MLKEM|^LEA_RULE_no_crypto_policies"
+          "stdout": "(?mi)^[ \\t]*tls-enabled-group[ \\t]*=[ \\t]*GROUP-[A-Z0-9-]*MLKEM|^LEA_RULE_no_crypto_policies",
+          "stderr": "\\A(?![\\s\\S]*(?:Permission denied|Operation not permitted))"
         },
         "unknown_re": {
           "stderr": "Permission denied|Operation not permitted"
@@ -50,7 +52,8 @@
         ],
         "distribution": [],
         "re": {
-          "stdout": "(?mi)^config=\"[^\\n]*\\ballow=[^\\n]*mlkem|^LEA_RULE_no_crypto_policies"
+          "stdout": "(?mi)^config=\"[^\\n]*\\ballow=[^\\n]*mlkem|^LEA_RULE_no_crypto_policies",
+          "stderr": "\\A(?![\\s\\S]*(?:Permission denied|Operation not permitted))"
         },
         "unknown_re": {
           "stderr": "Permission denied|Operation not permitted"
@@ -63,7 +66,8 @@
         ],
         "distribution": [],
         "re": {
-          "stdout": "(?mi)^[ \\t]*(?:KexAlgorithms[ \\t]|CRYPTO_POLICY=[^\\n]*-oKexAlgorithms=)[^\\n]*(?:mlkem|sntrup761)|^LEA_RULE_no_crypto_policies"
+          "stdout": "(?mi)^[ \\t]*(?:KexAlgorithms[ \\t]|CRYPTO_POLICY=[^\\n]*-oKexAlgorithms=)[^\\n]*(?:mlkem|sntrup761)|^LEA_RULE_no_crypto_policies",
+          "stderr": "\\A(?![\\s\\S]*(?:Permission denied|Operation not permitted))"
         },
         "unknown_re": {
           "stderr": "Permission denied|Operation not permitted"
@@ -91,6 +95,9 @@
     "std:NIST_PQC:FIPS-203",
     "std:NIST_PQC:transition",
     "std:NCSC:PQC_readiness",
+    "std:BOI_202501:7",
+    "std:OMB_PQC:M-23-02",
+    "std:OMB_PQC:M-26-15",
     "std:BIS:QuantumRoadmap",
     "cat:network_security",
     "env:linux",
