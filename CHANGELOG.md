@@ -1,8 +1,8 @@
 # Changelog
 
-## Unreleased
+## v1.10.0 - 2026-12-24
 
-1032 rules. Adds the category `application_services`: rules that log in to databases and other services and query the policy they enforce. Extends the post-quantum readiness pack and adds inventory rules, among them the trusted root CAs of each host.
+1032 rules, distributed as a signed LEA rule pack. Adds the category `application_services`: rules that log in to databases and other services and query the policy they enforce. Extends the post-quantum readiness pack and adds inventory rules, among them the trusted root CAs of each host.
 
 ### Added
 
