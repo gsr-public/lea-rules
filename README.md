@@ -9,6 +9,8 @@ An open library of host security and compliance checks for Linux, macOS and Wind
 
 LEA is a self-hosted compliance monitoring platform by GSR. Lightweight agents on each host run read-only commands and send the raw output (file contents, `/proc` values, registry queries) to the LEA server. The agents do not decide whether a host is compliant; the server validates the raw output against each rule, so detection logic can be changed centrally without touching endpoints. Results are stored as HMAC-signed evidence records mapped to frameworks such as CIS Controls, ISO/IEC 27001, SOC 2, CMMC, PCI DSS, HIPAA and NIST CSF, and are summarised in PDF reports for auditors and other stakeholders.
 
+The library also covers the move to post-quantum cryptography: what each host runs, what is ready and what is weak today. See [Post-quantum readiness](#post-quantum-readiness).
+
 ## What this repository contains
 
 ```
@@ -185,22 +187,57 @@ for d in rules/*/; do printf '%s %s\n' "$(basename "$d")" "$(find "$d" -name '*.
 
 Rules in the category `application_services` log in to a service (PostgreSQL, MariaDB, Redis, OpenBao, SQL Server, Oracle Database, GitLab, SAP HANA) with a least-privilege account and query the policy it enforces. The SAP HANA rules were not tested against a live server. Two optional groups try well-known default logins and list columns whose names suggest sensitive data. All ship inactive. [docs/application-services.md](docs/application-services.md) has the setup scripts, parameters and result meanings.
 
-## Post-quantum readiness pack
+## Post-quantum readiness
 
-Rules tagged `std:NIST_PQC:` check the cryptographic baseline that a migration to post-quantum and hybrid key exchange depends on: retiring legacy protocols and weak algorithms (which are exposed to harvest-now-decrypt-later collection), and confirming that the installed software can negotiate hybrid post-quantum key exchange. They cover eight areas:
+A large quantum computer will break RSA, Diffie-Hellman and elliptic-curve cryptography, and traffic recorded today can be decrypted then ("harvest now, decrypt later"). Every current roadmap starts with the same step: find out what cryptography you run. The rules tagged `std:NIST_PQC:` do that on each Linux and Windows host, and for SSH and the OpenSSL cipher list on macOS. They answer five questions:
 
-- Post-quantum capability: OpenSSH, OpenSSL (system and bundled copies), GnuTLS, Java and Windows versions that support post-quantum or hybrid key exchange, and running programs that bring their own OpenSSL, Go or Java.
-- Post-quantum configuration: OpenSSL groups, system crypto policies, SSH servers and the Windows Schannel group list that keep hybrid key exchange on.
-- Negotiation: what the TLS services of the host agree on in a real handshake. These two rules (Linux and Windows) ship inactive because they connect to the services; they need OpenSSL 3.5 or later on the host and report *Could not check* without it.
-- VPN: ML-KEM in IPsec and OpenVPN, preshared keys in WireGuard.
-- System crypto policy: crypto policies and FIPS-compliant algorithm settings.
-- Protocol baseline: legacy SSL/TLS versions disabled in OpenSSL, GnuTLS, Java, Windows SChannel and .NET; TLS 1.3 not disabled on Windows.
-- Algorithms and key sizes: legacy SSH and Kerberos algorithms, weak ciphers, short RSA and Diffie-Hellman keys, weak certificate signatures, disk encryption key length.
-- Inventory: cryptographic packages and settings, programs that use cryptographic libraries, TPM and Secure Boot keys. No pass or fail.
+| Question | What the rules read |
+|---|---|
+| What cryptography is here? | Cryptographic packages and settings, SSH host key types and sizes, running programs that loaded a cryptographic library, TPM algorithms, Secure Boot keys. These rules do not judge what they list. |
+| Can this host do post-quantum key exchange? | Versions of OpenSSH, OpenSSL, GnuTLS, Java and Windows, and programs that bring their own TLS code (OpenSSL, Node.js, Go, Java), also in containers. |
+| Is it switched on? | OpenSSL groups, system crypto policies, SSH server settings, the Windows Schannel group list, TLS 1.3 on Windows, ML-KEM in IPsec and OpenVPN, preshared keys in WireGuard. |
+| Is it used? | What the SSH server of a Linux host really offers, and a real TLS handshake with the services that listen on the host. |
+| What is weak already? | Old SSL/TLS versions, weak SSH, TLS and Kerberos algorithms, short RSA and Diffie-Hellman keys, SHA-1 certificate signatures, disk encryption below AES-256, FIPS settings. |
 
-Rules that show a missing post-quantum capability have the severity `informative`: they fail on hosts that are not ready, which many current systems are not, and point to a migration gap instead of a vulnerability. Rules about algorithms that are weak today keep their normal severity. Only rules that test for ML-KEM carry `std:NIST_PQC:FIPS-203`.
+The rules read the host itself, so they also cover what a network scan of TLS and SSH ports does not show: programs that ship their own TLS library, VPN configuration, disk encryption and firmware keys.
 
-Apart from the two negotiation rules, these rules indicate readiness; they do not test that post-quantum algorithms are negotiated. See the `std:NIST_PQC` section of [MAPPINGS.md](MAPPINGS.md) for the current list.
+### Requirements and how the rules help
+
+| Source | What it asks for | Rules that give evidence |
+|---|---|---|
+| [NIST FIPS 203](https://csrc.nist.gov/pubs/fips/203/final) (ML-KEM), [204](https://csrc.nist.gov/pubs/fips/204/final) (ML-DSA), [205](https://csrc.nist.gov/pubs/fips/205/final) (SLH-DSA) | The post-quantum algorithms to migrate to | `std:NIST_PQC:FIPS-203`: rules that test for ML-KEM. `std:NIST_PQC:FIPS-204`: the OpenSSL 3.5 rule only. No rule tests for SLH-DSA. |
+| [NIST IR 8547](https://csrc.nist.gov/pubs/ir/8547/final) (final, October 2026) | Quantum-vulnerable public-key algorithms deprecated after 2030 and disallowed after 2035, at every key size | `std:NIST_PQC:transition`: all rules of this pack |
+| US Executive Order 14412 and [OMB M-26-15](https://www.whitehouse.gov/wp-content/uploads/2026/06/M-26-15-Execution-of-the-Migration-to-Post-Quantum-Cryptography.pdf) (federal agencies) | Automated cryptographic inventory; TLS 1.3 by January 2, 2030; for high value assets and high impact systems, post-quantum key establishment by the end of 2030 and signatures by the end of 2031 | `std:OMB_PQC` (Linux): M-23-02 for the inventory, M-26-15 for the migration. On Windows: Windows Cryptographic Inventory, Windows TLS 1.3 Not Disabled and the ML-KEM rules. |
+| [UK NCSC timelines](https://www.ncsc.gov.uk/guidance/pqc-migration-timelines) | Discovery and a plan by 2028, highest priorities by 2031, complete by 2035 | `std:NCSC:PQC_readiness` |
+| [EU coordinated roadmap](https://digital-strategy.ec.europa.eu/en/library/coordinated-implementation-roadmap-transition-post-quantum-cryptography) | Planning and pilots started by the end of 2026, high-risk use cases migrated by the end of 2030, medium-risk by the end of 2035 | No tag of its own. Most rules carry `std:NIS2:Art21.2(h)`, the NIS2 measure on cryptography. |
+| [BIS Papers No 158](https://www.bis.org/publ/bppdf/bispap158.pdf) (financial sector) | Awareness and a cryptographic inventory first, then a phased, crypto-agile migration | `std:BIS:QuantumRoadmap` |
+| [Bank of Israel letter 202501](https://boi.org.il/media/sm4f1ssu/202501en.pdf) (banks in Israel) | Prepare for quantum risks, including a map of the encryption in use | `std:BOI_202501` (Linux) |
+
+Many of the rules also carry tags for PCI DSS, ISO/IEC 27001, DORA, HIPAA and NIST SP 800-53, so one result serves several reports. LEA has report wording for `NIST_PQC`, `OMB_PQC`, `NCSC`, `BIS` and `BOI_202501` in [`frameworks/`](frameworks/).
+
+### Reading the results
+
+- Rules that show a missing post-quantum capability have the severity `informative`: they fail on hosts that are not ready, which many current systems are not, and point to a migration gap instead of a vulnerability. Rules about algorithms that are weak today keep their normal severity.
+- Some rules test a live service. `SSH Server Offers Hybrid Post-Quantum Key Exchange` (Linux) is active by default; it accepts sntrup761 as well as ML-KEM. The two `Local TLS Services Negotiate Hybrid Post-Quantum Key Exchange` rules (Linux and Windows) ship inactive, because their connections appear in the logs of the services and may trigger intrusion detection. The Windows rule needs OpenSSL 3.5 or later on the host. `PostgreSQL TLS Offers Post-Quantum Key Exchange` asks the database for its settings, ships inactive and needs a check account.
+- All other rules show readiness. They read versions and settings and do not prove that a connection used a post-quantum algorithm.
+- Several Linux rules need an LEA release that reads their output. Earlier releases report *Could not check*, not a pass. The rule descriptions say which.
+- The rules that check for post-quantum capability have no remedy: changing key exchange settings can lock out older clients.
+
+### What the rules do not cover
+
+- **CNSA 2.0.** The TLS rules accept any hybrid ML-KEM group, including X25519MLKEM768. CNSA 2.0 requires ML-KEM-1024 and ML-DSA-87, so a pass is not evidence of CNSA 2.0 compliance.
+- **Post-quantum signatures and certificates.** Certificate rules look for short RSA keys and SHA-1 signatures. RSA-3072 and P-256 pass them, although NIST IR 8547 deprecates those too after 2030.
+- **Source code, HSMs, cloud key services and devices without an LEA agent**, such as most network equipment.
+- **A CBOM file.** LEA stores the inventory with the host; it does not export a CycloneDX cryptographic bill of materials.
+
+### Where to start
+
+1. Add the inventory rules and `Trusted Root CA Inventory` to all hosts.
+2. Add the capability and configuration rules, and start with hosts that handle data that must stay secret beyond 2030.
+3. Fix what is weak today: old protocols, short keys, SHA-1 signatures.
+4. Upgrade the libraries, switch on hybrid key exchange, then activate the TLS handshake rules on a few hosts to confirm it.
+
+The `std:NIST_PQC` section of [MAPPINGS.md](MAPPINGS.md) lists the current rules.
 
 ## Trusted root CAs
 
