@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-1030 rules. Adds the category `application_services`: rules that log in to databases and other services and query the policy they enforce. Extends the post-quantum readiness pack and adds inventory rules, among them the trusted root CAs of each host.
+1032 rules. Adds the category `application_services`: rules that log in to databases and other services and query the policy they enforce. Extends the post-quantum readiness pack and adds inventory rules, among them the trusted root CAs of each host.
 
 ### Added
 
@@ -28,6 +28,8 @@
 - Opt-in sudo parameters, all `no` by default and each with one fixed read-only command in the description: `CRYPTTAB_SUDO`, `IKE_SUDO`, `INVENTORY_TPM_SUDO`, `SSH_MATCH_SUDO`, `SSH_SETTINGS_SUDO`, `TLS_PROCESS_SUDO`, `VOLUMES_SUDO` and `WIREGUARD_SUDO`.
 - Framework profiles and tags for Bank of Israel letter 202501 (`std:BOI_202501`) and the OMB memoranda M-23-02 and M-26-15 (`std:OMB_PQC`) on the Linux cryptography rules. `std:PCI_DSS_4:12.3.3` and `std:DORA:Art9` added to the cryptographic inventory rules.
 - None of the new rules has a remedy: changing key exchange settings can lock out older clients.
+- Kernel TLS Module Blocked (Dirty Wrap, CVE-2026-145930) (Linux): the tls module is not loaded and an `install tls` line in `/etc/modprobe.d` blocks its loading, the vendor mitigation until a patched kernel runs. The advisory remedy writes the block and unloads the module; it skips hosts that use bonding, which depends on tls, and hosts where the module is in use. Unprotected hosts with bonding get their own finding, `bonding in use: do not block tls`. The kernel version is not checked: Ubuntu and SUSE Linux Enterprise had no fixed kernel on 23 December 2026.
+- glibc Package Fixes CVE-2026-136270 (Ubuntu, SLES): the libc6 or glibc package has the vendor fix (USN-9730-1, SUSE-SU-2026:6190-1). Failing hosts are split into two findings: a fixed package is released, or the release has none yet. The advisory remedy updates the package.
 
 ### Changed
 
