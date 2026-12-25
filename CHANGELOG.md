@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.10.1 - 2026-12-25
+
+1032 rules, distributed as a signed LEA rule pack.
+
+### Added
+
+- Remedies (disabled, under `_remedy`) and the parameter `REMEDY_SUDO` for Docker no-new-privileges Enabled by Default and Docker Userland Proxy Disabled. The remedy sets the key in `/etc/docker/daemon.json` and keeps every other setting, with a backup in `daemon.json.lea.bak`. It needs python3 or jq on the host, changes nothing when dockerd was started with the same setting as a flag, and does not restart Docker: after changing the file it prints a `LEA_RULE_restart_needed` line telling the administrator to restart Docker manually (`systemctl restart docker`).
+
 ## v1.10.0 - 2026-12-24
 
 1032 rules, distributed as a signed LEA rule pack. Adds the category `application_services`: rules that log in to databases and other services and query the policy they enforce. Extends the post-quantum readiness pack and adds inventory rules, among them the trusted root CAs of each host.

@@ -1,7 +1,7 @@
 {
   "uid": "731ab240-f122-4c3b-a079-2bb2ce3b81d1",
   "name": "Docker Userland Proxy Disabled",
-  "description": "Ensures \"userland-proxy\": false, so published ports are handled by iptables NAT rules rather than a userland proxy process with a wider attack surface. Passes with LEA_RULE_no_service when dockerd is not running.",
+  "description": "Ensures \"userland-proxy\": false, so published ports are handled by iptables NAT rules rather than a userland proxy process with a wider attack surface. Passes with LEA_RULE_no_service when dockerd is not running. The check reads /etc/docker/daemon.json only: a daemon started with the --userland-proxy flag fails it. The remedy sets \"userland-proxy\": false in /etc/docker/daemon.json and keeps every other setting (backup in /etc/docker/daemon.json.lea.bak, made once; the file is created when missing and rewritten with two-space indentation). It needs python3 or jq on the host and changes nothing without one of them, when daemon.json is not a valid JSON object, or when dockerd was started with the --userland-proxy flag, because Docker refuses to start with a setting given both as a flag and in daemon.json. Docker is not restarted: the check passes right away, but the running daemon keeps its old setting until an administrator restarts it (systemctl restart docker), which stops running containers unless live-restore is on. After changing the file, the remedy prints one line starting with LEA_RULE_restart_needed as that reminder; it appears in the result of that run. After that restart, published ports are forwarded by NAT rules alone: no docker-proxy process holds the host port, connections from the host itself to a published port through the IPv6 loopback address (::1) can stop working, and a container reaches its own published port through hairpin NAT. Parameter REMEDY_SUDO chooses how the remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing. With REMEDY_SUDO set to yes, the sudo rule below lets the agent user write arbitrary content to /etc/docker/daemon.json (for example a container runtime of its choice), which amounts to root on this host, so prefer an agent running as root or leave the remedy off.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY these exact commands without a password: lea ALL=(root) NOPASSWD: /bin/cp -p /etc/docker/daemon.json /etc/docker/daemon.json.lea.bak, /usr/bin/tee /etc/docker/daemon.json",
   "active": true,
   "category": "container_security",
   "cycle": 3600,
@@ -31,10 +31,24 @@
         "label": "Docker userland proxy enabled"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; f=/etc/docker/daemon.json; if for p in /proc/[0-9]*; do if [ \"$(cat \"$p/comm\" 2>/dev/null)\" = dockerd ]; then tr '\\0' '\\n' < \"$p/cmdline\"; fi; done 2>/dev/null | grep -Eq -e '^--userland-proxy(=|$)'; then :; else if [ ! -e \"$f\" ]; then c='{}'; else c=$(cat \"$f\") && { [ -n \"$c\" ] || c='{}'; }; fi && if command -v python3 >/dev/null 2>&1; then n=$(printf '%s\\n' \"$c\" | python3 -c 'import json,sys; d=json.load(sys.stdin); d[\"userland-proxy\"]=False; json.dump(d,sys.stdout,indent=2)'); elif command -v jq >/dev/null 2>&1; then n=$(printf '%s\\n' \"$c\" | jq '.[\"userland-proxy\"]=false'); else n=''; fi && [ -n \"$n\" ] && { [ ! -e \"$f\" ] || [ -e \"$f.lea.bak\" ] || $s cp -p \"$f\" \"$f.lea.bak\"; } && printf '%s\\n' \"$n\" | $s tee \"$f\" >/dev/null && echo 'LEA_RULE_restart_needed: /etc/docker/daemon.json changed, restart Docker manually to apply it (systemctl restart docker); this stops running containers unless live-restore is on'; fi",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:CIS",
     "std:CIS_Controls_v8:4.1",
