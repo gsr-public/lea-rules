@@ -228,7 +228,7 @@ Many of the rules also carry tags for PCI DSS, ISO/IEC 27001, DORA, HIPAA and NI
 - **CNSA 2.0.** The TLS rules accept any hybrid ML-KEM group, including X25519MLKEM768. CNSA 2.0 requires ML-KEM-1024 and ML-DSA-87, so a pass is not evidence of CNSA 2.0 compliance.
 - **Post-quantum signatures and certificates.** Certificate rules look for short RSA keys and SHA-1 signatures. RSA-3072 and P-256 pass them, although NIST IR 8547 deprecates those too after 2030.
 - **Source code, HSMs, cloud key services and devices without an LEA agent**, such as most network equipment.
-- **A CBOM file.** LEA stores the inventory with the host; it does not export a CycloneDX cryptographic bill of materials.
+- **A CBOM file.** The rules collect the data but do not write the file. LEA 2.3.6 and later exports a CycloneDX 1.6 cryptographic bill of materials for Linux hosts from its **Cryptography** tab.
 
 ### Where to start
 
