@@ -1,7 +1,7 @@
 {
   "uid": "f8e853d5-bf38-4098-87de-4bcaea6b4cef",
   "name": "Kernel Module Signature Enforcement Active",
-  "description": "Ensures the kernel refuses unsigned kernel modules: either module.sig_enforce is Y or kernel lockdown (which enforces module signatures) is in integrity or confidentiality mode.",
+  "description": "Ensures the kernel refuses unsigned kernel modules: either module.sig_enforce is Y or kernel lockdown (which enforces module signatures) is in integrity or confidentiality mode.\nThe remedy turns enforcement on at once and adds module.sig_enforce=1 to the boot options (grubby, or a file in /etc/default/grub.d). It cannot be turned off again without a reboot. Unsigned modules, for example self-built or DKMS drivers without an enrolled key, no longer load: check them first. Parameter REMEDY_SUDO chooses how the Linux remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY these exact commands without a password: lea ALL=(root) NOPASSWD: /usr/bin/tee /sys/module/module/parameters/sig_enforce, /usr/sbin/grubby --update-kernel\\=ALL --args\\=module.sig_enforce\\=1, /bin/mkdir -p /etc/default/grub.d, /usr/bin/tee /etc/default/grub.d/99-lea-module-signatures.cfg, /usr/sbin/update-grub (the boot configuration entry amounts to root)",
   "active": true,
   "category": "kernel_security",
   "cycle": 3600,
@@ -31,10 +31,24 @@
         "label": "Kernel module signatures not enforced"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; printf 1 | $s tee /sys/module/module/parameters/sig_enforce >/dev/null; if command -v grubby >/dev/null; then $s grubby --update-kernel=ALL --args=module.sig_enforce=1 >/dev/null; elif command -v update-grub >/dev/null; then $s mkdir -p /etc/default/grub.d; printf 'GRUB_CMDLINE_LINUX=\"$GRUB_CMDLINE_LINUX module.sig_enforce=1\"\\n' | $s tee /etc/default/grub.d/99-lea-module-signatures.cfg >/dev/null; $s update-grub >/dev/null 2>&1; fi",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:CIS",
     "std:CIS_Controls_v8:4.1",

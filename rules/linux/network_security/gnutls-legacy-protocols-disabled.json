@@ -1,7 +1,7 @@
 {
   "uid": "08a4ecbb-ac4f-42cf-8725-5e0075d0e48c",
   "name": "GnuTLS Legacy Protocols Disabled",
-  "description": "Ensures the GnuTLS system configuration excludes the legacy protocols SSL 3.0, TLS 1.0 and TLS 1.1. Reads the file GnuTLS uses: the crypto policy (/etc/crypto-policies/back-ends/gnutls.config) on RHEL-family systems, /etc/gnutls/config elsewhere. In the allowlist form of RHEL 9 and 10 a protocol is off unless the file enables it; otherwise the priority string must remove it.",
+  "description": "Ensures the GnuTLS system configuration excludes the legacy protocols SSL 3.0, TLS 1.0 and TLS 1.1. Reads the file GnuTLS uses: the crypto policy (/etc/crypto-policies/back-ends/gnutls.config) on RHEL-family systems, /etc/gnutls/config elsewhere. In the allowlist form of RHEL 9 and 10 a protocol is off unless the file enables it; otherwise the priority string must remove it.\nOn Ubuntu and Debian the remedy adds a SYSTEM priority without SSL 3.0, TLS 1.0 and TLS 1.1 to /etc/gnutls/config and keeps the rest of the file. It applies to programs that use the system priority, after a restart. RHEL-family hosts take this setting from the system crypto policy. Parameter REMEDY_SUDO chooses how the Linux remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY these exact commands without a password: lea ALL=(root) NOPASSWD: /bin/mkdir -p /etc/gnutls, /bin/sed -i -E s/^(SYSTEM\\[\\[\\:space\\:\\]\\]\\*\\=.\\*)$/\\\\\\\\1\\:-VERS-SSL3.0\\:-VERS-TLS1.0\\:-VERS-TLS1.1\\:-VERS-DTLS1.0/ /etc/gnutls/config, /bin/sed -i /^\\\\\\\\\\[priorities\\\\\\\\\\]/a\\ SYSTEM\\=NORMAL\\:-VERS-SSL3.0\\:-VERS-TLS1.0\\:-VERS-TLS1.1\\:-VERS-DTLS1.0 /etc/gnutls/config, /usr/bin/tee -a /etc/gnutls/config, /bin/chmod 644 /etc/gnutls/config",
   "active": true,
   "category": "network_security",
   "cycle": 3600,
@@ -60,10 +60,27 @@
         "label": "GnuTLS TLS 1.1 allowed"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; f=/etc/gnutls/config; v=-VERS-SSL3.0:-VERS-TLS1.0:-VERS-TLS1.1:-VERS-DTLS1.0; $s mkdir -p /etc/gnutls; if [ -f $f ] && grep -qE '^SYSTEM[[:space:]]*=' $f; then $s sed -i -E \"s/^(SYSTEM[[:space:]]*=.*)\\$/\\1:$v/\" $f; elif [ -f $f ] && grep -qF '[priorities]' $f; then $s sed -i \"/^\\[priorities\\]/a SYSTEM=NORMAL:$v\" $f; else printf '\\n[priorities]\\nSYSTEM=NORMAL:%s\\n' \"$v\" | $s tee -a $f >/dev/null; fi; $s chmod 644 $f",
+        "system": [
+          "Linux"
+        ],
+        "distribution": [
+          "Ubuntu",
+          "Debian GNU/Linux"
+        ]
+      }
+    ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:CIS",
     "std:CIS_Controls_v8:3.10",

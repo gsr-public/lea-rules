@@ -1,5 +1,26 @@
 # Changelog
 
+## v1.11.0 - 2026-12-30
+
+1051 rules, distributed as a signed LEA rule pack. Extends the post-quantum readiness pack, mainly on Windows.
+
+### Added
+
+- 8 Linux rules: Local TLS Services Refuse RSA Key Transport (shipped inactive), TLS Certificates Expire Before Classical Signatures Are Withdrawn, SSH Authorized Keys Without DSA or Short RSA Keys, SSH Client Offers Hybrid Post-Quantum Key Exchange, LUKS Volumes Use LUKS2 With Argon2, Web Server Configuration Keeps Hybrid Post-Quantum Groups, Package Repository Signing Keys Without DSA or Short RSA Keys, Bouncy Castle Libraries Provide ML-KEM.
+- 11 Windows rules: Windows SSH Server Offers Hybrid Post-Quantum Key Exchange, Windows SSH Server Does Not Offer Weak Ciphers or MACs, Windows SSH Host Keys Without DSA or Short RSA Keys, Windows TLS Cipher Suites Without RSA Key Transport, Windows Bundled OpenSSL, Node.js and Go Programs Provide ML-KEM, Windows Java Runtimes Support Hybrid Post-Quantum TLS, Windows BitLocker Uses AES-256 on All Fixed Drives, Windows SMB Server Requires Encryption and Prefers AES-256, Windows VPN Connections Have Post-Quantum Protection, Windows Certificate Authority Key and Hash Ready for Post-Quantum, Windows Machine Certificates Expire Before Classical Signatures Are Withdrawn.
+
+- Remedies (disabled, under `_remedy`) for 24 Linux and 43 Windows rules of the post-quantum readiness group: hybrid key exchange for the SSH server and client, OpenSSL, the RHEL crypto policy, web servers and Windows TLS; weak SSH ciphers, MACs, host keys and authorized keys; Kerberos encryption types; GnuTLS and OpenSSL protocol versions; PAM hashing; kernel module signatures; SChannel protocols and ciphers; RDP, NTLM, SMB, LDAP, WinRM, .NET, FIPS, certificate authority hash and BitLocker. The Linux ones carry the parameter `REMEDY_SUDO`. Each description says what the remedy changes and which clients can lose access.
+
+### Changed
+
+- Windows Hybrid Post-Quantum TLS Group Enabled accepts only the exact names Windows knows (X25519_MLKEM768, SecP256r1_MLKEM768, SecP384r1_MLKEM1024). Windows stores a misspelled name such as X25519MLKEM768 without an error and ignores it; the rule passed in that case.
+- Windows Local TLS Services Negotiate Hybrid Post-Quantum Key Exchange no longer needs OpenSSL on the host: PowerShell sends the client hello itself. It now also tests Remote Desktop, reports TLS 1.2, RSA key transport and Diffie-Hellman, and has the parameter `TLS_SKIP_PORTS`. Needs an LEA release that reads this output. Still shipped inactive.
+- Windows OpenSSH Server Keeps Post-Quantum Key Exchange also checks that the installed OpenSSH knows a hybrid key exchange (`ssh -Q kex`). It looked at the version only and passed the OpenSSH 9.5 that comes with Windows Server 2025, which is built without sntrup761 and ML-KEM. Such hosts change from pass to fail.
+- Windows BitLocker System Drive Uses AES-256 reports Could not check when the agent has no administrator rights. It reported a failure, because manage-bde writes the refusal to stdout.
+- The 33 Windows rules that export the local security policy with secedit (user rights, password policy, built-in Administrator account, anonymous SID translation) try a refused export up to 10 times and then report Could not check with the message of secedit. They discarded the message and reported a failure.
+- 21 Windows rules carry `std:BOI_202501:7` (Bank of Israel letter 202501), like their Linux counterparts. The framework had evidence from Linux and macOS only.
+- Windows BitLocker Uses AES-256 on All Fixed Drives also prints vendor, model and whether protection is on, and Trusted Root CA Inventory prints key and signature on Windows. Newer LEA releases show both, and the SSH server of Windows hosts, in the cryptographic inventory; the verdicts do not change with older ones.
+
 ## v1.10.1 - 2026-12-25
 
 1032 rules, distributed as a signed LEA rule pack.

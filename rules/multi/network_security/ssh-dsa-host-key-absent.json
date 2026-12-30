@@ -1,7 +1,7 @@
 {
   "uid": "c9d71604-a602-4545-b3ea-7a2ee68cc9fc",
   "name": "SSH DSA Host Key Absent",
-  "description": "Ensures no DSA (ssh-dss) host key exists in /etc/ssh. DSA is limited to 1024-bit keys and SHA-1, and was removed from OpenSSH 10.",
+  "description": "Ensures no DSA (ssh-dss) host key exists in /etc/ssh. DSA is limited to 1024-bit keys and SHA-1, and was removed from OpenSSH 10.\nOn Linux the remedy comments out HostKey lines for the DSA key, deletes the DSA host key files and reloads sshd. Current OpenSSH versions do not use DSA keys any more. Parameter REMEDY_SUDO chooses how the Linux remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY these exact commands without a password: lea ALL=(root) NOPASSWD: /usr/bin/find -L /etc/ssh/sshd_config /etc/ssh/sshd_config.d -maxdepth 1 -type f ( -name sshd_config -o -name \\*.conf ) -exec sed --follow-symlinks -i -E /^\\[\\[\\:space\\:\\]\\]\\*HostKey\\[\\[\\:space\\:\\]\\]+.\\*ssh_host_dsa_key/I\\ s/^/\\#/ {} +, /bin/rm -f /etc/ssh/ssh_host_dsa_key /etc/ssh/ssh_host_dsa_key.pub, /usr/sbin/sshd -t, /bin/systemctl reload sshd, /bin/systemctl reload ssh, /usr/bin/pkill -HUP -o -x sshd (the backslashes make sudoers read the characters literally; an account that may write the sshd configuration can be used to become root, so an agent that runs as root is the better choice)",
   "active": true,
   "category": "network_security",
   "cycle": 3600,
@@ -57,10 +57,24 @@
         "label": "SSH DSA host key present"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; $s find -L /etc/ssh/sshd_config /etc/ssh/sshd_config.d -maxdepth 1 -type f '(' -name sshd_config -o -name '*.conf' ')' -exec sed --follow-symlinks -i -E '/^[[:space:]]*HostKey[[:space:]]+.*ssh_host_dsa_key/I s/^/#/' '{}' + 2>/dev/null; $s rm -f /etc/ssh/ssh_host_dsa_key /etc/ssh/ssh_host_dsa_key.pub; if $s /usr/sbin/sshd -t; then $s systemctl reload sshd >/dev/null 2>&1 || $s systemctl reload ssh >/dev/null 2>&1 || $s pkill -HUP -o -x sshd; sleep 1; fi",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:NIST_800-53:SC-12",
     "std:NIST_800-53:SC-13",

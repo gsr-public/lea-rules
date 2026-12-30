@@ -1,7 +1,7 @@
 {
   "uid": "9664f302-9457-4d08-95a6-d07797cbc0d6",
   "name": "Windows SMB Client Signing Required",
-  "description": "Ensures the SMB client always requires packet signing (RequireSecuritySignature = 1) when connecting to file servers.",
+  "description": "Ensures the SMB client always requires packet signing (RequireSecuritySignature = 1) when connecting to file servers.\nThe remedy requires signing for outgoing SMB connections. File servers without SMB signing can no longer be used.",
   "active": true,
   "category": "network_security",
   "cycle": 3600,
@@ -31,7 +31,15 @@
         "label": "SMB client signing not required"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "Set-SmbClientConfiguration -RequireSecuritySignature $true -Force -Confirm:$false",
+        "system": [
+          "Windows"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
   "parameters": [],

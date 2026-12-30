@@ -1,7 +1,7 @@
 {
   "uid": "60377e66-b7d5-439a-bd1d-62390e128311",
   "name": "Windows RDP Encryption Level High",
-  "description": "Ensures Remote Desktop sessions use the High (3) or FIPS-compliant (4) encryption level.",
+  "description": "Ensures Remote Desktop sessions use the High (3) or FIPS-compliant (4) encryption level.\nThe remedy sets MinEncryptionLevel to 3 (High) for new RDP sessions.",
   "active": true,
   "category": "access_control",
   "cycle": 3600,
@@ -31,7 +31,15 @@
         "label": "RDP encryption level not High"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "reg add \"HKLM\\SYSTEM\\CurrentControlSet\\Control\\Terminal Server\\WinStations\\RDP-Tcp\" /v MinEncryptionLevel /t REG_DWORD /d 3 /f | Out-Null",
+        "system": [
+          "Windows"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
   "parameters": [],

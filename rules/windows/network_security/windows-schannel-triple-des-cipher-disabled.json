@@ -1,7 +1,7 @@
 {
   "uid": "32485878-061c-40a9-89e4-cc13bb4013cc",
   "name": "Windows SChannel Triple-DES Cipher Disabled",
-  "description": "Ensures the Triple DES 168 cipher is explicitly disabled in SCHANNEL (Enabled = 0). 3DES has a 64-bit block size (Sweet32) and is not enabled-by-absence safe on older Windows versions.",
+  "description": "Ensures the Triple DES 168 cipher is explicitly disabled in SCHANNEL (Enabled = 0). 3DES has a 64-bit block size (Sweet32) and is not enabled-by-absence safe on older Windows versions.\nThe remedy disables Triple-DES in SChannel. Very old clients, such as Windows XP, can no longer connect. Services and programs use the change after a restart of the host.",
   "active": true,
   "category": "network_security",
   "cycle": 3600,
@@ -31,7 +31,15 @@
         "label": "SChannel Triple-DES cipher enabled"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "reg add \"HKLM\\SYSTEM\\CurrentControlSet\\Control\\SecurityProviders\\SCHANNEL\\Ciphers\\Triple DES 168\" /v Enabled /t REG_DWORD /d 0 /f | Out-Null",
+        "system": [
+          "Windows"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
   "parameters": [],

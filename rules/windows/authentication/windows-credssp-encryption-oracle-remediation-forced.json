@@ -1,7 +1,7 @@
 {
   "uid": "0ba5d733-b422-4731-a338-c1f2d51e5ae5",
   "name": "Windows CredSSP Encryption Oracle Remediation Forced",
-  "description": "Ensures CredSSP only talks to updated clients and servers (AllowEncryptionOracle = 0), mitigating CVE-2018-0886.",
+  "description": "Ensures CredSSP only talks to updated clients and servers (AllowEncryptionOracle = 0), mitigating CVE-2018-0886.\nThe remedy sets AllowEncryptionOracle to 0 (Force updated clients). RDP and other CredSSP connections with unpatched clients or servers stop working.",
   "active": true,
   "category": "authentication",
   "cycle": 3600,
@@ -31,7 +31,15 @@
         "label": "CredSSP oracle remediation not forced"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "reg add \"HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System\\CredSSP\\Parameters\" /v AllowEncryptionOracle /t REG_DWORD /d 0 /f | Out-Null",
+        "system": [
+          "Windows"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
   "parameters": [],

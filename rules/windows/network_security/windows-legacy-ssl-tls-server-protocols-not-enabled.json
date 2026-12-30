@@ -4,7 +4,7 @@
   "former_names": [
     "Windows Legacy TLS Protocols Disabled"
   ],
-  "description": "Ensures SSL 2.0, SSL 3.0, TLS 1.0 and TLS 1.1 are not explicitly enabled for SCHANNEL server endpoints. Each pattern only inspects the values of its own registry key, so settings of other protocol keys cannot cause false results.",
+  "description": "Ensures SSL 2.0, SSL 3.0, TLS 1.0 and TLS 1.1 are not explicitly enabled for SCHANNEL server endpoints. Each pattern only inspects the values of its own registry key, so settings of other protocol keys cannot cause false results.\nThe remedy disables SSL 2.0, SSL 3.0, TLS 1.0 and TLS 1.1 for server connections. Clients that only know these versions can no longer connect. Services and programs use the change after a restart of the host.",
   "active": true,
   "category": "network_security",
   "cycle": 3600,
@@ -73,7 +73,15 @@
         "label": "TLS 1.1 server enabled"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "reg add \"HKLM\\SYSTEM\\CurrentControlSet\\Control\\SecurityProviders\\SCHANNEL\\Protocols\\SSL 2.0\\Server\" /v Enabled /t REG_DWORD /d 0 /f | Out-Null; reg add \"HKLM\\SYSTEM\\CurrentControlSet\\Control\\SecurityProviders\\SCHANNEL\\Protocols\\SSL 2.0\\Server\" /v DisabledByDefault /t REG_DWORD /d 1 /f | Out-Null; reg add \"HKLM\\SYSTEM\\CurrentControlSet\\Control\\SecurityProviders\\SCHANNEL\\Protocols\\SSL 3.0\\Server\" /v Enabled /t REG_DWORD /d 0 /f | Out-Null; reg add \"HKLM\\SYSTEM\\CurrentControlSet\\Control\\SecurityProviders\\SCHANNEL\\Protocols\\SSL 3.0\\Server\" /v DisabledByDefault /t REG_DWORD /d 1 /f | Out-Null; reg add \"HKLM\\SYSTEM\\CurrentControlSet\\Control\\SecurityProviders\\SCHANNEL\\Protocols\\TLS 1.0\\Server\" /v Enabled /t REG_DWORD /d 0 /f | Out-Null; reg add \"HKLM\\SYSTEM\\CurrentControlSet\\Control\\SecurityProviders\\SCHANNEL\\Protocols\\TLS 1.0\\Server\" /v DisabledByDefault /t REG_DWORD /d 1 /f | Out-Null; reg add \"HKLM\\SYSTEM\\CurrentControlSet\\Control\\SecurityProviders\\SCHANNEL\\Protocols\\TLS 1.1\\Server\" /v Enabled /t REG_DWORD /d 0 /f | Out-Null; reg add \"HKLM\\SYSTEM\\CurrentControlSet\\Control\\SecurityProviders\\SCHANNEL\\Protocols\\TLS 1.1\\Server\" /v DisabledByDefault /t REG_DWORD /d 1 /f | Out-Null",
+        "system": [
+          "Windows"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
   "parameters": [],
@@ -100,6 +108,7 @@
     "std:NIST_CSF_2:PR.DS-02",
     "std:NIST_PQC:transition",
     "std:NCSC:PQC_readiness",
+    "std:BOI_202501:7",
     "cat:network_security",
     "env:windows",
     "env:host_level",

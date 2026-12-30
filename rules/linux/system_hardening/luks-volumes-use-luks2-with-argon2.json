@@ -1,0 +1,81 @@
+{
+  "uid": "9826887e-80df-4567-9fa0-db7c094b1035",
+  "name": "LUKS Volumes Use LUKS2 With Argon2",
+  "description": "Checks the header of every LUKS volume: format LUKS2, and Argon2 as the key derivation of each passphrase keyslot. LUKS1 allows PBKDF2 only, which graphics cards guess quickly, and cannot hold the metadata that newer key protection needs, so it is the format to leave before a cryptographic migration. This is protection against passphrase guessing and a crypto-agility baseline; the cipher is covered by 'Linux Encrypted Volumes Use AES-256'. PBKDF2 in a keyslot that systemd made for a TPM, a FIDO2 token or a recovery key passes, because those keys are random. FIPS mode allows PBKDF2 only, so FIPS hosts fail the second check by design. Sends format version, keyslot numbers, key derivation and token type; no salt, digest or key. Hosts without a LUKS volume pass. Runs once a day.\nPrivilege: reading a LUKS header needs root; with the default agent user a host with a LUKS volume reports Could not check.",
+  "active": true,
+  "category": "system_hardening",
+  "severity": "low",
+  "cycle": 86400,
+  "cmd_info_key": null,
+  "cmd": {
+    "validation": [
+      {
+        "command": "export LC_ALL=C; command -v lsblk >/dev/null || { echo 'LEA_RULE_cannot_test: lsblk is not installed' >&2; exit 0; }; l=$(lsblk -rnpo NAME,FSTYPE) || { echo 'LEA_RULE_cannot_test: the block devices could not be read' >&2; exit 0; }; echo '## devices'; printf '%s\\n' \"$l\"; r=0; for d in $(printf '%s\\n' \"$l\" | awk '$2 == \"crypto_LUKS\" { print $1 }' | sort -u); do command -v cryptsetup >/dev/null || { echo 'LEA_RULE_cannot_test: cryptsetup is not installed' >&2; exit 0; }; h=$(cryptsetup luksDump \"$d\") || { echo \"LEA_RULE_cannot_test: $d\" >&2; r=1; continue; }; printf '%s\\n' \"$h\" | awk -v d=\"$d\" '/^Version:/ { v = $2 } /^[A-Z]/ { s = $1 } s == \"Keyslots:\" && /^  [0-9]+: / { k = $1 + 0; n[++c] = k } s == \"Keyslots:\" && $1 == \"PBKDF:\" { p[k] = $2 } s == \"Tokens:\" && /^  [0-9]+: / { t = $2 } s == \"Tokens:\" && $1 == \"Keyslot:\" { o[$2] = t } END { print \"LUKS device=\" d \" version=\" v; for (i = 1; i <= c; i++) print \"KEYSLOT device=\" d \" slot=\" n[i] \" pbkdf=\" p[n[i]] \" token=\" (n[i] in o ? o[n[i]] : \"-\") }'; done; [ \"$r\" = 0 ] && echo 'LEA_RULE_end'; true",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
+    "expect": [
+      {
+        "system": [
+          "Linux"
+        ],
+        "distribution": [],
+        "re": {
+          "stdout": "(?m)^LEA_RULE_end",
+          "stderr": "\\A(?![\\s\\S]*(?:Permission denied|Operation not permitted|LEA_RULE_cannot_test))"
+        },
+        "not_re": {
+          "stdout": "(?m)^LUKS [^\\n]* version=1$"
+        },
+        "unknown_re": {
+          "stderr": "Permission denied|Operation not permitted|LEA_RULE_cannot_test"
+        },
+        "label": "Volume uses LUKS1"
+      },
+      {
+        "system": [
+          "Linux"
+        ],
+        "distribution": [],
+        "re": {
+          "stdout": "(?m)^LEA_RULE_end",
+          "stderr": "\\A(?![\\s\\S]*(?:Permission denied|Operation not permitted|LEA_RULE_cannot_test))"
+        },
+        "not_re": {
+          "stdout": "(?m)^KEYSLOT [^\\n]* pbkdf=pbkdf2 token=(?!systemd-)[^\\n]*$"
+        },
+        "unknown_re": {
+          "stderr": "Permission denied|Operation not permitted|LEA_RULE_cannot_test"
+        },
+        "label": "Passphrase keyslot without Argon2"
+      }
+    ],
+    "_remedy": [],
+    "system": []
+  },
+  "parameters": [],
+  "tags": [
+    "std:NIST_800-53:SC-28",
+    "std:ISO27001:A.8.24",
+    "std:SOC2:CC6.1",
+    "std:CMMC:SC.L2-3.13.16",
+    "std:PCI_DSS_4:3.5.1",
+    "std:NIS2:Art21.2(h)",
+    "std:DORA:Art9",
+    "std:HIPAA:164.312(a)(2)(iv)",
+    "std:NIST_CSF_2:PR.DS-01",
+    "std:NIST_PQC:transition",
+    "std:NCSC:PQC_readiness",
+    "std:BOI_202501:7",
+    "std:OMB_PQC:M-23-02",
+    "std:BIS:QuantumRoadmap",
+    "cat:system_hardening",
+    "env:linux",
+    "env:host_level",
+    "risk:low",
+    "priv:required"
+  ]
+}

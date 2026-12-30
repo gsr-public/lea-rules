@@ -1,7 +1,7 @@
 {
   "uid": "7b2d8e44-a14a-4b91-b880-d47ebaed736c",
   "name": "Windows SChannel RC4 Ciphers Not Enabled",
-  "description": "Ensures no RC4 cipher is explicitly enabled in the SCHANNEL configuration. RC4 is disabled by default on supported Windows versions, so a missing key passes; an Enabled value other than 0 under any Ciphers\\RC4 key fails.",
+  "description": "Ensures no RC4 cipher is explicitly enabled in the SCHANNEL configuration. RC4 is disabled by default on supported Windows versions, so a missing key passes; an Enabled value other than 0 under any Ciphers\\RC4 key fails.\nThe remedy disables the RC4 ciphers in SChannel. Services and programs use the change after a restart of the host.",
   "active": true,
   "category": "network_security",
   "cycle": 3600,
@@ -31,7 +31,15 @@
         "label": "SChannel RC4 cipher enabled"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "reg add \"HKLM\\SYSTEM\\CurrentControlSet\\Control\\SecurityProviders\\SCHANNEL\\Ciphers\\RC4 40/128\" /v Enabled /t REG_DWORD /d 0 /f | Out-Null; reg add \"HKLM\\SYSTEM\\CurrentControlSet\\Control\\SecurityProviders\\SCHANNEL\\Ciphers\\RC4 56/128\" /v Enabled /t REG_DWORD /d 0 /f | Out-Null; reg add \"HKLM\\SYSTEM\\CurrentControlSet\\Control\\SecurityProviders\\SCHANNEL\\Ciphers\\RC4 64/128\" /v Enabled /t REG_DWORD /d 0 /f | Out-Null; reg add \"HKLM\\SYSTEM\\CurrentControlSet\\Control\\SecurityProviders\\SCHANNEL\\Ciphers\\RC4 128/128\" /v Enabled /t REG_DWORD /d 0 /f | Out-Null",
+        "system": [
+          "Windows"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
   "parameters": [],

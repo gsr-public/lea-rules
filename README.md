@@ -127,7 +127,7 @@ Some remedies change only the running system (for example `sysctl -w` and `modpr
 The LEA agent runs as the unprivileged user `lea`, and most remedies need root. Every Linux remedy therefore starts with `case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac;` and puts `$s` in front of each step that needs root, and the rule carries the parameter `REMEDY_SUDO` (type `internal`, default `no`):
 
 - `no` (default): the remedy runs as the agent user, which works only when the agent runs as root.
-- `yes`: each privileged step runs through `sudo -n`. The description's last line, `Required sudo rule (remedy only, with REMEDY_SUDO set to yes)`, lists the exact commands to allow in sudoers. Without a matching sudo rule, sudo refuses without asking for a password and the check keeps failing. Any other value counts as `no`.
+- `yes`: each privileged step runs through `sudo -n`. The description's last line, `Required sudo rule (remedy only, with REMEDY_SUDO set to yes)`, lists the exact commands to allow in sudoers. Without a matching sudo rule, sudo refuses without asking for a password and the check keeps failing. Any other value counts as `no`. Ubuntu 25.10 and later ship `sudo-rs`, which refuses the backslash escapes in these lines: run the agent as root there, or switch the host to the classic sudo (`sudo.ws`).
 
 A sudo rule that allows `tee` or `sed -i` on a fixed file still lets the agent write any content to that file. Where that file is run, sourced or trusted by root (sudoers, PAM, fstab, profile scripts and similar), the description says the entry amounts to root, and an agent running as root is the better choice. Where the remedy's arguments vary per host (accounts, files found at run time), the description names the commands per host instead of a wildcard: sudoers wildcards also match spaces and extra arguments.
 
@@ -189,15 +189,16 @@ Rules in the category `application_services` log in to a service (PostgreSQL, Ma
 
 ## Post-quantum readiness
 
-A large quantum computer will break RSA, Diffie-Hellman and elliptic-curve cryptography, and traffic recorded today can be decrypted then ("harvest now, decrypt later"). Every current roadmap starts with the same step: find out what cryptography you run. The rules tagged `std:NIST_PQC:` do that on each Linux and Windows host, and for SSH and the OpenSSL cipher list on macOS. They answer five questions:
+A large quantum computer will break RSA, Diffie-Hellman and elliptic-curve cryptography, and traffic recorded today can be decrypted then ("harvest now, decrypt later"). Every current roadmap starts with the same step: find out what cryptography you run. The rules tagged `std:NIST_PQC:` do that on each Linux and Windows host, and for SSH and the OpenSSL cipher list on macOS. They answer six questions:
 
 | Question | What the rules read |
 |---|---|
 | What cryptography is here? | Cryptographic packages and settings, SSH host key types and sizes, running programs that loaded a cryptographic library, TPM algorithms, Secure Boot keys. These rules do not judge what they list. |
-| Can this host do post-quantum key exchange? | Versions of OpenSSH, OpenSSL, GnuTLS, Java and Windows, and programs that bring their own TLS code (OpenSSL, Node.js, Go, Java), also in containers. |
-| Is it switched on? | OpenSSL groups, system crypto policies, SSH server settings, the Windows Schannel group list, TLS 1.3 on Windows, ML-KEM in IPsec and OpenVPN, preshared keys in WireGuard. |
-| Is it used? | What the SSH server of a Linux host really offers, and a real TLS handshake with the services that listen on the host. |
-| What is weak already? | Old SSL/TLS versions, weak SSH, TLS and Kerberos algorithms, short RSA and Diffie-Hellman keys, SHA-1 certificate signatures, disk encryption below AES-256, FIPS settings. |
+| Can this host do post-quantum key exchange? | Versions of OpenSSH, OpenSSL, GnuTLS, Java, Bouncy Castle and Windows, and programs on Linux and Windows that bring their own TLS code (OpenSSL, Node.js, Go, Java), also in containers. |
+| Is it switched on? | OpenSSL groups, group lists in nginx, Apache and HAProxy, system crypto policies, SSH server and client settings, the Windows Schannel group list, TLS 1.3 on Windows, ML-KEM in IPsec and OpenVPN, Windows VPN connections, preshared keys in WireGuard. |
+| Is it used? | What the SSH server of a Linux or Windows host really offers, and a real TLS handshake with the services that listen on the host. |
+| What is weak already? | Old SSL/TLS versions, weak SSH, TLS and Kerberos algorithms, RSA key transport, short RSA and Diffie-Hellman keys (certificates, SSH host and login keys, update signing keys, certificate authorities), SHA-1 certificate signatures, disk and SMB encryption below AES-256, FIPS settings. |
+| What has to be replaced by 2030 and 2035? | Certificates with RSA or elliptic-curve keys that stay valid past these dates, and Windows certificate authorities that sign with such a key. |
 
 The rules read the host itself, so they also cover what a network scan of TLS and SSH ports does not show: programs that ship their own TLS library, VPN configuration, disk encryption and firmware keys.
 
@@ -211,22 +212,22 @@ The rules read the host itself, so they also cover what a network scan of TLS an
 | [UK NCSC timelines](https://www.ncsc.gov.uk/guidance/pqc-migration-timelines) | Discovery and a plan by 2028, highest priorities by 2031, complete by 2035 | `std:NCSC:PQC_readiness` |
 | [EU coordinated roadmap](https://digital-strategy.ec.europa.eu/en/library/coordinated-implementation-roadmap-transition-post-quantum-cryptography) | Planning and pilots started by the end of 2026, high-risk use cases migrated by the end of 2030, medium-risk by the end of 2035 | No tag of its own. Most rules carry `std:NIS2:Art21.2(h)`, the NIS2 measure on cryptography. |
 | [BIS Papers No 158](https://www.bis.org/publ/bppdf/bispap158.pdf) (financial sector) | Awareness and a cryptographic inventory first, then a phased, crypto-agile migration | `std:BIS:QuantumRoadmap` |
-| [Bank of Israel letter 202501](https://boi.org.il/media/sm4f1ssu/202501en.pdf) (banks in Israel) | Prepare for quantum risks, including a map of the encryption in use | `std:BOI_202501` (Linux) |
+| [Bank of Israel letter 202501](https://boi.org.il/media/sm4f1ssu/202501en.pdf) (banks in Israel) | Prepare for quantum risks, including a map of the encryption in use | `std:BOI_202501` (Linux and Windows) |
 
 Many of the rules also carry tags for PCI DSS, ISO/IEC 27001, DORA, HIPAA and NIST SP 800-53, so one result serves several reports. LEA has report wording for `NIST_PQC`, `OMB_PQC`, `NCSC`, `BIS` and `BOI_202501` in [`frameworks/`](frameworks/).
 
 ### Reading the results
 
 - Rules that show a missing post-quantum capability have the severity `informative`: they fail on hosts that are not ready, which many current systems are not, and point to a migration gap instead of a vulnerability. Rules about algorithms that are weak today keep their normal severity.
-- Some rules test a live service. `SSH Server Offers Hybrid Post-Quantum Key Exchange` (Linux) is active by default; it accepts sntrup761 as well as ML-KEM. The two `Local TLS Services Negotiate Hybrid Post-Quantum Key Exchange` rules (Linux and Windows) ship inactive, because their connections appear in the logs of the services and may trigger intrusion detection. The Windows rule needs OpenSSL 3.5 or later on the host. `PostgreSQL TLS Offers Post-Quantum Key Exchange` asks the database for its settings, ships inactive and needs a check account.
+- Some rules test a live service. `SSH Server Offers Hybrid Post-Quantum Key Exchange` (Linux) and the three `Windows SSH` rules are active by default; the hybrid checks accept sntrup761 as well as ML-KEM. The two `Local TLS Services Negotiate Hybrid Post-Quantum Key Exchange` rules (Linux and Windows) and `Local TLS Services Refuse RSA Key Transport` (Linux) ship inactive, because their connections appear in the logs of the services and may trigger intrusion detection. None of them needs OpenSSL on the host. On Ubuntu, set their parameter `TLS_SKIP_PORTS` to `53`: the local DNS service never answers TLS and gives *Could not check*. `PostgreSQL TLS Offers Post-Quantum Key Exchange` asks the database for its settings, ships inactive and needs a check account.
 - All other rules show readiness. They read versions and settings and do not prove that a connection used a post-quantum algorithm.
 - Several Linux rules need an LEA release that reads their output. Earlier releases report *Could not check*, not a pass. The rule descriptions say which.
-- The rules that check for post-quantum capability have no remedy: changing key exchange settings can lock out older clients.
+- The remedies for post-quantum key exchange put the hybrid groups first and keep strong classical ones after them, so clients without post-quantum support still connect. Rules that need a newer operating system, library or program, a change on both ends of a connection, or a new certificate have no remedy: their description says what to do.
 
 ### What the rules do not cover
 
 - **CNSA 2.0.** The TLS rules accept any hybrid ML-KEM group, including X25519MLKEM768. CNSA 2.0 requires ML-KEM-1024 and ML-DSA-87, so a pass is not evidence of CNSA 2.0 compliance.
-- **Post-quantum signatures and certificates.** Certificate rules look for short RSA keys and SHA-1 signatures. RSA-3072 and P-256 pass them, although NIST IR 8547 deprecates those too after 2030.
+- **Post-quantum signatures.** Certificate rules look for short RSA keys, SHA-1 signatures and classical certificates that stay valid past 2030 or 2035. An RSA-3072 or P-256 certificate that expires earlier passes, although it needs a post-quantum replacement too. No rule tests for post-quantum SSH keys, which OpenSSH 10.4 introduced as an experiment.
 - **Source code, HSMs, cloud key services and devices without an LEA agent**, such as most network equipment.
 - **A CBOM file.** The rules collect the data but do not write the file. LEA 2.3.6 and later exports a CycloneDX 1.6 cryptographic bill of materials for Linux hosts from its **Cryptography** tab.
 

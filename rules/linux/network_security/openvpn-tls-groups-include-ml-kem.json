@@ -1,7 +1,7 @@
 {
   "uid": "19c186a2-0404-48ea-954f-4b7ea0ec9c19",
   "name": "OpenVPN TLS Groups Include ML-KEM",
-  "description": "Checks that every configuration of a running OpenVPN can use a hybrid ML-KEM key exchange. A configuration passes when its tls-groups names a hybrid group (for example X25519MLKEM768:X25519), or when it sets no groups and OpenVPN runs with OpenSSL 3.5 or later, whose defaults and the RHEL crypto policy offer X25519MLKEM768; both ends need it. Fails when tls-groups or the system crypto policy names classical groups only, when tls-version-max stops below TLS 1.3, when the TLS library has no ML-KEM, and for static key mode (secret), which has no forward secrecy. The inventory also shows broken ciphers (BF-CBC, DES, RC2, CAST5, none) and whether tls-crypt protects the control channel. Reads *.conf in /etc/openvpn, /etc/openvpn/server and /etc/openvpn/client, the files the running processes were started with, and nested config files. Sends only algorithm settings, never keys or inline blocks: key settings appear as 'present'. Passes with LEA_RULE_no_service when no openvpn process is running.\nPrivilege: RHEL-family systems restrict the server and client directories to root and group openvpn; an unreadable directory or file reports Could not check. To let the agent read them, add the user lea to group openvpn. A readiness indicator with severity informative: a failure shows a post-quantum migration gap, not a vulnerability. Needs an LEA release that reads this output; earlier releases report Could not check.",
+  "description": "Checks that every configuration of a running OpenVPN can use a hybrid ML-KEM key exchange. A configuration passes when its tls-groups names a hybrid group (for example X25519MLKEM768:X25519), or when it sets no groups and OpenVPN runs with OpenSSL 3.5 or later, whose defaults and the RHEL crypto policy offer X25519MLKEM768; both ends need it. Fails when tls-groups or the system crypto policy names classical groups only, when tls-version-max stops below TLS 1.3, when the TLS library has no ML-KEM, and for static key mode (secret), which has no forward secrecy. The inventory also shows broken ciphers (BF-CBC, DES, RC2, CAST5, none) and whether tls-crypt protects the control channel. Reads *.conf in /etc/openvpn, /etc/openvpn/server and /etc/openvpn/client, the files the running processes were started with, and nested config files. Sends only algorithm settings, never keys or inline blocks: key settings appear as 'present'. Passes with LEA_RULE_no_service when no openvpn process is running.\nPrivilege: RHEL-family systems restrict the server and client directories to root and group openvpn; an unreadable directory or file reports Could not check. To let the agent read them, add the user lea to group openvpn. A readiness indicator with severity informative: a failure shows a post-quantum migration gap, not a vulnerability. Needs an LEA release that reads this output; earlier releases report Could not check.\nThe remedy comments out tls-groups and ecdh-curve lines without ML-KEM and a tls-version-max below 1.3 in the configurations under /etc/openvpn, so OpenVPN uses the default groups of its TLS library, which include the hybrid ones from OpenSSL 3.5. With an older library the check keeps failing until it is upgraded. It does not restart OpenVPN, because that cuts the tunnels: restart it in a maintenance window. The other end needs ML-KEM too, otherwise the connection uses a classical group. Parameter REMEDY_SUDO chooses how the Linux remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY these exact commands without a password: lea ALL=(root) NOPASSWD: /usr/bin/find /etc/openvpn -maxdepth 1 -type f -name \\*.conf -exec sed -i -E /^\\[\\[\\:space\\:\\]\\]\\*(tls-groups|ecdh-curve)\\[\\[\\:space\\:\\]\\]/I{/mlkem/I!s/^/\\#/};s/^\\[\\[\\:space\\:\\]\\]\\*tls-version-max\\[\\[\\:space\\:\\]\\]+\"\\?1\\\\\\\\.\\[0-2\\]/\\#&/ {} +, /usr/bin/find /etc/openvpn/server -maxdepth 1 -type f -name \\*.conf -exec sed -i -E /^\\[\\[\\:space\\:\\]\\]\\*(tls-groups|ecdh-curve)\\[\\[\\:space\\:\\]\\]/I{/mlkem/I!s/^/\\#/};s/^\\[\\[\\:space\\:\\]\\]\\*tls-version-max\\[\\[\\:space\\:\\]\\]+\"\\?1\\\\\\\\.\\[0-2\\]/\\#&/ {} +, /usr/bin/find /etc/openvpn/client -maxdepth 1 -type f -name \\*.conf -exec sed -i -E /^\\[\\[\\:space\\:\\]\\]\\*(tls-groups|ecdh-curve)\\[\\[\\:space\\:\\]\\]/I{/mlkem/I!s/^/\\#/};s/^\\[\\[\\:space\\:\\]\\]\\*tls-version-max\\[\\[\\:space\\:\\]\\]+\"\\?1\\\\\\\\.\\[0-2\\]/\\#&/ {} + (an OpenVPN configuration can start programs as root, so this entry amounts to root)",
   "active": true,
   "category": "network_security",
   "severity": "informative",
@@ -38,10 +38,24 @@
         "label": "OpenVPN configuration without ML-KEM"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; for d in /etc/openvpn /etc/openvpn/server /etc/openvpn/client; do if [ -d \"$d\" ]; then $s find \"$d\" -maxdepth 1 -type f -name '*.conf' -exec sed -i -E '/^[[:space:]]*(tls-groups|ecdh-curve)[[:space:]]/I{/mlkem/I!s/^/#/};s/^[[:space:]]*tls-version-max[[:space:]]+\"?1\\.[0-2]/#&/' '{}' +; fi; done",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:NIST_800-53:SC-12",
     "std:NIST_800-53:SC-13",

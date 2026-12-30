@@ -1,0 +1,80 @@
+{
+  "uid": "d58ed13e-b584-4f10-85b0-834d8c3b585a",
+  "name": "Windows VPN Connections Have Post-Quantum Protection",
+  "description": "Checks the VPN connections set up on this host for all users. Recorded VPN traffic is the usual target for decryption later. Fails on connections of the Windows VPN client with IKEv2, L2TP, PPTP or an automatic tunnel type, for which Microsoft documents no post-quantum key exchange, and on active WireGuard peers without a pre-shared key, the only post-quantum protection WireGuard has. SSTP connections use the TLS of Windows and are listed, not judged; see 'Windows Local TLS Services Negotiate Hybrid Post-Quantum Key Exchange' on the server side. Connections of single users, stopped WireGuard tunnels and other VPN products are not covered. Sends connection name, tunnel type and whether a pre-shared key is set; no key and no server address. Hosts without a VPN pass. A readiness indicator with severity informative: a failure shows a post-quantum migration gap, not a vulnerability.\nPrivilege: reading WireGuard tunnels needs an administrator or SYSTEM; with the default service account a host with WireGuard reports Could not check.",
+  "active": true,
+  "category": "network_security",
+  "severity": "informative",
+  "cycle": 3600,
+  "cmd_info_key": null,
+  "cmd": {
+    "validation": [
+      {
+        "command": "function Stop-Check($m) { [Console]::Error.WriteLine('LEA_RULE_cannot_test: ' + $m); exit 0 }; if (Get-Command -Name Get-VpnConnection -ErrorAction SilentlyContinue) { try { $v = @(Get-VpnConnection -AllUserConnection -ErrorAction Stop) } catch { Stop-Check ('the VPN connections could not be read: ' + $_.Exception.Message) }; foreach ($i in $v) { \"VPN type=$($i.TunnelType) name=$($i.Name)\" } }; $w = Join-Path $env:ProgramFiles 'WireGuard\\wg.exe'; if (Test-Path -LiteralPath $w) { $o = @(cmd /c \"`\"$w`\" show all preshared-keys 2>&1\"); if ($LASTEXITCODE -ne 0) { Stop-Check 'wg.exe could not read the WireGuard tunnels' }; foreach ($i in $o) { $p = \"$i\" -split '\\s+'; if ($p.Count -ge 3) { \"WIREGUARD interface=$($p[0]) preshared_key=$(if ($p[2] -eq '(none)') { 'no' } else { 'yes' })\" } } }; 'LEA_RULE_end'",
+        "system": [
+          "Windows"
+        ],
+        "distribution": []
+      }
+    ],
+    "expect": [
+      {
+        "system": [
+          "Windows"
+        ],
+        "distribution": [],
+        "re": {
+          "stdout": "(?m)^LEA_RULE_end"
+        },
+        "not_re": {
+          "stdout": "(?mi)^VPN type=(?!Sstp)[^\\r\\n]*"
+        },
+        "unknown_re": {
+          "stderr": "(?i)Access is denied|Access to the path .* is denied|Requested registry access is not allowed|UnauthorizedAccess|PermissionDenied|LEA_RULE_cannot_test|LEA_RULE_partial"
+        },
+        "label": "VPN without post-quantum key exchange"
+      },
+      {
+        "system": [
+          "Windows"
+        ],
+        "distribution": [],
+        "re": {
+          "stdout": "(?m)^LEA_RULE_end"
+        },
+        "not_re": {
+          "stdout": "(?m)^WIREGUARD [^\\r\\n]*preshared_key=no"
+        },
+        "unknown_re": {
+          "stderr": "(?i)Access is denied|Access to the path .* is denied|Requested registry access is not allowed|UnauthorizedAccess|PermissionDenied|LEA_RULE_cannot_test|LEA_RULE_partial"
+        },
+        "label": "WireGuard peer without pre-shared key"
+      }
+    ],
+    "_remedy": [],
+    "system": []
+  },
+  "parameters": [],
+  "tags": [
+    "std:NIST_800-53:SC-12",
+    "std:NIST_800-53:SC-13",
+    "std:ISO27001:A.8.24",
+    "std:SOC2:CC6.7",
+    "std:CMMC:SC.L2-3.13.11",
+    "std:PCI_DSS_4:12.3.3",
+    "std:NIS2:Art21.2(h)",
+    "std:DORA:Art9",
+    "std:HIPAA:164.312(a)(2)(iv)",
+    "std:HIPAA:164.312(e)(2)(ii)",
+    "std:NIST_CSF_2:PR.DS-01",
+    "std:NIST_CSF_2:PR.DS-02",
+    "std:NIST_PQC:transition",
+    "std:NCSC:PQC_readiness",
+    "std:BOI_202501:7",
+    "std:BIS:QuantumRoadmap",
+    "cat:network_security",
+    "env:windows",
+    "env:host_level",
+    "risk:low"
+  ]
+}

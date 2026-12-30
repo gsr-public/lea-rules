@@ -1,7 +1,7 @@
 {
   "uid": "d1c8ee30-c9d2-474e-8c8a-0a352e361774",
   "name": "Windows .NET Framework Uses System Default TLS Versions (32-bit)",
-  "description": "Ensures the 32-bit .NET Framework 4.x lets the operating system choose TLS versions (SystemDefaultTlsVersions = 1).",
+  "description": "Ensures the 32-bit .NET Framework 4.x lets the operating system choose TLS versions (SystemDefaultTlsVersions = 1).\nThe remedy sets SystemDefaultTlsVersions to 1. Running .NET programs use it after a restart.",
   "active": true,
   "category": "system_hardening",
   "cycle": 3600,
@@ -31,7 +31,15 @@
         "label": ".NET not using system default TLS (32-bit)"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "reg add \"HKLM\\SOFTWARE\\Wow6432Node\\Microsoft\\.NETFramework\\v4.0.30319\" /v SystemDefaultTlsVersions /t REG_DWORD /d 1 /f | Out-Null",
+        "system": [
+          "Windows"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
   "parameters": [],

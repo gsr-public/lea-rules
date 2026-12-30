@@ -52,6 +52,7 @@
     "std:NIST_PQC:FIPS-203",
     "std:NIST_PQC:transition",
     "std:NCSC:PQC_readiness",
+    "std:BOI_202501:7",
     "std:BIS:QuantumRoadmap",
     "cat:system_hardening",
     "env:windows",

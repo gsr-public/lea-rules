@@ -1,0 +1,80 @@
+{
+  "uid": "896dba8d-04ef-4f0d-ba65-10ce2896588b",
+  "name": "Windows Machine Certificates Expire Before Classical Signatures Are Withdrawn",
+  "description": "Checks how long the certificates with a private key on this host stay valid, in the machine stores Personal, Web Hosting and Remote Desktop. NIST IR 8547 deprecates RSA and elliptic-curve algorithms after 2030 and disallows them after 2035, at every key size. A certificate with such a key that is valid longer will not be replaced by normal renewal in time, so it needs its own migration plan. Two findings: valid past 2035, and valid past 2030. Certificates with a post-quantum key pass. Certificates in files, of programs with their own TLS library, are not covered. Sends store, key type and size, expiry date, thumbprint and subject; private keys are not read. A readiness indicator with severity informative: a failure shows a post-quantum migration gap, not a vulnerability. Runs once a day.",
+  "active": true,
+  "category": "network_security",
+  "severity": "informative",
+  "cycle": 86400,
+  "cmd_info_key": null,
+  "cmd": {
+    "validation": [
+      {
+        "command": "function Stop-Check($m) { [Console]::Error.WriteLine('LEA_RULE_cannot_test: ' + $m); exit 0 }; function Get-Key($c) { $o = $c.PublicKey.Oid.Value; $b = 'unknown'; $k = switch -regex ($o) { '^1\\.2\\.840\\.113549\\.1\\.1\\.(1|7|10)$' { 'RSA' } '^1\\.2\\.840\\.10045\\.2\\.1$' { 'EC' } '^1\\.2\\.840\\.10040\\.4\\.1$' { 'DSA' } '^1\\.3\\.101\\.11[0-3]$' { 'ED' } '^2\\.16\\.840\\.1\\.101\\.3\\.4\\.3\\.(1[7-9])$' { 'ML-DSA' } '^2\\.16\\.840\\.1\\.101\\.3\\.4\\.3\\.(2\\d|3[0-5])$' { 'SLH-DSA' } default { \"oid:$o\" } }; try { if ($k -eq 'RSA') { $b = [Security.Cryptography.X509Certificates.RSACertificateExtensions]::GetRSAPublicKey($c).KeySize } elseif ($k -eq 'EC') { $b = [Security.Cryptography.X509Certificates.ECDsaCertificateExtensions]::GetECDsaPublicKey($c).KeySize } elseif ($k -eq 'DSA') { $b = $c.PublicKey.Key.KeySize } } catch { }; \"key=$k bits=$b\" }; foreach ($s in 'My', 'WebHosting', 'Remote Desktop') { if (-not (Test-Path -LiteralPath \"Cert:\\LocalMachine\\$s\")) { continue }; try { $l = @(Get-ChildItem -LiteralPath \"Cert:\\LocalMachine\\$s\" -ErrorAction Stop | Where-Object { $_.HasPrivateKey }) } catch { Stop-Check (\"the certificate store $s could not be read: \" + $_.Exception.Message) }; foreach ($c in $l) { \"CERTIFICATE store=$($s -replace ' ', '_') $(Get-Key $c) not_after=$($c.NotAfter.ToUniversalTime().ToString('yyyy-MM-dd')) thumbprint=$($c.Thumbprint) subject=$($c.Subject)\" } }; 'LEA_RULE_end'",
+        "system": [
+          "Windows"
+        ],
+        "distribution": []
+      }
+    ],
+    "expect": [
+      {
+        "system": [
+          "Windows"
+        ],
+        "distribution": [],
+        "re": {
+          "stdout": "(?m)^LEA_RULE_end"
+        },
+        "not_re": {
+          "stdout": "(?m)^CERTIFICATE store=\\S+ key=(?:RSA|EC|ED|DSA) bits=\\S+ not_after=(?:203[6-9]|20[4-9]\\d|2[1-9]\\d\\d|[3-9]\\d{3})-[^\\r\\n]*"
+        },
+        "unknown_re": {
+          "stderr": "(?i)Access is denied|Access to the path .* is denied|Requested registry access is not allowed|UnauthorizedAccess|PermissionDenied|LEA_RULE_cannot_test|LEA_RULE_partial"
+        },
+        "label": "Classical certificate valid past 2035"
+      },
+      {
+        "system": [
+          "Windows"
+        ],
+        "distribution": [],
+        "re": {
+          "stdout": "(?m)^LEA_RULE_end"
+        },
+        "not_re": {
+          "stdout": "(?m)^CERTIFICATE store=\\S+ key=(?:RSA|EC|ED|DSA) bits=\\S+ not_after=203[1-5]-[^\\r\\n]*"
+        },
+        "unknown_re": {
+          "stderr": "(?i)Access is denied|Access to the path .* is denied|Requested registry access is not allowed|UnauthorizedAccess|PermissionDenied|LEA_RULE_cannot_test|LEA_RULE_partial"
+        },
+        "label": "Classical certificate valid past 2030"
+      }
+    ],
+    "_remedy": [],
+    "system": []
+  },
+  "parameters": [],
+  "tags": [
+    "std:NIST_800-53:SC-12",
+    "std:NIST_800-53:SC-13",
+    "std:ISO27001:A.8.24",
+    "std:SOC2:CC6.7",
+    "std:CMMC:SC.L2-3.13.11",
+    "std:PCI_DSS_4:12.3.3",
+    "std:NIS2:Art21.2(h)",
+    "std:DORA:Art9",
+    "std:HIPAA:164.312(a)(2)(iv)",
+    "std:HIPAA:164.312(e)(2)(ii)",
+    "std:NIST_CSF_2:PR.DS-01",
+    "std:NIST_CSF_2:PR.DS-02",
+    "std:NIST_PQC:transition",
+    "std:NCSC:PQC_readiness",
+    "std:BOI_202501:7",
+    "std:BIS:QuantumRoadmap",
+    "cat:network_security",
+    "env:windows",
+    "env:host_level",
+    "risk:low"
+  ]
+}

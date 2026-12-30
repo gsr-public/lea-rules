@@ -9,7 +9,7 @@
   "cmd": {
     "validation": [
       {
-        "command": "$f = [System.IO.Path]::GetTempFileName(); secedit /export /areas SECURITYPOLICY USER_RIGHTS /cfg $f /quiet | Out-Null; Get-Content $f; Remove-Item $f -Force",
+        "command": "$f = [System.IO.Path]::GetTempFileName(); for ($i = 0; $i -lt 10; $i++) { $o = secedit /export /areas SECURITYPOLICY USER_RIGHTS /cfg $f; if ((Get-Item -LiteralPath $f).Length) { break }; Start-Sleep -Milliseconds 200 }; if ((Get-Item -LiteralPath $f).Length) { Get-Content $f } else { [Console]::Error.WriteLine('LEA_RULE_cannot_test: secedit could not export the security policy: ' + (($o -join ' ') -replace '\\s+', ' ').Trim()) }; Remove-Item $f -Force",
         "system": [
           "Windows"
         ],
@@ -26,7 +26,7 @@
           "stdout": "(?m)^SeDenyRemoteInteractiveLogonRight[ \\t]*=[^\\r\\n]*\\*S\\-1\\-5\\-32\\-546(?![\\d-])"
         },
         "unknown_re": {
-          "stderr": "(?i)Access is denied|Access to the path .* is denied|Requested registry access is not allowed|UnauthorizedAccess|PermissionDenied"
+          "stderr": "(?i)Access is denied|Access to the path .* is denied|Requested registry access is not allowed|UnauthorizedAccess|PermissionDenied|LEA_RULE_cannot_test"
         },
         "label": "Guests not denied Remote Desktop logon"
       }

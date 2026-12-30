@@ -1,0 +1,66 @@
+{
+  "uid": "821ea3a7-8dd6-4adf-9630-3775ea76defb",
+  "name": "Windows SSH Server Offers Hybrid Post-Quantum Key Exchange",
+  "description": "Checks that the SSH server offers a hybrid post-quantum key exchange: sntrup761x25519-sha512 or ML-KEM (mlkem768x25519-sha256, mlkem768nistp256-sha256, mlkem1024nistp384-sha384). Asks the running OpenSSH server itself, over the host's own address, so the result shows what is really offered and not only what the configuration file says. The connection ends before a login; the server may log a closed connection. Finds the ports from the sshd service itself; ports that a user forwards through SSH are not tested. Passes with LEA_RULE_no_service when no OpenSSH server runs. A readiness indicator with severity informative: a failure shows a post-quantum migration gap, not a vulnerability.",
+  "active": true,
+  "category": "network_security",
+  "severity": "informative",
+  "cycle": 86400,
+  "cmd_info_key": null,
+  "cmd": {
+    "validation": [
+      {
+        "command": "function Stop-Check($m) { [Console]::Error.WriteLine('LEA_RULE_cannot_test: ' + $m); exit 0 }; $d = Get-CimInstance -ClassName Win32_Service -Filter \"Name='sshd'\"; if (-not $d -or $d.State -ne 'Running') { 'LEA_RULE_no_service'; 'LEA_RULE_end'; exit 0 }; $i = $d.ProcessId; $l = @(Get-NetTCPConnection -State Listen | Where-Object { $_.OwningProcess -eq $i } | Sort-Object -Property LocalPort -Unique); if (-not $l) { Stop-Check 'sshd runs but no port was found where it listens' }; $q = [Environment]::ExpandEnvironmentVariables(($d.PathName -replace '^\"?(.*)\\\\sshd\\.exe.*$', '$1')); $b = $q, (Join-Path $env:SystemRoot 'System32\\OpenSSH'), (Join-Path $env:ProgramFiles 'OpenSSH') | Where-Object { (Test-Path -LiteralPath \"$_\\ssh-keyscan.exe\") -and (Test-Path -LiteralPath \"$_\\ssh-keygen.exe\") } | Select-Object -First 1; if (-not $b) { Stop-Check 'ssh-keyscan.exe and ssh-keygen.exe are not installed' }; foreach ($p in $l) { $n = $p.LocalPort; $a = $p.LocalAddress -replace '%.*$', ''; if ($a -eq '0.0.0.0') { $a = '127.0.0.1' } elseif ($a -eq '::') { $a = '::1' }; $o = @(); $k = New-Object Net.Sockets.TcpClient(([Net.IPAddress]$a).AddressFamily); try { if (-not $k.ConnectAsync([Net.IPAddress]$a, $n).Wait(5000)) { throw 'no connection' }; $s = $k.GetStream(); $s.ReadTimeout = 5000; for ($j = 0; $j -lt 50; $j++) { $t = ''; while (($c = $s.ReadByte()) -ge 0 -and $c -ne 10 -and $t.Length -lt 1000) { $t += [char]$c }; if ($c -lt 0 -or $t -like 'SSH-*') { break } }; if ($t -notmatch '^SSH-2\\.0-(\\S+)') { throw 'no SSH version' }; $z = 'debug1: Remote protocol version 2.0, remote software version ' + $Matches[1]; $m = [Text.Encoding]::ASCII.GetBytes(\"SSH-2.0-LEA_check`r`n\"); $s.Write($m, 0, $m.Length); $r = New-Object IO.BinaryReader($s); $f = { $x = $r.ReadBytes(4); if ($x.Length -lt 4) { throw 'closed' }; [Array]::Reverse($x); [BitConverter]::ToUInt32($x, 0) }; $x = & $f; if ($x -gt 35000) { throw 'no key exchange message' }; [void]$r.ReadByte(); if ($r.ReadByte() -ne 20) { throw 'no key exchange message' }; [void]$r.ReadBytes(16); $o = @($z, 'debug2: peer server KEXINIT proposal'); foreach ($w in 'KEX algorithms', 'host key algorithms', 'ciphers ctos', 'ciphers stoc', 'MACs ctos', 'MACs stoc', 'compression ctos', 'compression stoc') { $x = & $f; if ($x -gt 35000) { throw 'unreadable key exchange message' }; $o += 'debug2: ' + $w + ': ' + [Text.Encoding]::ASCII.GetString($r.ReadBytes([int]$x)) } } catch { [Console]::Error.WriteLine(\"LEA_RULE_cannot_test: no SSH key exchange offer on port ${n}: \" + $_.Exception.GetBaseException().Message) } finally { $k.Close() }; '## offer'; \"LEA_PORT $n $a\"; $o; ; '## keys'; cmd /c \"`\"$b\\ssh-keyscan.exe`\" -T 5 -p $n $a 2>NUL < NUL\" }; 'LEA_RULE_end'",
+        "format_function": "ssh_offer",
+        "system": [
+          "Windows"
+        ],
+        "distribution": []
+      }
+    ],
+    "expect": [
+      {
+        "system": [
+          "Windows"
+        ],
+        "distribution": [],
+        "re": {
+          "stdout": "(?m)\\A(?=[\\s\\S]*^LEA_RULE_end)(?=[\\s\\S]*(?:peer server KEXINIT proposal|^LEA_RULE_no_service))",
+          "stderr": "\\A(?![\\s\\S]*LEA_RULE_cannot_test)"
+        },
+        "not_re": {
+          "stdout": "peer server KEXINIT proposal\\s*\\n[^\\n]*KEX algorithms: (?![^\\n]*(?:sntrup761x25519|mlkem768x25519|mlkem768nistp256|mlkem1024nistp384))"
+        },
+        "unknown_re": {
+          "stderr": "(?i)Access is denied|Access to the path .* is denied|Requested registry access is not allowed|UnauthorizedAccess|PermissionDenied|LEA_RULE_cannot_test|LEA_RULE_partial"
+        },
+        "label": "SSH server without post-quantum key exchange"
+      }
+    ],
+    "_remedy": [],
+    "system": []
+  },
+  "parameters": [],
+  "tags": [
+    "std:NIST_800-53:SC-12",
+    "std:NIST_800-53:SC-13",
+    "std:ISO27001:A.8.24",
+    "std:SOC2:CC6.7",
+    "std:CMMC:SC.L2-3.13.11",
+    "std:PCI_DSS_4:12.3.3",
+    "std:NIS2:Art21.2(h)",
+    "std:DORA:Art9",
+    "std:HIPAA:164.312(a)(2)(iv)",
+    "std:HIPAA:164.312(e)(2)(ii)",
+    "std:NIST_CSF_2:PR.DS-01",
+    "std:NIST_CSF_2:PR.DS-02",
+    "std:NIST_PQC:transition",
+    "std:NCSC:PQC_readiness",
+    "std:BOI_202501:7",
+    "std:BIS:QuantumRoadmap",
+    "cat:network_security",
+    "env:windows",
+    "env:host_level",
+    "risk:low"
+  ]
+}

@@ -1,7 +1,7 @@
 {
   "uid": "135717f3-546b-4d2e-a04e-86c922302667",
   "name": "SSH GSSAPI Authentication Disabled",
-  "description": "Ensures GSSAPI authentication is not enabled (GSSAPIAuthentication yes fails) on hosts that do not use Kerberos single sign-on for SSH, reducing authentication attack surface.\nPrivilege: reads /etc/ssh/sshd_config and its drop-in directory. Debian and Ubuntu ship these files world-readable; RHEL-family systems ship sshd_config as mode 0600, so the agent needs read access to it there (an unreadable file reports Could not check instead of a result). On Linux the rule passes with LEA_RULE_no_service when no sshd process is running.",
+  "description": "Ensures GSSAPI authentication is not enabled (GSSAPIAuthentication yes fails) on hosts that do not use Kerberos single sign-on for SSH, reducing authentication attack surface.\nPrivilege: reads /etc/ssh/sshd_config and its drop-in directory. Debian and Ubuntu ship these files world-readable; RHEL-family systems ship sshd_config as mode 0600, so the agent needs read access to it there (an unreadable file reports Could not check instead of a result). On Linux the rule passes with LEA_RULE_no_service when no sshd process is running.\nOn Linux the remedy comments out GSSAPIAuthentication yes (the default is no), tests the configuration and reloads sshd. Kerberos single sign-on over SSH stops working: do not apply it where it is used. Parameter REMEDY_SUDO chooses how the Linux remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY these exact commands without a password: lea ALL=(root) NOPASSWD: /usr/bin/find -L /etc/ssh/sshd_config /etc/ssh/sshd_config.d -maxdepth 1 -type f ( -name sshd_config -o -name \\*.conf ) -exec sed --follow-symlinks -i -E s/^\\[\\[\\:space\\:\\]\\]\\*GSSAPIAuthentication\\[\\[\\:space\\:\\]\\]+yes/\\#&/I {} +, /usr/sbin/sshd -t, /bin/systemctl reload sshd, /bin/systemctl reload ssh, /usr/bin/pkill -HUP -o -x sshd (the backslashes make sudoers read the characters literally; an account that may write the sshd configuration can be used to become root, so an agent that runs as root is the better choice)",
   "active": true,
   "category": "authentication",
   "cycle": 3600,
@@ -57,10 +57,24 @@
         "label": "SSH GSSAPI authentication enabled"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; $s find -L /etc/ssh/sshd_config /etc/ssh/sshd_config.d -maxdepth 1 -type f '(' -name sshd_config -o -name '*.conf' ')' -exec sed --follow-symlinks -i -E 's/^[[:space:]]*GSSAPIAuthentication[[:space:]]+yes/#&/I' '{}' + 2>/dev/null; if $s /usr/sbin/sshd -t; then $s systemctl reload sshd >/dev/null 2>&1 || $s systemctl reload ssh >/dev/null 2>&1 || $s pkill -HUP -o -x sshd; sleep 1; fi",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:NIST_800-53:IA-2",
     "std:ISO27001:A.8.5",

@@ -8,7 +8,7 @@ cases = json.loads((Path(__file__).parent / 'cases.json').read_text(encoding='ut
 errors = checked = 0
 for uid, samples in cases.items():
     for case in samples:
-        got = evaluate(uid, case)
+        got = evaluate(uid, case, case.get('system', 'Linux'))
         checked += 1
         if got != case['result']:
             errors += 1

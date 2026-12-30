@@ -26,6 +26,7 @@
   "tags": [
     "std:NIST_PQC:transition",
     "std:NCSC:PQC_readiness",
+    "std:BOI_202501:7",
     "std:BIS:QuantumRoadmap",
     "cat:inventory",
     "env:windows",

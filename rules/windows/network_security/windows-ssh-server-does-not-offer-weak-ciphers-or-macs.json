@@ -1,0 +1,90 @@
+{
+  "uid": "84a18b19-c0fc-482a-b44e-f056b530ae81",
+  "name": "Windows SSH Server Does Not Offer Weak Ciphers or MACs",
+  "description": "Checks the encryption and integrity algorithms that the SSH server offers. Fails on CBC mode ciphers, 3DES, RC4, Blowfish and CAST, and on message authentication with MD5, SHA-1, RIPEMD-160 or 64-bit tags, the same list as 'SSH Weak MAC Algorithms Not Enabled'. A client can still negotiate every algorithm that is offered. OpenSSH for Windows offers a 64-bit MAC (umac-64) by default, so a server without a MACs line in sshd_config fails. Asks the running OpenSSH server itself, over the host's own address, so the result shows what is really offered and not only what the configuration file says. The connection ends before a login; the server may log a closed connection. Finds the ports from the sshd service itself; ports that a user forwards through SSH are not tested. Passes with LEA_RULE_no_service when no OpenSSH server runs.\nThe remedy puts lists of strong ciphers and SHA-2 MACs at the top of sshd_config, comments out the previous lists, tests the configuration and restarts sshd; the previous file stays as sshd_config.lea-backup. Clients that only know CBC ciphers or SHA-1 MACs can no longer connect.",
+  "active": true,
+  "category": "network_security",
+  "severity": "low",
+  "cycle": 86400,
+  "cmd_info_key": null,
+  "cmd": {
+    "validation": [
+      {
+        "command": "function Stop-Check($m) { [Console]::Error.WriteLine('LEA_RULE_cannot_test: ' + $m); exit 0 }; $d = Get-CimInstance -ClassName Win32_Service -Filter \"Name='sshd'\"; if (-not $d -or $d.State -ne 'Running') { 'LEA_RULE_no_service'; 'LEA_RULE_end'; exit 0 }; $i = $d.ProcessId; $l = @(Get-NetTCPConnection -State Listen | Where-Object { $_.OwningProcess -eq $i } | Sort-Object -Property LocalPort -Unique); if (-not $l) { Stop-Check 'sshd runs but no port was found where it listens' }; $q = [Environment]::ExpandEnvironmentVariables(($d.PathName -replace '^\"?(.*)\\\\sshd\\.exe.*$', '$1')); $b = $q, (Join-Path $env:SystemRoot 'System32\\OpenSSH'), (Join-Path $env:ProgramFiles 'OpenSSH') | Where-Object { (Test-Path -LiteralPath \"$_\\ssh-keyscan.exe\") -and (Test-Path -LiteralPath \"$_\\ssh-keygen.exe\") } | Select-Object -First 1; if (-not $b) { Stop-Check 'ssh-keyscan.exe and ssh-keygen.exe are not installed' }; foreach ($p in $l) { $n = $p.LocalPort; $a = $p.LocalAddress -replace '%.*$', ''; if ($a -eq '0.0.0.0') { $a = '127.0.0.1' } elseif ($a -eq '::') { $a = '::1' }; $o = @(); $k = New-Object Net.Sockets.TcpClient(([Net.IPAddress]$a).AddressFamily); try { if (-not $k.ConnectAsync([Net.IPAddress]$a, $n).Wait(5000)) { throw 'no connection' }; $s = $k.GetStream(); $s.ReadTimeout = 5000; for ($j = 0; $j -lt 50; $j++) { $t = ''; while (($c = $s.ReadByte()) -ge 0 -and $c -ne 10 -and $t.Length -lt 1000) { $t += [char]$c }; if ($c -lt 0 -or $t -like 'SSH-*') { break } }; if ($t -notmatch '^SSH-2\\.0-(\\S+)') { throw 'no SSH version' }; $z = 'debug1: Remote protocol version 2.0, remote software version ' + $Matches[1]; $m = [Text.Encoding]::ASCII.GetBytes(\"SSH-2.0-LEA_check`r`n\"); $s.Write($m, 0, $m.Length); $r = New-Object IO.BinaryReader($s); $f = { $x = $r.ReadBytes(4); if ($x.Length -lt 4) { throw 'closed' }; [Array]::Reverse($x); [BitConverter]::ToUInt32($x, 0) }; $x = & $f; if ($x -gt 35000) { throw 'no key exchange message' }; [void]$r.ReadByte(); if ($r.ReadByte() -ne 20) { throw 'no key exchange message' }; [void]$r.ReadBytes(16); $o = @($z, 'debug2: peer server KEXINIT proposal'); foreach ($w in 'KEX algorithms', 'host key algorithms', 'ciphers ctos', 'ciphers stoc', 'MACs ctos', 'MACs stoc', 'compression ctos', 'compression stoc') { $x = & $f; if ($x -gt 35000) { throw 'unreadable key exchange message' }; $o += 'debug2: ' + $w + ': ' + [Text.Encoding]::ASCII.GetString($r.ReadBytes([int]$x)) } } catch { [Console]::Error.WriteLine(\"LEA_RULE_cannot_test: no SSH key exchange offer on port ${n}: \" + $_.Exception.GetBaseException().Message) } finally { $k.Close() }; '## offer'; \"LEA_PORT $n $a\"; $o; }; 'LEA_RULE_end'",
+        "system": [
+          "Windows"
+        ],
+        "distribution": []
+      }
+    ],
+    "expect": [
+      {
+        "system": [
+          "Windows"
+        ],
+        "distribution": [],
+        "re": {
+          "stdout": "(?m)\\A(?=[\\s\\S]*^LEA_RULE_end)(?=[\\s\\S]*(?:peer server KEXINIT proposal|^LEA_RULE_no_service))",
+          "stderr": "\\A(?![\\s\\S]*LEA_RULE_cannot_test)"
+        },
+        "not_re": {
+          "stdout": "(?m)peer server KEXINIT proposal[\\s\\S]*?^debug\\d: ciphers (?:ctos|stoc): [^\\r\\n]*\\b(?:3des-cbc|aes(?:128|192|256)-cbc|rijndael-cbc|arcfour|blowfish-cbc|cast128-cbc)[^\\r\\n]*"
+        },
+        "unknown_re": {
+          "stderr": "(?i)Access is denied|Access to the path .* is denied|Requested registry access is not allowed|UnauthorizedAccess|PermissionDenied|LEA_RULE_cannot_test|LEA_RULE_partial"
+        },
+        "label": "SSH server offers a weak cipher"
+      },
+      {
+        "system": [
+          "Windows"
+        ],
+        "distribution": [],
+        "re": {
+          "stdout": "(?m)\\A(?=[\\s\\S]*^LEA_RULE_end)(?=[\\s\\S]*(?:peer server KEXINIT proposal|^LEA_RULE_no_service))",
+          "stderr": "\\A(?![\\s\\S]*LEA_RULE_cannot_test)"
+        },
+        "not_re": {
+          "stdout": "(?m)peer server KEXINIT proposal[\\s\\S]*?^debug\\d: MACs (?:ctos|stoc): [^\\r\\n]*\\b(?:hmac-md5|hmac-ripemd160|hmac-sha1|umac-64)[^\\r\\n]*"
+        },
+        "unknown_re": {
+          "stderr": "(?i)Access is denied|Access to the path .* is denied|Requested registry access is not allowed|UnauthorizedAccess|PermissionDenied|LEA_RULE_cannot_test|LEA_RULE_partial"
+        },
+        "label": "SSH server offers a weak MAC"
+      }
+    ],
+    "_remedy": [
+      {
+        "command": "$d = Get-CimInstance -ClassName Win32_Service -Filter \"Name='sshd'\"; $c = Join-Path $env:ProgramData 'ssh\\sshd_config'; if ($d -and (Test-Path $c)) { $x = $d.PathName.Trim('\"'); $o = @(Get-Content -LiteralPath $c); $n = @('Ciphers chacha20-poly1305@openssh.com,aes256-gcm@openssh.com,aes128-gcm@openssh.com,aes256-ctr,aes192-ctr,aes128-ctr', 'MACs hmac-sha2-512-etm@openssh.com,hmac-sha2-256-etm@openssh.com,hmac-sha2-512,hmac-sha2-256') + @($o | ForEach-Object { if ($_ -match '^\\s*(Ciphers|MACs)\\s') { '#' + $_ } else { $_ } }); Copy-Item -LiteralPath $c -Destination ($c + '.lea-backup') -Force; Set-Content -LiteralPath $c -Value $n -Encoding ascii; & $x -t 2>$null | Out-Null; if ($LASTEXITCODE -eq 0) { Restart-Service -Name sshd -Force } else { Set-Content -LiteralPath $c -Value $o -Encoding ascii } }",
+        "system": [
+          "Windows"
+        ],
+        "distribution": []
+      }
+    ],
+    "system": []
+  },
+  "parameters": [],
+  "tags": [
+    "std:NIST_800-53:SC-12",
+    "std:NIST_800-53:SC-13",
+    "std:ISO27001:A.8.24",
+    "std:SOC2:CC6.7",
+    "std:CMMC:SC.L2-3.13.11",
+    "std:PCI_DSS_4:12.3.3",
+    "std:NIS2:Art21.2(h)",
+    "std:DORA:Art9",
+    "std:HIPAA:164.312(a)(2)(iv)",
+    "std:HIPAA:164.312(e)(2)(ii)",
+    "std:NIST_CSF_2:PR.DS-01",
+    "std:NIST_CSF_2:PR.DS-02",
+    "std:NIST_PQC:transition",
+    "std:NCSC:PQC_readiness",
+    "std:BOI_202501:7",
+    "std:BIS:QuantumRoadmap",
+    "cat:network_security",
+    "env:windows",
+    "env:host_level",
+    "risk:low"
+  ]
+}

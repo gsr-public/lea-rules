@@ -1,7 +1,7 @@
 {
   "uid": "9a4f11b3-e9b0-47ec-be46-9eefc01d397f",
   "name": "Windows SSL 2.0 Server Protocol Disabled",
-  "description": "Ensures SSL 2.0 is explicitly disabled for SCHANNEL server connections (Enabled = 0). Older Windows versions enable it when the key is absent, so an explicit setting is required.",
+  "description": "Ensures SSL 2.0 is explicitly disabled for SCHANNEL server connections (Enabled = 0). Older Windows versions enable it when the key is absent, so an explicit setting is required.\nThe remedy disables SSL 2.0 for server connections in SChannel; no current client uses it. Services and programs use the change after a restart of the host.",
   "active": true,
   "category": "network_security",
   "cycle": 3600,
@@ -31,7 +31,15 @@
         "label": "SSL 2.0 server protocol enabled"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "reg add \"HKLM\\SYSTEM\\CurrentControlSet\\Control\\SecurityProviders\\SCHANNEL\\Protocols\\SSL 2.0\\Server\" /v Enabled /t REG_DWORD /d 0 /f | Out-Null; reg add \"HKLM\\SYSTEM\\CurrentControlSet\\Control\\SecurityProviders\\SCHANNEL\\Protocols\\SSL 2.0\\Server\" /v DisabledByDefault /t REG_DWORD /d 1 /f | Out-Null",
+        "system": [
+          "Windows"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
   "parameters": [],

@@ -1,0 +1,79 @@
+{
+  "uid": "0f25b705-fd10-4daa-8e00-cf3ffcc14fb8",
+  "name": "SSH Client Offers Hybrid Post-Quantum Key Exchange",
+  "description": "Checks that SSH connections this host opens to other systems can use a hybrid post-quantum key exchange: sntrup761x25519-sha512 or ML-KEM (mlkem768x25519-sha256, mlkem768nistp256-sha256, mlkem1024nistp384-sha384). Backups, automation and file transfers leave through the client, and a session is protected only when both sides support it. Prints the settings the OpenSSH client works out from the system-wide configuration, its includes and the system crypto policy ('ssh -G', which opens no connection). Settings in a user's own ~/.ssh/config are not read. Passes with LEA_RULE_no_service when no SSH client is installed. A readiness indicator with severity informative: a failure shows a post-quantum migration gap, not a vulnerability.\nThe remedy writes /etc/ssh/ssh_config.d/00-lea-pqc-kex.conf with the hybrid key exchanges this OpenSSH version supports first and its strong classical ones after them, so older servers still work, and comments out KexAlgorithms lines without a hybrid exchange in the system-wide client configuration. A user's own ~/.ssh/config is not changed. Parameter REMEDY_SUDO chooses how the Linux remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY these exact commands without a password: lea ALL=(root) NOPASSWD: /usr/bin/find /etc/ssh/ssh_config /etc/ssh/ssh_config.d -maxdepth 1 -type f -name \\*.conf -exec sed -i -E /^\\[\\[\\:space\\:\\]\\]\\*KexAlgorithms\\[\\[\\:space\\:\\]\\]/I{/mlkem|sntrup/I!s/^/\\#/} {} +, /bin/sed -i -E /^\\[\\[\\:space\\:\\]\\]\\*KexAlgorithms\\[\\[\\:space\\:\\]\\]/I{/mlkem|sntrup/I!s/^/\\#/} /etc/ssh/ssh_config, /usr/bin/tee /etc/ssh/ssh_config.d/00-lea-pqc-kex.conf, /bin/chmod 644 /etc/ssh/ssh_config.d/00-lea-pqc-kex.conf (the SSH client configuration can start commands, so this entry amounts to root)",
+  "active": true,
+  "category": "network_security",
+  "severity": "informative",
+  "cycle": 3600,
+  "cmd_info_key": null,
+  "cmd": {
+    "validation": [
+      {
+        "command": "export LC_ALL=C; if command -v ssh >/dev/null; then c=/etc/ssh/ssh_config; [ -e \"$c\" ] || c=/dev/null; ssh -F \"$c\" -G localhost && echo 'LEA_RULE_end'; else echo 'LEA_RULE_no_service'; echo 'LEA_RULE_end'; fi; true",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
+    "expect": [
+      {
+        "system": [
+          "Linux"
+        ],
+        "distribution": [],
+        "re": {
+          "stdout": "(?mi)^kexalgorithms [^\\n]*(?:mlkem768x25519|mlkem768nistp256|mlkem1024nistp384|sntrup761x25519)|^LEA_RULE_no_service"
+        },
+        "not_re": {
+          "stdout": "(?mi)^kexalgorithms (?![^\\n]*(?:mlkem768x25519|mlkem768nistp256|mlkem1024nistp384|sntrup761x25519))[^\\n]*"
+        },
+        "unknown_re": {
+          "stderr": "Permission denied|Operation not permitted"
+        },
+        "label": "SSH client without post-quantum key exchange"
+      }
+    ],
+    "_remedy": [
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; if [ -d /etc/ssh/ssh_config.d ]; then k=; q=$(ssh -Q kex); for a in mlkem768x25519-sha256 sntrup761x25519-sha512 sntrup761x25519-sha512@openssh.com curve25519-sha256 curve25519-sha256@libssh.org ecdh-sha2-nistp256 ecdh-sha2-nistp384 ecdh-sha2-nistp521 diffie-hellman-group-exchange-sha256 diffie-hellman-group16-sha512 diffie-hellman-group18-sha512; do printf '%s\\n' \"$q\" | grep -qxF \"$a\" && k=\"$k,$a\"; done; k=${k#,}; case \"$k\" in mlkem*|sntrup*) $s find /etc/ssh/ssh_config /etc/ssh/ssh_config.d -maxdepth 1 -type f -name '*.conf' -exec sed -i -E '/^[[:space:]]*KexAlgorithms[[:space:]]/I{/mlkem|sntrup/I!s/^/#/}' '{}' +; $s sed -i -E '/^[[:space:]]*KexAlgorithms[[:space:]]/I{/mlkem|sntrup/I!s/^/#/}' /etc/ssh/ssh_config; printf 'KexAlgorithms %s\\n' \"$k\" | $s tee /etc/ssh/ssh_config.d/00-lea-pqc-kex.conf >/dev/null; $s chmod 644 /etc/ssh/ssh_config.d/00-lea-pqc-kex.conf;; esac; fi",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
+    "system": []
+  },
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
+  "tags": [
+    "std:NIST_800-53:SC-12",
+    "std:NIST_800-53:SC-13",
+    "std:ISO27001:A.8.24",
+    "std:SOC2:CC6.7",
+    "std:CMMC:SC.L2-3.13.11",
+    "std:PCI_DSS_4:12.3.3",
+    "std:NIS2:Art21.2(h)",
+    "std:DORA:Art9",
+    "std:HIPAA:164.312(a)(2)(iv)",
+    "std:HIPAA:164.312(e)(2)(ii)",
+    "std:NIST_CSF_2:PR.DS-01",
+    "std:NIST_CSF_2:PR.DS-02",
+    "std:NIST_PQC:transition",
+    "std:NCSC:PQC_readiness",
+    "std:BOI_202501:7",
+    "std:OMB_PQC:M-23-02",
+    "std:BIS:QuantumRoadmap",
+    "cat:network_security",
+    "env:linux",
+    "env:host_level",
+    "risk:low"
+  ]
+}

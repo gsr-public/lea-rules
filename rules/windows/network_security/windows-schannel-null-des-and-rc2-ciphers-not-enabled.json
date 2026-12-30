@@ -1,7 +1,7 @@
 {
   "uid": "b6127df1-d4fa-4374-87d1-bdae306745ce",
   "name": "Windows SChannel NULL, DES and RC2 Ciphers Not Enabled",
-  "description": "Ensures no NULL, DES or RC2 cipher is explicitly enabled in the SCHANNEL configuration. A missing key passes; an Enabled value other than 0 under any of these cipher keys fails.",
+  "description": "Ensures no NULL, DES or RC2 cipher is explicitly enabled in the SCHANNEL configuration. A missing key passes; an Enabled value other than 0 under any of these cipher keys fails.\nThe remedy disables the NULL, DES and RC2 ciphers in SChannel. Services and programs use the change after a restart of the host.",
   "active": true,
   "category": "network_security",
   "cycle": 3600,
@@ -31,7 +31,15 @@
         "label": "SChannel NULL, DES or RC2 cipher enabled"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "reg add \"HKLM\\SYSTEM\\CurrentControlSet\\Control\\SecurityProviders\\SCHANNEL\\Ciphers\\NULL\" /v Enabled /t REG_DWORD /d 0 /f | Out-Null; reg add \"HKLM\\SYSTEM\\CurrentControlSet\\Control\\SecurityProviders\\SCHANNEL\\Ciphers\\DES 56/56\" /v Enabled /t REG_DWORD /d 0 /f | Out-Null; reg add \"HKLM\\SYSTEM\\CurrentControlSet\\Control\\SecurityProviders\\SCHANNEL\\Ciphers\\RC2 40/128\" /v Enabled /t REG_DWORD /d 0 /f | Out-Null; reg add \"HKLM\\SYSTEM\\CurrentControlSet\\Control\\SecurityProviders\\SCHANNEL\\Ciphers\\RC2 56/128\" /v Enabled /t REG_DWORD /d 0 /f | Out-Null; reg add \"HKLM\\SYSTEM\\CurrentControlSet\\Control\\SecurityProviders\\SCHANNEL\\Ciphers\\RC2 128/128\" /v Enabled /t REG_DWORD /d 0 /f | Out-Null",
+        "system": [
+          "Windows"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
   "parameters": [],

@@ -1,7 +1,7 @@
 {
   "uid": "edc63023-2439-4c4c-bd76-4118e6b56ad4",
   "name": "Windows WinRM Service Unencrypted Traffic Disabled",
-  "description": "Ensures the WinRM service does not accept unencrypted traffic (AllowUnencryptedTraffic = 0).",
+  "description": "Ensures the WinRM service does not accept unencrypted traffic (AllowUnencryptedTraffic = 0).\nThe remedy sets the policy value AllowUnencryptedTraffic to 0 for the WinRM service.",
   "active": true,
   "category": "network_security",
   "cycle": 3600,
@@ -31,7 +31,15 @@
         "label": "WinRM service unencrypted traffic allowed"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "reg add \"HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WinRM\\Service\" /v AllowUnencryptedTraffic /t REG_DWORD /d 0 /f | Out-Null",
+        "system": [
+          "Windows"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
   "parameters": [],

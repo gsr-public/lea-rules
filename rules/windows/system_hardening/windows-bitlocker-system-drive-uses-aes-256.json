@@ -30,7 +30,8 @@
           "stdout": "(?i)Encryption Method:[^\\n]*(?:\\b128\\b|Diffuser)"
         },
         "unknown_re": {
-          "stderr": "(?i)Access is denied|Access to the path .* is denied|Requested registry access is not allowed|UnauthorizedAccess|PermissionDenied"
+          "stderr": "(?i)Access is denied|Access to the path .* is denied|Requested registry access is not allowed|UnauthorizedAccess|PermissionDenied|An attempt to access a required resource was denied",
+          "stdout": "An attempt to access a required resource was denied"
         },
         "label": "BitLocker with 128-bit key"
       }
@@ -54,6 +55,7 @@
     "std:NIST_CSF_2:PR.DS-01",
     "std:NIST_PQC:transition",
     "std:NCSC:PQC_readiness",
+    "std:BOI_202501:7",
     "std:BIS:QuantumRoadmap",
     "cat:system_hardening",
     "env:windows",

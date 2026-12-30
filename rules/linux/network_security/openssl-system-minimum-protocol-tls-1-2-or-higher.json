@@ -4,7 +4,7 @@
   "former_names": [
     "System TLS Minimum Protocol TLS1.2"
   ],
-  "description": "Ensures the system OpenSSL configuration sets MinProtocol to TLSv1.2 or TLSv1.3 (Debian/Ubuntu openssl.cnf, RHEL openssl.cnf or the crypto-policies OpenSSL back-end) and does not set it to SSLv3, TLSv1 or TLSv1.1. Retiring legacy protocols reduces harvest-now-decrypt-later exposure.",
+  "description": "Ensures the system OpenSSL configuration sets MinProtocol to TLSv1.2 or TLSv1.3 (Debian/Ubuntu openssl.cnf, RHEL openssl.cnf or the crypto-policies OpenSSL back-end) and does not set it to SSLv3, TLSv1 or TLSv1.1. Retiring legacy protocols reduces harvest-now-decrypt-later exposure.\nOn Ubuntu and Debian the remedy sets MinProtocol = TLSv1.2 in /etc/ssl/openssl.cnf, keeps the previous file as openssl.cnf.lea-backup and puts it back when OpenSSL cannot read the result. Programs that must reach TLS 1.0 or 1.1 servers stop working; running services use the change after a restart. RHEL-family hosts take this setting from the system crypto policy. Parameter REMEDY_SUDO chooses how the Linux remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY these exact commands without a password: lea ALL=(root) NOPASSWD: /bin/cp -p /etc/ssl/openssl.cnf /etc/ssl/openssl.cnf.lea-backup, /bin/sed -i -E s/^(\\[\\[\\:space\\:\\]\\]\\*MinProtocol\\[\\[\\:space\\:\\]\\]\\*\\=\\[\\[\\:space\\:\\]\\]\\*)(SSLv3|TLSv1(\\\\\\\\.\\[01\\])\\?)\\[\\[\\:space\\:\\]\\]\\*$/\\\\\\\\1TLSv1.2/I /etc/ssl/openssl.cnf, /bin/sed -i -E /^\\\\\\\\\\[\\[\\[\\:space\\:\\]\\]\\*system_default_sect\\[\\[\\:space\\:\\]\\]\\*\\\\\\\\\\]/a\\ MinProtocol\\ \\=\\ TLSv1.2 /etc/ssl/openssl.cnf, /bin/sed -i -E /^\\\\\\\\\\[\\[\\[\\:space\\:\\]\\]\\*openssl_init\\[\\[\\:space\\:\\]\\]\\*\\\\\\\\\\]/a\\ ssl_conf\\ \\=\\ lea_ssl_sect /etc/ssl/openssl.cnf, /usr/bin/tee -a /etc/ssl/openssl.cnf, /bin/cp -p /etc/ssl/openssl.cnf.lea-backup /etc/ssl/openssl.cnf (the OpenSSL configuration can load modules into programs that run as root, so this entry amounts to root)",
   "active": true,
   "category": "network_security",
   "cycle": 3600,
@@ -38,10 +38,27 @@
         "label": "OpenSSL minimum protocol below TLS 1.2"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; f=/etc/ssl/openssl.cnf; $s cp -p $f $f.lea-backup; if grep -qiE '^[[:space:]]*MinProtocol[[:space:]]*=' $f; then $s sed -i -E 's/^([[:space:]]*MinProtocol[[:space:]]*=[[:space:]]*)(SSLv3|TLSv1(\\.[01])?)[[:space:]]*$/\\1TLSv1.2/I' $f; elif grep -qE '^\\[[[:space:]]*system_default_sect[[:space:]]*\\]' $f; then $s sed -i -E '/^\\[[[:space:]]*system_default_sect[[:space:]]*\\]/a MinProtocol = TLSv1.2' $f; elif grep -qE '^\\[[[:space:]]*openssl_init[[:space:]]*\\]' $f && ! grep -qE '^[[:space:]]*ssl_conf[[:space:]]*=' $f; then $s sed -i -E '/^\\[[[:space:]]*openssl_init[[:space:]]*\\]/a ssl_conf = lea_ssl_sect' $f; printf '\\n[lea_ssl_sect]\\nsystem_default = system_default_sect\\n\\n[system_default_sect]\\nMinProtocol = TLSv1.2\\n' | $s tee -a $f >/dev/null; fi; openssl ciphers >/dev/null 2>&1 || $s cp -p $f.lea-backup $f",
+        "system": [
+          "Linux"
+        ],
+        "distribution": [
+          "Ubuntu",
+          "Debian GNU/Linux"
+        ]
+      }
+    ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:CIS",
     "std:CIS_Controls_v8:3.10",

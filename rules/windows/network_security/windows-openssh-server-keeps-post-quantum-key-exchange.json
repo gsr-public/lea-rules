@@ -1,7 +1,7 @@
 {
   "uid": "39c81d8b-7006-4546-9d0a-24fd4c8b8806",
   "name": "Windows OpenSSH Server Keeps Post-Quantum Key Exchange",
-  "description": "Checks that a running OpenSSH server on Windows is version 9.0 or later, the first with the hybrid key exchange sntrup761x25519 on by default, and that sshd_config does not remove it: an explicit KexAlgorithms list must include sntrup761x25519 or mlkem768x25519. Reads the version of the sshd program the service runs and the KexAlgorithms lines of %ProgramData%\\ssh\\sshd_config. Passes with LEA_RULE_no_service when the sshd service is not running. A readiness indicator with severity informative: a failure shows a post-quantum migration gap, not a vulnerability.",
+  "description": "Checks that a running OpenSSH server on Windows can use a hybrid post-quantum key exchange and that sshd_config does not remove it: the installed OpenSSH must be version 9.0 or later and know sntrup761x25519 or mlkem768x25519, and an explicit KexAlgorithms list must include one of them. The version alone proves nothing on Windows: the OpenSSH 9.5 that comes with Windows Server 2025 is built without both and fails. Reads the version of the sshd program the service runs, the key exchange algorithms that the ssh.exe next to it lists (ssh -Q kex, no connection is made) and the KexAlgorithms lines of %ProgramData%\\ssh\\sshd_config. Without that ssh.exe the result is Could not check. 'Windows SSH Server Offers Hybrid Post-Quantum Key Exchange' tests what the running server really offers. Passes with LEA_RULE_no_service when the sshd service is not running. A readiness indicator with severity informative: a failure shows a post-quantum migration gap, not a vulnerability.",
   "active": true,
   "category": "network_security",
   "severity": "informative",
@@ -10,7 +10,7 @@
   "cmd": {
     "validation": [
       {
-        "command": "$s = Get-CimInstance -ClassName Win32_Service -Filter \"Name='sshd'\"; if ($s -and $s.State -eq 'Running') { $e = if ($s.PathName -match '^\"([^\"]+)\"') { $Matches[1] } else { $s.PathName -replace '(?i)(\\.exe)\\s.*$', '$1' }; 'SshdVersion=' + (Get-Item -LiteralPath $e).VersionInfo.FileVersion; $c = Join-Path $env:ProgramData 'ssh\\sshd_config'; if (Test-Path -LiteralPath $c) { Get-Content -LiteralPath $c | Where-Object { $_ -match '^\\s*KexAlgorithms' } } } else { 'LEA_RULE_no_service' }",
+        "command": "$s = Get-CimInstance -ClassName Win32_Service -Filter \"Name='sshd'\"; if ($s -and $s.State -eq 'Running') { $e = if ($s.PathName -match '^\"([^\"]+)\"') { $Matches[1] } else { $s.PathName -replace '(?i)(\\.exe)\\s.*$', '$1' }; 'SshdVersion=' + (Get-Item -LiteralPath $e).VersionInfo.FileVersion; $q = Join-Path (Split-Path -Parent $e) 'ssh.exe'; $k = if (Test-Path -LiteralPath $q) { (& $q -Q kex) -join ',' }; if ($k) { 'KexSupported=' + $k } else { [Console]::Error.WriteLine('LEA_RULE_cannot_test: ssh.exe next to sshd.exe did not list its key exchange algorithms') }; $c = Join-Path $env:ProgramData 'ssh\\sshd_config'; if (Test-Path -LiteralPath $c) { Get-Content -LiteralPath $c | Where-Object { $_ -match '^\\s*KexAlgorithms' } } } else { 'LEA_RULE_no_service' }",
         "system": [
           "Windows"
         ],
@@ -24,10 +24,13 @@
         ],
         "distribution": [],
         "re": {
-          "stdout": "(?m)^SshdVersion=(?:9|[1-9]\\d)\\.|^LEA_RULE_no_service"
+          "stdout": "(?m)^SshdVersion=(?:9|[1-9]\\d)\\.[\\s\\S]*^KexSupported=[^\\r\\n]*(?:sntrup761x25519|mlkem768x25519)|^LEA_RULE_no_service"
+        },
+        "not_re": {
+          "stdout": "(?m)^SshdVersion=[1-8]\\.[^\\r\\n]*|^KexSupported=(?![^\\r\\n]*(?:sntrup761x25519|mlkem768x25519))[^\\r\\n]*"
         },
         "unknown_re": {
-          "stderr": "(?i)Access is denied|Access to the path .* is denied|Requested registry access is not allowed|UnauthorizedAccess|PermissionDenied"
+          "stderr": "(?i)Access is denied|Access to the path .* is denied|Requested registry access is not allowed|UnauthorizedAccess|PermissionDenied|LEA_RULE_cannot_test"
         },
         "label": "OpenSSH without post-quantum key exchange"
       },
@@ -64,6 +67,7 @@
     "std:NIST_CSF_2:PR.DS-02",
     "std:NIST_PQC:transition",
     "std:NCSC:PQC_readiness",
+    "std:BOI_202501:7",
     "std:BIS:QuantumRoadmap",
     "cat:network_security",
     "env:windows",

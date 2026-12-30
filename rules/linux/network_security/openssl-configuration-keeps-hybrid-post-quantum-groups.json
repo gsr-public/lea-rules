@@ -1,7 +1,7 @@
 {
   "uid": "a0488c98-246b-4e95-b8ca-aaef32ba26fb",
   "name": "OpenSSL Configuration Keeps Hybrid Post-Quantum Groups",
-  "description": "Checks that a Groups or Curves line in the system OpenSSL configuration does not leave out the hybrid ML-KEM groups. OpenSSL 3.5 and later offer X25519MLKEM768 by default; an explicit list without an ML-KEM group (or the DEFAULT keyword) turns it off for every program that uses the system configuration. Without such a line the library default applies and the rule passes, so pair it with 'OpenSSL Provides Native ML-KEM (OpenSSL 3.5+)'. Lists set by the RHEL crypto policy are covered by 'System Crypto Policy Allows Post-Quantum Key Exchange'; other included files are not read. Password settings are replaced with REDACTED on the host. A readiness indicator with severity informative: a failure shows a post-quantum migration gap, not a vulnerability.",
+  "description": "Checks that a Groups or Curves line in the system OpenSSL configuration does not leave out the hybrid ML-KEM groups. OpenSSL 3.5 and later offer X25519MLKEM768 by default; an explicit list without an ML-KEM group (or the DEFAULT keyword) turns it off for every program that uses the system configuration. Without such a line the library default applies and the rule passes, so pair it with 'OpenSSL Provides Native ML-KEM (OpenSSL 3.5+)'. Lists set by the RHEL crypto policy are covered by 'System Crypto Policy Allows Post-Quantum Key Exchange'; other included files are not read. Password settings are replaced with REDACTED on the host. A readiness indicator with severity informative: a failure shows a post-quantum migration gap, not a vulnerability.\nThe remedy comments out Groups and Curves lines without ML-KEM, so OpenSSL offers its default groups, which include the hybrid ones from version 3.5. Running services use the change after a restart. Parameter REMEDY_SUDO chooses how the Linux remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY these exact commands without a password: lea ALL=(root) NOPASSWD: /bin/sed --follow-symlinks -i -E /^\\[\\[\\:space\\:\\]\\]\\*(Groups|Curves)\\[\\[\\:space\\:\\]\\]\\*\\=/I{/mlkem|DEFAULT/I!s/^/\\#/} /etc/ssl/openssl.cnf, /bin/sed --follow-symlinks -i -E /^\\[\\[\\:space\\:\\]\\]\\*(Groups|Curves)\\[\\[\\:space\\:\\]\\]\\*\\=/I{/mlkem|DEFAULT/I!s/^/\\#/} /etc/pki/tls/openssl.cnf (the OpenSSL configuration can load modules into programs that run as root, so this entry amounts to root)",
   "active": true,
   "category": "network_security",
   "severity": "informative",
@@ -36,10 +36,24 @@
         "label": "OpenSSL groups without ML-KEM"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; for f in /etc/ssl/openssl.cnf /etc/pki/tls/openssl.cnf; do if [ -f \"$f\" ]; then $s sed --follow-symlinks -i -E '/^[[:space:]]*(Groups|Curves)[[:space:]]*=/I{/mlkem|DEFAULT/I!s/^/#/}' \"$f\"; fi; done",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:NIST_800-53:SC-12",
     "std:NIST_800-53:SC-13",

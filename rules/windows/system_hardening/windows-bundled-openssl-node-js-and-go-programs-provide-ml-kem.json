@@ -1,0 +1,83 @@
+{
+  "uid": "d9a4a8c6-54ca-4d5f-b22f-e447d7e7087c",
+  "name": "Windows Bundled OpenSSL, Node.js and Go Programs Provide ML-KEM",
+  "description": "Finds programs that bring their own cryptography instead of using the one of Windows, and checks that it includes ML-KEM. Fails on copies of OpenSSL older than 3.5, also inside Node.js and other programs, and on Go programs with TLS built with a Go version before 1.24, the first with X25519MLKEM768. A Windows update does not change these programs: each needs an update from its vendor. Searches Program Files, Program Files (x86) and ProgramData, at most 8 levels deep; the folders WindowsApps, ProgramData\\Microsoft and ProgramData\\Package Cache are left out. Reads .dll and .exe files over 200 KB, up to 6000 files or four minutes; when that is not enough the result is Could not check, unless a problem was found. Sends path and version. A readiness indicator with severity informative: a failure shows a post-quantum migration gap, not a vulnerability. Runs once a day.\nPrivilege: folders the agent account may not open give Could not check.",
+  "active": true,
+  "category": "system_hardening",
+  "severity": "informative",
+  "cycle": 86400,
+  "cmd_info_key": null,
+  "cmd": {
+    "validation": [
+      {
+        "command": "$x = @(\"$env:ProgramFiles\\WindowsApps\", \"$env:ProgramData\\Microsoft\", \"$env:ProgramData\\Package Cache\"); $f = New-Object Collections.Generic.List[object]; $q = New-Object Collections.Queue; $bad = 0; function Note($m) { [Console]::Error.WriteLine('LEA_RULE_partial: ' + $m); $script:bad = 1 }; foreach ($d in @($env:ProgramFiles, ${env:ProgramFiles(x86)}, $env:ProgramData) | Where-Object { $_ } | Select-Object -Unique) { if (Test-Path -LiteralPath $d) { $q.Enqueue(@($d, 0)) } }; while ($q.Count) { $d, $l = $q.Dequeue(); try { foreach ($i in ([IO.DirectoryInfo]$d).EnumerateFileSystemInfos()) { if ($i.Attributes -band 1024) { continue }; if ($i -is [IO.DirectoryInfo]) { if ($l -lt 8 -and $x -notcontains $i.FullName) { $q.Enqueue(@($i.FullName, ($l + 1))) } } elseif ($i.Length -gt 200KB -and ('.exe', '.dll') -contains $i.Extension) { $f.Add($i) } } } catch { Note $_.Exception.GetBaseException().Message } }; $e = [Text.Encoding]::GetEncoding(28591); $ro = [regex]'OpenSSL [0-9]+\\.[0-9]+\\.[0-9]+[a-z]*(?:[-+][a-z0-9.+-]+)?(?: +FIPS)? +[0-9]{1,2} [A-Z][a-z]{2} [0-9]{4}'; $rg = [regex]'Go buildinf:[\\s\\S]{0,24}?go([0-9]+\\.[0-9]+(?:\\.[0-9]+)?)'; $rn = [regex]'node-v([0-9]+\\.[0-9]+\\.[0-9]+)-headers'; $b = New-Object byte[] 8MB; $w = [Diagnostics.Stopwatch]::StartNew(); $c = 0; foreach ($i in $f) { if (++$c -gt 6000 -or $w.Elapsed.TotalSeconds -gt 240) { Note 'too many programs for one run'; break }; $o = $g = $j = ''; $t = $false; $h = $false; try { $s = New-Object IO.FileStream($i.FullName, 'Open', 'Read', 'ReadWrite, Delete') } catch { Note $_.Exception.GetBaseException().Message; continue }; try { $k = 0; while (($r = $s.Read($b, $k, $b.Length - $k)) -gt 0) { $m = $e.GetString($b, 0, $k + $r); if (-not $o -and $m.IndexOf('OpenSSL ', [StringComparison]::Ordinal) -ge 0) { $o = $ro.Match($m).Value }; if (-not $j -and $o -and $m.IndexOf('node-v', [StringComparison]::Ordinal) -ge 0) { $j = $rn.Match($m).Groups[1].Value }; if (-not $g -and $m.IndexOf('Go buildinf:', [StringComparison]::Ordinal) -ge 0) { $h = $true; $g = $rg.Match($m).Groups[1].Value }; if (-not $t) { $t = $m.IndexOf('crypto/tls.', [StringComparison]::Ordinal) -ge 0 }; $k = [Math]::Min(256, $k + $r); [Array]::Copy($b, $m.Length - $k, $b, 0, $k) } } catch { Note $_.Exception.GetBaseException().Message } finally { $s.Close() }; if ($o) { \"$($i.FullName):$o\"; \"COPY kind=$(if ($j) { 'node' } else { 'openssl' }) openssl=$(($o -split ' ')[1]) version=$(if ($j) { $j } else { '-' }) path=$($i.FullName)\" }; if ($h) { \"GO version=$(if ($g) { $g } else { 'unknown' }) tls=$(if ($t) { 'yes' } else { 'no' }) path=$($i.FullName)\" } }; if (-not $bad) { 'LEA_RULE_end' }",
+        "timeout": 300,
+        "system": [
+          "Windows"
+        ],
+        "distribution": []
+      }
+    ],
+    "expect": [
+      {
+        "system": [
+          "Windows"
+        ],
+        "distribution": [],
+        "re": {
+          "stdout": "(?m)^LEA_RULE_end"
+        },
+        "not_re": {
+          "stdout": "(?m)^[A-Za-z]:\\\\[^\\r\\n]*:OpenSSL (?:[0-2]\\.|3\\.[0-4]\\.)[^\\r\\n]*"
+        },
+        "unknown_re": {
+          "stderr": "(?i)Access is denied|Access to the path .* is denied|Requested registry access is not allowed|UnauthorizedAccess|PermissionDenied|LEA_RULE_cannot_test|LEA_RULE_partial"
+        },
+        "label": "Bundled OpenSSL without ML-KEM"
+      },
+      {
+        "system": [
+          "Windows"
+        ],
+        "distribution": [],
+        "re": {
+          "stdout": "(?m)\\A(?![\\s\\S]*^(?:GO version=unknown tls=yes ))[\\s\\S]*^LEA_RULE_end"
+        },
+        "not_re": {
+          "stdout": "(?m)^GO version=1\\.(?:\\d|1\\d|2[0-3])(?:\\.\\d+)? tls=yes [^\\r\\n]*"
+        },
+        "unknown_re": {
+          "stdout": "(?m)^(?:GO version=unknown tls=yes )[^\\r\\n]*",
+          "stderr": "(?i)Access is denied|Access to the path .* is denied|Requested registry access is not allowed|UnauthorizedAccess|PermissionDenied|LEA_RULE_cannot_test|LEA_RULE_partial"
+        },
+        "label": "Go program without ML-KEM"
+      }
+    ],
+    "_remedy": [],
+    "system": []
+  },
+  "parameters": [],
+  "tags": [
+    "std:NIST_800-53:SC-12",
+    "std:NIST_800-53:SC-13",
+    "std:ISO27001:A.8.24",
+    "std:SOC2:CC6.7",
+    "std:CMMC:SC.L2-3.13.11",
+    "std:PCI_DSS_4:12.3.3",
+    "std:NIS2:Art21.2(h)",
+    "std:DORA:Art9",
+    "std:HIPAA:164.312(a)(2)(iv)",
+    "std:HIPAA:164.312(e)(2)(ii)",
+    "std:NIST_CSF_2:PR.DS-01",
+    "std:NIST_CSF_2:PR.DS-02",
+    "std:NIST_PQC:transition",
+    "std:NCSC:PQC_readiness",
+    "std:NIST_PQC:FIPS-203",
+    "std:BOI_202501:7",
+    "std:BIS:QuantumRoadmap",
+    "cat:system_hardening",
+    "env:windows",
+    "env:host_level",
+    "risk:low"
+  ]
+}

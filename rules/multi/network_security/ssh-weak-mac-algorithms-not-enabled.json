@@ -1,7 +1,7 @@
 {
   "uid": "8f894846-1016-4946-b692-7c5e90970d25",
   "name": "SSH Weak MAC Algorithms Not Enabled",
-  "description": "Ensures an explicit MACs list in the sshd configuration does not enable MD5, RIPEMD-160, SHA-1 or 64-bit UMAC message authentication codes. Lines that remove algorithms (MACs -...) are ignored. When MACs is not set, the OpenSSH defaults apply and the rule passes.\nPrivilege: reads /etc/ssh/sshd_config and its drop-in directory. Debian and Ubuntu ship these files world-readable; RHEL-family systems ship sshd_config as mode 0600, so the agent needs read access to it there (an unreadable file reports Could not check instead of a result). On Linux the rule passes with LEA_RULE_no_service when no sshd process is running.",
+  "description": "Ensures an explicit MACs list in the sshd configuration does not enable MD5, RIPEMD-160, SHA-1 or 64-bit UMAC message authentication codes. Lines that remove algorithms (MACs -...) are ignored. When MACs is not set, the OpenSSH defaults apply and the rule passes.\nPrivilege: reads /etc/ssh/sshd_config and its drop-in directory. Debian and Ubuntu ship these files world-readable; RHEL-family systems ship sshd_config as mode 0600, so the agent needs read access to it there (an unreadable file reports Could not check instead of a result). On Linux the rule passes with LEA_RULE_no_service when no sshd process is running.\nOn Linux the remedy comments out the MACs lines that name a weak algorithm, writes /etc/ssh/sshd_config.d/00-lea-macs.conf with the SHA-2 MACs, tests the configuration and reloads sshd. Clients that only know SHA-1 or MD5 MACs can no longer connect. Parameter REMEDY_SUDO chooses how the Linux remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY these exact commands without a password: lea ALL=(root) NOPASSWD: /usr/bin/find -L /etc/ssh/sshd_config /etc/ssh/sshd_config.d -maxdepth 1 -type f ( -name sshd_config -o -name \\*.conf ) -exec sed --follow-symlinks -i -E /^\\[\\[\\:space\\:\\]\\]\\*MACs\\[\\[\\:space\\:\\]\\]+(\\[^-\\[\\:space\\:\\]\\].\\*)\\?(hmac-md5|hmac-ripemd160|hmac-sha1|umac-64)/I\\ s/^/\\#/ {} +, /usr/bin/tee /etc/ssh/sshd_config.d/00-lea-macs.conf, /bin/rm -f /etc/ssh/sshd_config.d/00-lea-macs.conf, /usr/sbin/sshd -t, /bin/systemctl reload sshd, /bin/systemctl reload ssh, /usr/bin/pkill -HUP -o -x sshd (the backslashes make sudoers read the characters literally; an account that may write the sshd configuration can be used to become root, so an agent that runs as root is the better choice)",
   "active": true,
   "category": "network_security",
   "cycle": 3600,
@@ -57,10 +57,24 @@
         "label": "SSH weak MAC enabled"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; $s find -L /etc/ssh/sshd_config /etc/ssh/sshd_config.d -maxdepth 1 -type f '(' -name sshd_config -o -name '*.conf' ')' -exec sed --follow-symlinks -i -E '/^[[:space:]]*MACs[[:space:]]+([^-[:space:]].*)?(hmac-md5|hmac-ripemd160|hmac-sha1|umac-64)/I s/^/#/' '{}' + 2>/dev/null; if [ -d /etc/ssh/sshd_config.d ]; then printf 'MACs hmac-sha2-512-etm@openssh.com,hmac-sha2-256-etm@openssh.com,hmac-sha2-512,hmac-sha2-256\\n' | $s tee /etc/ssh/sshd_config.d/00-lea-macs.conf >/dev/null; if $s /usr/sbin/sshd -t 2>/dev/null; then $s systemctl reload sshd >/dev/null 2>&1 || $s systemctl reload ssh >/dev/null 2>&1 || $s pkill -HUP -o -x sshd; sleep 1; else $s rm -f /etc/ssh/sshd_config.d/00-lea-macs.conf; fi; else if $s /usr/sbin/sshd -t; then $s systemctl reload sshd >/dev/null 2>&1 || $s systemctl reload ssh >/dev/null 2>&1 || $s pkill -HUP -o -x sshd; sleep 1; fi; fi",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:CIS",
     "std:CIS_Controls_v8:3.10",

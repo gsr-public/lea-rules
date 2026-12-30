@@ -1,7 +1,7 @@
 {
   "uid": "6b816728-b79e-4ca3-a3e1-8aebb97af038",
   "name": "Windows WinRM Client Unencrypted Traffic Disabled",
-  "description": "Ensures the WinRM client does not send unencrypted traffic (AllowUnencryptedTraffic = 0).",
+  "description": "Ensures the WinRM client does not send unencrypted traffic (AllowUnencryptedTraffic = 0).\nThe remedy sets the policy value AllowUnencryptedTraffic to 0 for the WinRM client.",
   "active": true,
   "category": "network_security",
   "cycle": 3600,
@@ -31,7 +31,15 @@
         "label": "WinRM client unencrypted traffic allowed"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "reg add \"HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WinRM\\Client\" /v AllowUnencryptedTraffic /t REG_DWORD /d 0 /f | Out-Null",
+        "system": [
+          "Windows"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
   "parameters": [],

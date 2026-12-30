@@ -1,7 +1,7 @@
 {
   "uid": "6f9608c3-610e-4eaa-8f61-fe3d7fcde779",
   "name": "Linux Kerberos Encryption Types Exclude DES and RC4",
-  "description": "Ensures the Kerberos client configuration does not enable DES, 3DES or RC4: no allow_weak_crypto, allow_des3 or allow_rc4 set to true, and none of these types in permitted_enctypes, default_tkt_enctypes or default_tgs_enctypes. These ciphers are broken today and are part of the algorithms to retire before a post-quantum migration. Entries that remove a type (-rc4) are ignored. Reads /etc/krb5.conf and every file it includes with include and includedir, which on RHEL covers the types the system crypto policy permits. An unreadable file reports Could not check. Also records whether the host has a keytab and the PKINIT plugin; the keytab itself is not read. Settings an application makes itself (KRB5_CONFIG) are not seen. Passes with LEA_RULE_no_krb5_conf when the host has no /etc/krb5.conf.",
+  "description": "Ensures the Kerberos client configuration does not enable DES, 3DES or RC4: no allow_weak_crypto, allow_des3 or allow_rc4 set to true, and none of these types in permitted_enctypes, default_tkt_enctypes or default_tgs_enctypes. These ciphers are broken today and are part of the algorithms to retire before a post-quantum migration. Entries that remove a type (-rc4) are ignored. Reads /etc/krb5.conf and every file it includes with include and includedir, which on RHEL covers the types the system crypto policy permits. An unreadable file reports Could not check. Also records whether the host has a keytab and the PKINIT plugin; the keytab itself is not read. Settings an application makes itself (KRB5_CONFIG) are not seen. Passes with LEA_RULE_no_krb5_conf when the host has no /etc/krb5.conf.\nThe remedy sets allow_weak_crypto, allow_des3 and allow_rc4 to false and comments out encryption type lists that name DES or RC4, so Kerberos uses its AES defaults. Services whose keys exist only as RC4 or DES stop working until their password or keytab is renewed. Parameter REMEDY_SUDO chooses how the Linux remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY these exact commands without a password: lea ALL=(root) NOPASSWD: /usr/bin/find /etc/krb5.conf -type f -exec sed -i -E -e s/^(\\[\\[\\:space\\:\\]\\]\\*allow_(weak_crypto|des3|rc4)\\[\\[\\:space\\:\\]\\]\\*\\=\\[\\[\\:space\\:\\]\\]\\*)(true|yes|y|t|on|1)\\[\\[\\:space\\:\\]\\]\\*$/\\\\\\\\1false/I -e /^\\[\\[\\:space\\:\\]\\]\\*(permitted_enctypes|default_tkt_enctypes|default_tgs_enctypes)\\[\\[\\:space\\:\\]\\]\\*\\=.\\*(des|rc4|arcfour)/I\\ s/^/\\#/ {} +, /usr/bin/find /etc/krb5.conf.d -type f -exec sed -i -E -e s/^(\\[\\[\\:space\\:\\]\\]\\*allow_(weak_crypto|des3|rc4)\\[\\[\\:space\\:\\]\\]\\*\\=\\[\\[\\:space\\:\\]\\]\\*)(true|yes|y|t|on|1)\\[\\[\\:space\\:\\]\\]\\*$/\\\\\\\\1false/I -e /^\\[\\[\\:space\\:\\]\\]\\*(permitted_enctypes|default_tkt_enctypes|default_tgs_enctypes)\\[\\[\\:space\\:\\]\\]\\*\\=.\\*(des|rc4|arcfour)/I\\ s/^/\\#/ {} +",
   "active": true,
   "category": "authentication",
   "cycle": 3600,
@@ -53,10 +53,24 @@
         "label": "Kerberos DES or RC4 encryption type"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; for p in /etc/krb5.conf /etc/krb5.conf.d; do if [ -e \"$p\" ]; then $s find \"$p\" -type f -exec sed -i -E -e 's/^([[:space:]]*allow_(weak_crypto|des3|rc4)[[:space:]]*=[[:space:]]*)(true|yes|y|t|on|1)[[:space:]]*$/\\1false/I' -e '/^[[:space:]]*(permitted_enctypes|default_tkt_enctypes|default_tgs_enctypes)[[:space:]]*=.*(des|rc4|arcfour)/I s/^/#/' '{}' +; fi; done",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:NIST_800-53:IA-5",
     "std:NIST_800-53:SC-12",

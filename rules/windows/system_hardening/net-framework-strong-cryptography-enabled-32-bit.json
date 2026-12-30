@@ -4,7 +4,7 @@
   "former_names": [
     ".NET Strong Crypto Enabled 32bit"
   ],
-  "description": "Ensures the 32-bit .NET Framework 4.x runtime (WOW6432Node) is configured to use strong cryptography (SchUseStrongCrypto=1).",
+  "description": "Ensures the 32-bit .NET Framework 4.x runtime (WOW6432Node) is configured to use strong cryptography (SchUseStrongCrypto=1).\nThe remedy sets SchUseStrongCrypto to 1. Running .NET programs use it after a restart.",
   "active": true,
   "category": "system_hardening",
   "cycle": 3600,
@@ -34,7 +34,15 @@
         "label": ".NET strong cryptography disabled (32-bit)"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "reg add \"HKLM\\SOFTWARE\\Wow6432Node\\Microsoft\\.NETFramework\\v4.0.30319\" /v SchUseStrongCrypto /t REG_DWORD /d 1 /f | Out-Null",
+        "system": [
+          "Windows"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
   "parameters": [],

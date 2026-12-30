@@ -1,7 +1,7 @@
 {
   "uid": "f527aab0-6cbd-4f88-8d32-6444dbac1e3d",
   "name": "System Crypto Policy Allows Post-Quantum Key Exchange",
-  "description": "Checks that the system-wide crypto policy (RHEL family and Fedora) offers a hybrid post-quantum key exchange in OpenSSL, GnuTLS, NSS and the OpenSSH server. The policy limits what these libraries negotiate, so a host can run OpenSSL 3.5 with ML-KEM support and still use classical key exchange only: the DEFAULT policy of RHEL 9 lists no hybrid group, the one of RHEL 10 does. Each library is reported separately. Reads the generated back-end files in /etc/crypto-policies/back-ends; hosts without crypto policies pass with LEA_RULE_no_crypto_policies. Services that set their own groups are not covered. A readiness indicator with severity informative: a failure shows a post-quantum migration gap, not a vulnerability.",
+  "description": "Checks that the system-wide crypto policy (RHEL family and Fedora) offers a hybrid post-quantum key exchange in OpenSSL, GnuTLS, NSS and the OpenSSH server. The policy limits what these libraries negotiate, so a host can run OpenSSL 3.5 with ML-KEM support and still use classical key exchange only: the DEFAULT policy of RHEL 9 lists no hybrid group, the one of RHEL 10 does. Each library is reported separately. Reads the generated back-end files in /etc/crypto-policies/back-ends; hosts without crypto policies pass with LEA_RULE_no_crypto_policies. Services that set their own groups are not covered. A readiness indicator with severity informative: a failure shows a post-quantum migration gap, not a vulnerability.\nOn RHEL-family hosts the remedy adds the PQ module to the current crypto policy where the distribution ships it (RHEL 9.7 and later), removes NO-PQ, and reloads sshd. Clients without post-quantum support still connect. Restart other TLS services, or the host, to use it everywhere. Undo it with update-crypto-policies --set and the previous policy. Parameter REMEDY_SUDO chooses how the Linux remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY these exact commands without a password: lea ALL=(root) NOPASSWD: /usr/bin/update-crypto-policies --set DEFAULT\\:PQ, /bin/systemctl reload sshd, /bin/systemctl reload ssh, /usr/bin/pkill -HUP -o -x sshd (replace DEFAULT with the policy that update-crypto-policies --show prints on the host)",
   "active": true,
   "category": "network_security",
   "severity": "informative",
@@ -75,10 +75,32 @@
         "label": "OpenSSH server policy without hybrid key exchange"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; p=$(update-crypto-policies --show); n=$(printf '%s' \"$p\" | sed 's/:NO-PQ//g'); if [ -e /usr/share/crypto-policies/policies/modules/PQ.pmod ]; then case \":$n:\" in *:PQ:*) ;; *) n=\"$n:PQ\";; esac; fi; if [ \"$n\" != \"$p\" ]; then $s update-crypto-policies --set \"$n\" >/dev/null 2>&1; $s systemctl reload sshd >/dev/null 2>&1 || $s systemctl reload ssh >/dev/null 2>&1 || $s pkill -HUP -o -x sshd; sleep 1; fi",
+        "system": [
+          "Linux"
+        ],
+        "distribution": [
+          "Red Hat Enterprise Linux",
+          "CentOS Linux",
+          "CentOS Stream",
+          "Fedora Linux",
+          "Oracle Linux Server",
+          "Rocky Linux",
+          "AlmaLinux"
+        ]
+      }
+    ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:NIST_800-53:SC-12",
     "std:NIST_800-53:SC-13",

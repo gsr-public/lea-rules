@@ -1,7 +1,7 @@
 {
   "uid": "d6e80035-a01d-49b3-b3fc-208f95765283",
   "name": "Windows TLS 1.1 Server Protocol Disabled",
-  "description": "Ensures TLS 1.1 is explicitly disabled for SCHANNEL server endpoints (Enabled = 0). Older Windows versions enable TLS 1.1 when the key is absent, so an explicit setting is required.",
+  "description": "Ensures TLS 1.1 is explicitly disabled for SCHANNEL server endpoints (Enabled = 0). Older Windows versions enable TLS 1.1 when the key is absent, so an explicit setting is required.\nThe remedy disables TLS 1.1 for server connections in SChannel; clients and applications that only know TLS 1.1 can no longer connect. Services and programs use the change after a restart of the host.",
   "active": true,
   "category": "network_security",
   "cycle": 3600,
@@ -31,7 +31,15 @@
         "label": "TLS 1.1 server protocol enabled"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "reg add \"HKLM\\SYSTEM\\CurrentControlSet\\Control\\SecurityProviders\\SCHANNEL\\Protocols\\TLS 1.1\\Server\" /v Enabled /t REG_DWORD /d 0 /f | Out-Null; reg add \"HKLM\\SYSTEM\\CurrentControlSet\\Control\\SecurityProviders\\SCHANNEL\\Protocols\\TLS 1.1\\Server\" /v DisabledByDefault /t REG_DWORD /d 1 /f | Out-Null",
+        "system": [
+          "Windows"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
   "parameters": [],

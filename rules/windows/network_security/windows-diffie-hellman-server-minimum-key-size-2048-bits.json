@@ -1,7 +1,7 @@
 {
   "uid": "7efb9e2b-ffef-41d7-aa90-806b3f2a29e6",
   "name": "Windows Diffie-Hellman Server Minimum Key Size 2048 Bits",
-  "description": "Ensures SCHANNEL servers refuse Diffie-Hellman groups smaller than 2048 bits (ServerMinKeyBitLength >= 0x800), mitigating Logjam-style downgrade attacks.",
+  "description": "Ensures SCHANNEL servers refuse Diffie-Hellman groups smaller than 2048 bits (ServerMinKeyBitLength >= 0x800), mitigating Logjam-style downgrade attacks.\nThe remedy sets ServerMinKeyBitLength to 2048. Services and programs use the change after a restart of the host.",
   "active": true,
   "category": "network_security",
   "cycle": 3600,
@@ -31,7 +31,15 @@
         "label": "Diffie-Hellman server key under 2048 bits"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "reg add \"HKLM\\SYSTEM\\CurrentControlSet\\Control\\SecurityProviders\\SCHANNEL\\KeyExchangeAlgorithms\\Diffie-Hellman\" /v ServerMinKeyBitLength /t REG_DWORD /d 2048 /f | Out-Null",
+        "system": [
+          "Windows"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
   "parameters": [],

@@ -1,7 +1,7 @@
 {
   "uid": "27c98c32-db5f-4f5d-bc37-19ea0939177c",
   "name": "Windows Kerberos Encryption Types Exclude DES and RC4",
-  "description": "Ensures the Kerberos SupportedEncryptionTypes policy allows only AES (and future) encryption types and excludes DES (0x1, 0x2) and RC4 (0x4), mitigating Kerberoasting with weak RC4 tickets.",
+  "description": "Ensures the Kerberos SupportedEncryptionTypes policy allows only AES (and future) encryption types and excludes DES (0x1, 0x2) and RC4 (0x4), mitigating Kerberoasting with weak RC4 tickets.\nThe remedy allows only AES and future encryption types (0x7ffffff8). Services and accounts whose keys exist only as RC4 can no longer be used until their password is renewed; test it in the domain first.",
   "active": true,
   "category": "authentication",
   "cycle": 3600,
@@ -31,7 +31,15 @@
         "label": "Kerberos allows DES or RC4"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "reg add \"HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System\\Kerberos\\Parameters\" /v SupportedEncryptionTypes /t REG_DWORD /d 2147483640 /f | Out-Null",
+        "system": [
+          "Windows"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
   "parameters": [],
@@ -53,6 +61,7 @@
     "std:NIST_CSF_2:PR.DS-01",
     "std:NIST_CSF_2:PR.DS-02",
     "std:NIST_PQC:transition",
+    "std:BOI_202501:7",
     "cat:authentication",
     "env:windows",
     "env:host_level",

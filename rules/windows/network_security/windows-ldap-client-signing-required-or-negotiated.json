@@ -1,7 +1,7 @@
 {
   "uid": "70e62341-b521-4873-b9d8-07dfa4a7f730",
   "name": "Windows LDAP Client Signing Required or Negotiated",
-  "description": "Ensures the LDAP client negotiates or requires signing (LDAPClientIntegrity 1 or 2), protecting directory queries against tampering.",
+  "description": "Ensures the LDAP client negotiates or requires signing (LDAPClientIntegrity 1 or 2), protecting directory queries against tampering.\nThe remedy sets LDAPClientIntegrity to 1 (negotiate signing).",
   "active": true,
   "category": "network_security",
   "cycle": 3600,
@@ -31,7 +31,15 @@
         "label": "LDAP client signing not required"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "reg add \"HKLM\\SYSTEM\\CurrentControlSet\\Services\\LDAP\" /v LDAPClientIntegrity /t REG_DWORD /d 1 /f | Out-Null",
+        "system": [
+          "Windows"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
   "parameters": [],

@@ -1,0 +1,83 @@
+{
+  "uid": "fa5bea8f-843e-4300-8efa-8c0d8b41a493",
+  "name": "Windows BitLocker Uses AES-256 on All Fixed Drives",
+  "description": "Checks every fixed drive with a drive letter, not only the system drive: BitLocker encrypts it, and with a 256-bit key. AES-256 keeps a comfortable margin against quantum attacks; AES-128, the BitLocker default, and drives with their own hardware encryption fail. A host without the BitLocker feature fails, because its drives are not protected by BitLocker; encryption by a storage system or a cloud provider below Windows is not visible here. A locked drive gives Could not check. Reads the BitLocker state only; recovery keys are not read. Also prints the vendor and model of the machine and whether protection is on or suspended, for the cryptographic inventory of newer LEA releases. Runs once an hour.\nPrivilege: the BitLocker state is open to administrators and SYSTEM only; with the default service account the result is Could not check.",
+  "active": true,
+  "category": "system_hardening",
+  "severity": "medium",
+  "cycle": 3600,
+  "cmd_info_key": null,
+  "cmd": {
+    "validation": [
+      {
+        "command": "function Stop-Check($m) { [Console]::Error.WriteLine('LEA_RULE_cannot_test: ' + $m); exit 0 }; $ns = 'root\\cimv2\\Security\\MicrosoftVolumeEncryption'; $cs = @('decrypted', 'encrypted', 'encrypting', 'decrypting', 'encryption_paused', 'decryption_paused'); $ms = @('none', 'AES_128_DIFFUSER', 'AES_256_DIFFUSER', 'AES_128', 'AES_256', 'hardware', 'XTS_AES_128', 'XTS_AES_256'); $z = Get-CimInstance -ClassName Win32_ComputerSystem; '## platform'; \"sys_vendor=$($z.Manufacturer)\"; \"product_name=$($z.Model)\"; '## drives'; try { $v = @(Get-CimInstance -Namespace $ns -ClassName Win32_EncryptableVolume -ErrorAction Stop | Where-Object { $_.DriveLetter -and $_.VolumeType -ne 2 }) } catch { if ('InvalidNamespace', 'InvalidClass' -notcontains \"$($_.Exception.NativeErrorCode)\") { Stop-Check ('the BitLocker state could not be read: ' + $_.Exception.Message) }; Get-CimInstance -ClassName Win32_LogicalDisk -Filter 'DriveType=3' | ForEach-Object { \"VOLUME drive=$($_.DeviceID) state=bitlocker_not_installed method=none\" }; 'LEA_RULE_end'; exit 0 }; foreach ($d in $v) { $c = Invoke-CimMethod -InputObject $d -MethodName GetConversionStatus -Arguments @{ PrecisionFactor = [uint32]0 }; $m = Invoke-CimMethod -InputObject $d -MethodName GetEncryptionMethod; $s = if ($c.ReturnValue -eq 0) { $cs[$c.ConversionStatus] } else { 'unreadable' }; $k = if ($m.ReturnValue -eq 0 -and $m.EncryptionMethod -le 7) { $ms[$m.EncryptionMethod] } else { 'unreadable' }; \"VOLUME drive=$($d.DriveLetter) state=$s method=$k protection=$(@('off', 'on', 'unknown')[$d.ProtectionStatus])\" }; if (-not $v) { Stop-Check 'no fixed drive was found' }; 'LEA_RULE_end'",
+        "format_function": "bitlocker",
+        "system": [
+          "Windows"
+        ],
+        "distribution": []
+      }
+    ],
+    "expect": [
+      {
+        "system": [
+          "Windows"
+        ],
+        "distribution": [],
+        "re": {
+          "stdout": "(?m)\\A(?![\\s\\S]*^(?:VOLUME \\S+ state=unreadable))[\\s\\S]*^LEA_RULE_end"
+        },
+        "not_re": {
+          "stdout": "(?m)^VOLUME [^\\r\\n]* state=(?:decrypt|bitlocker_not_installed)[^\\r\\n]*"
+        },
+        "unknown_re": {
+          "stdout": "(?m)^(?:VOLUME \\S+ state=unreadable)[^\\r\\n]*",
+          "stderr": "(?i)Access is denied|Access to the path .* is denied|Requested registry access is not allowed|UnauthorizedAccess|PermissionDenied|LEA_RULE_cannot_test|LEA_RULE_partial"
+        },
+        "label": "Drive not encrypted by BitLocker"
+      },
+      {
+        "system": [
+          "Windows"
+        ],
+        "distribution": [],
+        "re": {
+          "stdout": "(?m)\\A(?![\\s\\S]*^(?:VOLUME \\S+ state=\\S+ method=unreadable))[\\s\\S]*^LEA_RULE_end"
+        },
+        "not_re": {
+          "stdout": "(?m)^VOLUME [^\\r\\n]* method=(?:AES_128|XTS_AES_128|AES_256_DIFFUSER|hardware)[^\\r\\n]*"
+        },
+        "unknown_re": {
+          "stdout": "(?m)^(?:VOLUME \\S+ state=\\S+ method=unreadable)[^\\r\\n]*",
+          "stderr": "(?i)Access is denied|Access to the path .* is denied|Requested registry access is not allowed|UnauthorizedAccess|PermissionDenied|LEA_RULE_cannot_test|LEA_RULE_partial"
+        },
+        "label": "BitLocker without AES-256"
+      }
+    ],
+    "_remedy": [],
+    "system": []
+  },
+  "parameters": [],
+  "tags": [
+    "std:CIS_Controls_v8:3.6",
+    "std:CIS_Controls_v8:3.11",
+    "std:NIST_800-53:SC-28",
+    "std:ISO27001:A.8.24",
+    "std:SOC2:CC6.1",
+    "std:CMMC:SC.L2-3.13.16",
+    "std:PCI_DSS_4:3.5.1",
+    "std:NIS2:Art21.2(h)",
+    "std:DORA:Art9",
+    "std:HIPAA:164.312(a)(2)(iv)",
+    "std:NIST_CSF_2:PR.DS-01",
+    "std:NIST_PQC:transition",
+    "std:NCSC:PQC_readiness",
+    "std:BOI_202501:7",
+    "std:BIS:QuantumRoadmap",
+    "cat:system_hardening",
+    "env:windows",
+    "env:host_level",
+    "risk:low",
+    "priv:required"
+  ]
+}

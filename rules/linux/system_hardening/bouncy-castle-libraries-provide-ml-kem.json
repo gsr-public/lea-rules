@@ -1,0 +1,69 @@
+{
+  "uid": "59c2891e-b0c7-47a7-a6a0-11f0da20f990",
+  "name": "Bouncy Castle Libraries Provide ML-KEM",
+  "description": "Finds the Bouncy Castle cryptography library that Java applications bring along and checks that it is version 1.79 or later, the first with the final ML-KEM, ML-DSA and SLH-DSA standards. Java applications often take their cryptography from this library instead of the Java runtime, so a new runtime alone does not make them ready. Searches /opt, /srv, /usr and the Tomcat, Jetty, Jenkins and WildFly folders in /var/lib for .jar, .war and .ear files, also for copies packed inside another archive, at most 10 levels deep and 5000 files. Sends the version and path of each copy. The LTS and FIPS editions have their own version numbers: they are listed, not judged. Copies that were renamed or merged into another library are not found. A copy without a version in its name gives Could not check. Hosts without Bouncy Castle pass. A readiness indicator with severity informative: a failure shows a post-quantum migration gap, not a vulnerability. When something could not be read, the result is Could not check, unless a problem was found in what could be read. Runs once a day.",
+  "active": true,
+  "category": "system_hardening",
+  "severity": "informative",
+  "cycle": 86400,
+  "cmd_info_key": null,
+  "cmd": {
+    "validation": [
+      {
+        "command": "export LC_ALL=C; one() { n=${1%.jar}; k=standard; case \"$n\" in *lts*) k=lts;; *fips*) k=fips;; esac; v=${n##*-}; case \"$v\" in [0-9]*) ;; *) v=unknown;; esac; echo \"BOUNCYCASTLE kind=$k version=$v path=$2\"; }; exec 3>&1; e=$({ for d in /opt /srv /usr /var/lib/tomcat* /var/lib/jetty* /var/lib/jenkins* /var/lib/wildfly*; do [ -d \"$d\" ] && find \"$d\" -xdev -maxdepth 10 -path /usr/share/empty.sshd -prune -o -type f \\( -name '*.jar' -o -name '*.war' -o -name '*.ear' \\) -print; done | { c=0; while IFS= read -r f; do c=$((c+1)); if [ \"$c\" -gt 5000 ]; then echo 'LEA_RULE_partial: more than 5000 archives' >&2; break; fi; b=${f##*/}; case \"$b\" in bcprov*.jar|bc-fips*.jar) one \"$b\" \"$f\"; continue;; esac; if [ ! -r \"$f\" ]; then echo \"$f: Permission denied\" >&2; continue; fi; grep -aoE '(bcprov|bc-fips)[A-Za-z0-9.-]*\\.jar' \"$f\" | sort -u | while IFS= read -r i; do one \"$i\" \"$f!$i\"; done; done; }; } 2>&1 >&3); [ -n \"$e\" ] && printf '%s\\n' \"$e\" >&2; case \"$e\" in *'Permission denied'*|*'Operation not permitted'*|*LEA_RULE_partial*) ;; *) echo 'LEA_RULE_end';; esac",
+        "timeout": 180,
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
+    "expect": [
+      {
+        "system": [
+          "Linux"
+        ],
+        "distribution": [],
+        "re": {
+          "stdout": "(?m)\\A(?![\\s\\S]*^(?:BOUNCYCASTLE kind=standard version=unknown ))[\\s\\S]*^LEA_RULE_end",
+          "stderr": "\\A(?![\\s\\S]*(?:Permission denied|Operation not permitted|LEA_RULE_partial))"
+        },
+        "not_re": {
+          "stdout": "(?m)^BOUNCYCASTLE kind=standard version=(?:1\\.(?:\\d|[1-6]\\d|7[0-8])(?:\\.\\d+)*|1(?:[0-6]\\d|7[0-8])\\d?) [^\\n]*$"
+        },
+        "unknown_re": {
+          "stdout": "(?m)^(?:BOUNCYCASTLE kind=standard version=unknown )[^\\n]*",
+          "stderr": "Permission denied|Operation not permitted|LEA_RULE_partial"
+        },
+        "label": "Bouncy Castle without ML-KEM"
+      }
+    ],
+    "_remedy": [],
+    "system": []
+  },
+  "parameters": [],
+  "tags": [
+    "std:NIST_800-53:SC-12",
+    "std:NIST_800-53:SC-13",
+    "std:ISO27001:A.8.24",
+    "std:SOC2:CC6.7",
+    "std:CMMC:SC.L2-3.13.11",
+    "std:PCI_DSS_4:12.3.3",
+    "std:NIS2:Art21.2(h)",
+    "std:DORA:Art9",
+    "std:HIPAA:164.312(a)(2)(iv)",
+    "std:HIPAA:164.312(e)(2)(ii)",
+    "std:NIST_CSF_2:PR.DS-01",
+    "std:NIST_CSF_2:PR.DS-02",
+    "std:NIST_PQC:transition",
+    "std:NCSC:PQC_readiness",
+    "std:NIST_PQC:FIPS-203",
+    "std:BOI_202501:7",
+    "std:OMB_PQC:M-23-02",
+    "std:BIS:QuantumRoadmap",
+    "cat:system_hardening",
+    "env:linux",
+    "env:host_level",
+    "risk:low"
+  ]
+}

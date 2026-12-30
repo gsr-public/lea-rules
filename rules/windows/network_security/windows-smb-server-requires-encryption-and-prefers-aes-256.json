@@ -1,0 +1,88 @@
+{
+  "uid": "850f0359-0342-486f-b055-363063e455ee",
+  "name": "Windows SMB Server Requires Encryption and Prefers AES-256",
+  "description": "Checks file sharing on this host: the SMB server requires encryption for all shares, and puts an AES-256 cipher first. Unencrypted file traffic can be recorded and read. SMB derives its encryption keys from the login and not from a public-key exchange, so with AES-256 the file traffic itself keeps its margin against quantum attacks. Windows Server 2025 and earlier do not require encryption by default and prefer AES-128. Encryption switched on for single shares only is shown, but does not pass. Clients without SMB 3 cannot connect once encryption is required. Passes with LEA_RULE_no_service when the SMB server does not run. Windows Server 2019 and earlier have no setting for the cipher order and use AES-128: they fail the second check. Runs once an hour.\nPrivilege: the default service account can read these settings on Windows Server 2025; where it may not, the result is Could not check.\nThe remedy encrypts all shares, refuses unencrypted access and puts the AES-256 ciphers first. Clients older than Windows 8 or without SMB 3 encryption, such as some scanners and storage systems, can no longer connect.",
+  "active": true,
+  "category": "network_security",
+  "severity": "medium",
+  "cycle": 3600,
+  "cmd_info_key": null,
+  "cmd": {
+    "validation": [
+      {
+        "command": "function Stop-Check($m) { [Console]::Error.WriteLine('LEA_RULE_cannot_test: ' + $m); exit 0 }; $s = Get-Service -Name LanmanServer -ErrorAction SilentlyContinue; if (-not $s -or $s.Status -ne 'Running') { 'LEA_RULE_no_service'; 'LEA_RULE_end'; exit 0 }; try { $c = Get-SmbServerConfiguration -ErrorAction Stop; $h = @(Get-SmbShare -ErrorAction Stop | Where-Object { -not $_.Special }) } catch { Stop-Check ('the SMB server settings could not be read: ' + $_.Exception.Message) }; $e = if ($c.PSObject.Properties['EncryptionCiphers']) { \"$($c.EncryptionCiphers)\" -replace '\\s', '' } else { 'not_configurable' }; \"SMB encrypt_data=$($c.EncryptData) reject_unencrypted=$($c.RejectUnencryptedAccess) ciphers=$e\"; foreach ($i in $h) { \"SHARE encrypt_data=$($i.EncryptData) name=$($i.Name)\" }; 'LEA_RULE_end'",
+        "system": [
+          "Windows"
+        ],
+        "distribution": []
+      }
+    ],
+    "expect": [
+      {
+        "system": [
+          "Windows"
+        ],
+        "distribution": [],
+        "re": {
+          "stdout": "(?m)^LEA_RULE_end"
+        },
+        "not_re": {
+          "stdout": "(?m)^SMB encrypt_data=False[^\\r\\n]*|^SMB encrypt_data=True reject_unencrypted=False[^\\r\\n]*"
+        },
+        "unknown_re": {
+          "stderr": "(?i)Access is denied|Access to the path .* is denied|Requested registry access is not allowed|UnauthorizedAccess|PermissionDenied|LEA_RULE_cannot_test|LEA_RULE_partial"
+        },
+        "label": "SMB server does not require encryption"
+      },
+      {
+        "system": [
+          "Windows"
+        ],
+        "distribution": [],
+        "re": {
+          "stdout": "(?m)^LEA_RULE_end"
+        },
+        "not_re": {
+          "stdout": "(?m)^SMB [^\\r\\n]* ciphers=(?!AES_256)[^\\r\\n]*"
+        },
+        "unknown_re": {
+          "stderr": "(?i)Access is denied|Access to the path .* is denied|Requested registry access is not allowed|UnauthorizedAccess|PermissionDenied|LEA_RULE_cannot_test|LEA_RULE_partial"
+        },
+        "label": "SMB server prefers AES-128"
+      }
+    ],
+    "_remedy": [
+      {
+        "command": "Set-SmbServerConfiguration -EncryptData $true -RejectUnencryptedAccess $true -Force -Confirm:$false; if ((Get-Command -Name Set-SmbServerConfiguration).Parameters.ContainsKey('EncryptionCiphers')) { Set-SmbServerConfiguration -EncryptionCiphers 'AES_256_GCM, AES_256_CCM, AES_128_GCM, AES_128_CCM' -Force -Confirm:$false }",
+        "system": [
+          "Windows"
+        ],
+        "distribution": []
+      }
+    ],
+    "system": []
+  },
+  "parameters": [],
+  "tags": [
+    "std:NIST_800-53:SC-12",
+    "std:NIST_800-53:SC-13",
+    "std:ISO27001:A.8.24",
+    "std:SOC2:CC6.7",
+    "std:CMMC:SC.L2-3.13.11",
+    "std:PCI_DSS_4:12.3.3",
+    "std:NIS2:Art21.2(h)",
+    "std:DORA:Art9",
+    "std:HIPAA:164.312(a)(2)(iv)",
+    "std:HIPAA:164.312(e)(2)(ii)",
+    "std:NIST_CSF_2:PR.DS-01",
+    "std:NIST_CSF_2:PR.DS-02",
+    "std:NIST_PQC:transition",
+    "std:NCSC:PQC_readiness",
+    "std:BOI_202501:7",
+    "std:BIS:QuantumRoadmap",
+    "cat:network_security",
+    "env:windows",
+    "env:host_level",
+    "risk:low"
+  ]
+}

@@ -1144,5 +1144,1872 @@
    "stdout": "## mountinfo\n20 1 253:1 / / rw - xfs /dev/mapper/rhel-root rw\n21 1 8:1 / /boot rw - xfs /dev/sda1 rw\n## swaps\nFilename Type Size Used Priority\n/dev/dm-2 partition 100 0 -2\n## block\ndev sda 8:0\tpartition=\tpath=/sys/devices/pci0/block/sda\tuuid=\tbacking=\tmapper=\ndev sda1 8:1\tpartition=yes\tpath=/sys/devices/pci0/block/sda/sda1\tuuid=\tbacking=\tmapper=\ndev sda2 8:2\tpartition=yes\tpath=/sys/devices/pci0/block/sda/sda2\tuuid=\tbacking=\tmapper=\ndev dm-0 253:0\tpartition=\tpath=/sys/devices/virtual/block/dm-0\tuuid=CRYPT-LUKS2-0123-luks\tbacking=\tmapper=luks\ndev dm-1 253:1\tpartition=\tpath=/sys/devices/virtual/block/dm-1\tuuid=LVM-abc\tbacking=\tmapper=rhel-root\ndev dm-2 253:2\tpartition=\tpath=/sys/devices/virtual/block/dm-2\tuuid=LVM-def\tbacking=\tmapper=rhel-swap\nslave dm-0 sda2\nslave dm-1 dm-0\nslave dm-2 dm-0\n## platform\nvirt=none\nsys_vendor=Dell Inc.\nproduct_name=PowerEdge R760\ncpu_flags=fpu\nLEA_RULE_end\n",
    "stderr": ""
   }
+ ],
+ "59c0ae8e-4c9e-4a2b-99a1-2df33679af02": [
+  {
+   "name": "ak-closed",
+   "result": "unknown",
+   "stdout": "",
+   "stderr": "/home/bob/.ssh: Permission denied\n/root: Permission denied\n"
+  },
+  {
+   "name": "ak-dsa",
+   "result": "fail",
+   "stdout": "AUTHORIZED user=bob type=ssh-dss bits=unknown fingerprint=unknown\nLEA_RULE_end\n",
+   "stderr": ""
+  },
+  {
+   "name": "ak-ed25519",
+   "result": "pass",
+   "stdout": "AUTHORIZED user=bob type=ssh-ed25519 bits=256 fingerprint=SHA256:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\nLEA_RULE_end\n",
+   "stderr": ""
+  },
+  {
+   "name": "ak-hidden-rsa2048",
+   "result": "fail",
+   "stdout": "AUTHORIZED user=bob type=ssh-rsa bits=2048 fingerprint=SHA256:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\nLEA_RULE_end\n",
+   "stderr": ""
+  },
+  {
+   "name": "ak-none-root",
+   "result": "pass",
+   "stdout": "LEA_RULE_end\n",
+   "stderr": ""
+  },
+  {
+   "name": "ak-rsa2048",
+   "result": "fail",
+   "stdout": "AUTHORIZED user=bob type=ssh-ed25519 bits=256 fingerprint=SHA256:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\nAUTHORIZED user=bob type=ssh-rsa bits=4096 fingerprint=SHA256:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\nAUTHORIZED user=bob type=ssh-rsa bits=2048 fingerprint=SHA256:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\nLEA_RULE_end\n",
+   "stderr": ""
+  },
+  {
+   "name": "ak-rsa4096",
+   "result": "pass",
+   "stdout": "AUTHORIZED user=bob type=ssh-ed25519 bits=256 fingerprint=SHA256:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\nAUTHORIZED user=bob type=ssh-rsa bits=4096 fingerprint=SHA256:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\nLEA_RULE_end\n",
+   "stderr": ""
+  },
+  {
+   "name": "ak-user",
+   "result": "unknown",
+   "stdout": "",
+   "stderr": "/root: Permission denied\n"
+  }
+ ],
+ "59c2891e-b0c7-47a7-a6a0-11f0da20f990": [
+  {
+   "name": "bc-closed",
+   "result": "unknown",
+   "stdout": "BOUNCYCASTLE kind=fips version=1.0.2 path=/opt/app/bc-fips-1.0.2.jar\nBOUNCYCASTLE kind=standard version=1.79 path=/opt/app/bcprov-jdk18on-1.79.jar\n",
+   "stderr": "find: '/opt/closed': Permission denied\n"
+  },
+  {
+   "name": "bc-nested",
+   "result": "fail",
+   "stdout": "BOUNCYCASTLE kind=standard version=1.78.1 path=/opt/app/a.war!bcprov-jdk18on-1.78.1.jar\nBOUNCYCASTLE kind=fips version=1.0.2 path=/opt/app/bc-fips-1.0.2.jar\nBOUNCYCASTLE kind=standard version=1.79 path=/opt/app/bcprov-jdk18on-1.79.jar\nLEA_RULE_end\n",
+   "stderr": ""
+  },
+  {
+   "name": "bc-new",
+   "result": "pass",
+   "stdout": "BOUNCYCASTLE kind=fips version=1.0.2 path=/opt/app/bc-fips-1.0.2.jar\nBOUNCYCASTLE kind=standard version=1.79 path=/opt/app/bcprov-jdk18on-1.79.jar\nLEA_RULE_end\n",
+   "stderr": ""
+  },
+  {
+   "name": "bc-none",
+   "result": "pass",
+   "stdout": "LEA_RULE_end\n",
+   "stderr": ""
+  },
+  {
+   "name": "bc-noversion",
+   "result": "unknown",
+   "stdout": "BOUNCYCASTLE kind=standard version=unknown path=/opt/app/bcprov.jar\nBOUNCYCASTLE kind=fips version=1.0.2 path=/opt/app/bc-fips-1.0.2.jar\nBOUNCYCASTLE kind=standard version=1.79 path=/opt/app/bcprov-jdk18on-1.79.jar\nLEA_RULE_end\n",
+   "stderr": ""
+  },
+  {
+   "name": "bc-old-short",
+   "result": "fail",
+   "stdout": "BOUNCYCASTLE kind=standard version=177 path=/opt/app/bcprov-jdk18on-177.jar\nBOUNCYCASTLE kind=fips version=1.0.2 path=/opt/app/bc-fips-1.0.2.jar\nBOUNCYCASTLE kind=standard version=1.79 path=/opt/app/bcprov-jdk18on-1.79.jar\nLEA_RULE_end\n",
+   "stderr": ""
+  },
+  {
+   "name": "bc-old",
+   "result": "fail",
+   "stdout": "BOUNCYCASTLE kind=standard version=1.70 path=/opt/app/bcprov-jdk15on-1.70.jar\nBOUNCYCASTLE kind=fips version=1.0.2 path=/opt/app/bc-fips-1.0.2.jar\nBOUNCYCASTLE kind=standard version=1.79 path=/opt/app/bcprov-jdk18on-1.79.jar\nLEA_RULE_end\n",
+   "stderr": ""
+  }
+ ],
+ "5a38df3d-8c04-4500-b681-7135545bbd85": [
+  {
+   "name": "cert-2033",
+   "result": "fail",
+   "stdout": "## certificates\nLEA_FILE folder - /etc/ssl/certs/t.pem\nLEA_PARSED certificates complete=yes certificates=1 undetermined=0\nlea.certificate weak=none expired=no post_quantum=no ca=yes key=EC-secp256r1 bits=256 signature=ecdsa-with-SHA256 not_before=2026-12-27 not_after=2033-01-04 sha256=d70f13e58b1bd932b98431e9ca6ef288aec358312864c79c5a670bf83a96fbdb self_issued=yes issuer=CN=t subject=CN=t source=folder package=- path=/etc/ssl/certs/t.pem\n",
+   "stderr": ""
+  },
+  {
+   "name": "cert-2036",
+   "result": "fail",
+   "stdout": "## certificates\nLEA_FILE folder - /etc/ssl/certs/t.pem\nLEA_PARSED certificates complete=yes certificates=1 undetermined=0\nlea.certificate weak=none expired=no post_quantum=no ca=yes key=EC-secp256r1 bits=256 signature=ecdsa-with-SHA256 not_before=2026-12-27 not_after=2036-12-24 sha256=a019a61d83dbdbeedc48df2d20bd9680dd8e6af50c3accb1d31112af3b0300de self_issued=yes issuer=CN=t subject=CN=t source=folder package=- path=/etc/ssl/certs/t.pem\n",
+   "stderr": ""
+  },
+  {
+   "name": "cert-default",
+   "result": "pass",
+   "stdout": "## certificates\nLEA_PARSED certificates complete=yes certificates=0 undetermined=0\n",
+   "stderr": ""
+  },
+  {
+   "name": "cert-short",
+   "result": "pass",
+   "stdout": "## certificates\nLEA_FILE folder - /etc/ssl/certs/t.pem\nLEA_PARSED certificates complete=yes certificates=1 undetermined=0\nlea.certificate weak=none expired=no post_quantum=no ca=yes key=EC-secp256r1 bits=256 signature=ecdsa-with-SHA256 not_before=2026-12-27 not_after=2027-12-27 sha256=3efcfb7ee886a1dba64dd8b03ccb0eb19535ace0e67151f8eeae1d40891da389 self_issued=yes issuer=CN=t subject=CN=t source=folder package=- path=/etc/ssl/certs/t.pem\n",
+   "stderr": ""
+  },
+  {
+   "name": "closed folder",
+   "result": "unknown",
+   "stdout": "## certificates\nLEA_PARSED certificates complete=no certificates=0 undetermined=0 reason=\"output has no end marker\"\n",
+   "stderr": "find: /etc/letsencrypt/live: Permission denied\n"
+  }
+ ],
+ "0f25b705-fd10-4daa-8e00-cf3ffcc14fb8": [
+  {
+   "name": "cli-classical",
+   "result": "fail",
+   "stdout": "host localhost\nuser lea\nhostname localhost\nport 22\naddressfamily any\nbatchmode no\ncanonicalizefallbacklocal yes\ncanonicalizehostname false\ncheckhostip no\ncompression no\ncontrolmaster false\nenablesshkeysign no\nclearallforwardings no\nexitonforwardfailure no\nfingerprinthash SHA256\nforwardx11 no\nforwardx11trusted yes\ngatewayports no\ngssapiauthentication yes\ngssapikeyexchange no\ngssapidelegatecredentials no\ngssapitrustdns no\ngssapirenewalforcesrekey no\ngssapikexalgorithms gss-group14-sha256-,gss-group16-sha512-,gss-nistp256-sha256-,gss-curve25519-sha256-\nhashknownhosts yes\nhostbasedauthentication no\nidentitiesonly no\nkbdinteractiveauthentication yes\nnohostauthenticationforlocalhost no\npasswordauthentication yes\npermitlocalcommand no\nproxyusefdpass no\npubkeyauthentication true\nrequesttty auto\nsessiontype default\nstdinnull no\nforkafterauthentication no\nstreamlocalbindunlink no\nstricthostkeychecking ask\ntcpkeepalive yes\ntunnel false\nverifyhostkeydns false\nvisualhostkey no\nupdatehostkeys true\nenableescapecommandline no\nwarnweakcrypto yes\ncanonicalizemaxdots 1\nconnectionattempts 1\nforwardx11timeout 1200\nnumberofpasswordprompts 3\nserveralivecountmax 3\nserveraliveinterval 0\nrequiredrsasize 1024\nobscurekeystroketiming yes\nciphers chacha20-poly1305@openssh.com,aes128-gcm@openssh.com,aes256-gcm@openssh.com,aes128-ctr,aes192-ctr,aes256-ctr\nhostkeyalgorithms ssh-ed25519-cert-v01@openssh.com,ecdsa-sha2-nistp256-cert-v01@openssh.com,ecdsa-sha2-nistp384-cert-v01@openssh.com,ecdsa-sha2-nistp521-cert-v01@openssh.com,sk-ssh-ed25519-cert-v01@openssh.com,sk-ecdsa-sha2-nistp256-cert-v01@openssh.com,rsa-sha2-512-cert-v01@openssh.com,rsa-sha2-256-cert-v01@openssh.com,ssh-ed25519,ecdsa-sha2-nistp256,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521,sk-ssh-ed25519@openssh.com,sk-ecdsa-sha2-nistp256@openssh.com,rsa-sha2-512,rsa-sha2-256\nhostbasedacceptedalgorithms ssh-ed25519-cert-v01@openssh.com,ecdsa-sha2-nistp256-cert-v01@openssh.com,ecdsa-sha2-nistp384-cert-v01@openssh.com,ecdsa-sha2-nistp521-cert-v01@openssh.com,sk-ssh-ed25519-cert-v01@openssh.com,sk-ecdsa-sha2-nistp256-cert-v01@openssh.com,rsa-sha2-512-cert-v01@openssh.com,rsa-sha2-256-cert-v01@openssh.com,ssh-ed25519,ecdsa-sha2-nistp256,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521,sk-ssh-ed25519@openssh.com,sk-ecdsa-sha2-nistp256@openssh.com,rsa-sha2-512,rsa-sha2-256\nkexalgorithms curve25519-sha256,ecdh-sha2-nistp256\ncasignaturealgorithms ssh-ed25519,ecdsa-sha2-nistp256,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521,sk-ssh-ed25519@openssh.com,sk-ecdsa-sha2-nistp256@openssh.com,rsa-sha2-512,rsa-sha2-256\nloglevel INFO\nmacs umac-64-etm@openssh.com,umac-128-etm@openssh.com,hmac-sha2-256-etm@openssh.com,hmac-sha2-512-etm@openssh.com,hmac-sha1-etm@openssh.com,umac-64@openssh.com,umac-128@openssh.com,hmac-sha2-256,hmac-sha2-512,hmac-sha1\nsecuritykeyprovider internal\npubkeyacceptedalgorithms ssh-ed25519-cert-v01@openssh.com,ecdsa-sha2-nistp256-cert-v01@openssh.com,ecdsa-sha2-nistp384-cert-v01@openssh.com,ecdsa-sha2-nistp521-cert-v01@openssh.com,sk-ssh-ed25519-cert-v01@openssh.com,sk-ecdsa-sha2-nistp256-cert-v01@openssh.com,rsa-sha2-512-cert-v01@openssh.com,rsa-sha2-256-cert-v01@openssh.com,ssh-ed25519,ecdsa-sha2-nistp256,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521,sk-ssh-ed25519@openssh.com,sk-ecdsa-sha2-nistp256@openssh.com,rsa-sha2-512,rsa-sha2-256\nxauthlocation /usr/bin/xauth\nidentityfile ~/.ssh/id_rsa\nidentityfile ~/.ssh/id_ecdsa\nidentityfile ~/.ssh/id_ecdsa_sk\nidentityfile ~/.ssh/id_ed25519\nidentityfile ~/.ssh/id_ed25519_sk\ncanonicaldomains none\nglobalknownhostsfile /etc/ssh/ssh_known_hosts /etc/ssh/ssh_known_hosts2\nuserknownhostsfile /home/lea/.ssh/known_hosts /home/lea/.ssh/known_hosts2\nsendenv LANG\nsendenv LC_*\nsendenv COLORTERM\nsendenv NO_COLOR\nlogverbose none\nchanneltimeout none\npermitremoteopen any\naddkeystoagent false\nforwardagent no\nconnecttimeout none\ntunneldevice any:any\ncanonicalizePermittedcnames none\ncontrolpersist no\nescapechar ~\nipqos ef cs0\nrekeylimit 0 0\nstreamlocalbindmask 0177\nsyslogfacility USER\nLEA_RULE_end\n",
+   "stderr": "Pseudo-terminal will not be allocated because stdin is not a terminal.\n"
+  },
+  {
+   "name": "cli-default",
+   "result": "pass",
+   "stdout": "host localhost\nuser lea\nhostname localhost\nport 22\naddressfamily any\nbatchmode no\ncanonicalizefallbacklocal yes\ncanonicalizehostname false\ncheckhostip no\ncompression no\ncontrolmaster false\nenablesshkeysign no\nclearallforwardings no\nexitonforwardfailure no\nfingerprinthash SHA256\nforwardx11 no\nforwardx11trusted yes\ngatewayports no\ngssapiauthentication yes\ngssapikeyexchange no\ngssapidelegatecredentials no\ngssapitrustdns no\ngssapirenewalforcesrekey no\ngssapikexalgorithms gss-group14-sha256-,gss-group16-sha512-,gss-nistp256-sha256-,gss-curve25519-sha256-\nhashknownhosts yes\nhostbasedauthentication no\nidentitiesonly no\nkbdinteractiveauthentication yes\nnohostauthenticationforlocalhost no\npasswordauthentication yes\npermitlocalcommand no\nproxyusefdpass no\npubkeyauthentication true\nrequesttty auto\nsessiontype default\nstdinnull no\nforkafterauthentication no\nstreamlocalbindunlink no\nstricthostkeychecking ask\ntcpkeepalive yes\ntunnel false\nverifyhostkeydns false\nvisualhostkey no\nupdatehostkeys true\nenableescapecommandline no\nwarnweakcrypto yes\ncanonicalizemaxdots 1\nconnectionattempts 1\nforwardx11timeout 1200\nnumberofpasswordprompts 3\nserveralivecountmax 3\nserveraliveinterval 0\nrequiredrsasize 1024\nobscurekeystroketiming yes\nciphers chacha20-poly1305@openssh.com,aes128-gcm@openssh.com,aes256-gcm@openssh.com,aes128-ctr,aes192-ctr,aes256-ctr\nhostkeyalgorithms ssh-ed25519-cert-v01@openssh.com,ecdsa-sha2-nistp256-cert-v01@openssh.com,ecdsa-sha2-nistp384-cert-v01@openssh.com,ecdsa-sha2-nistp521-cert-v01@openssh.com,sk-ssh-ed25519-cert-v01@openssh.com,sk-ecdsa-sha2-nistp256-cert-v01@openssh.com,rsa-sha2-512-cert-v01@openssh.com,rsa-sha2-256-cert-v01@openssh.com,ssh-ed25519,ecdsa-sha2-nistp256,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521,sk-ssh-ed25519@openssh.com,sk-ecdsa-sha2-nistp256@openssh.com,rsa-sha2-512,rsa-sha2-256\nhostbasedacceptedalgorithms ssh-ed25519-cert-v01@openssh.com,ecdsa-sha2-nistp256-cert-v01@openssh.com,ecdsa-sha2-nistp384-cert-v01@openssh.com,ecdsa-sha2-nistp521-cert-v01@openssh.com,sk-ssh-ed25519-cert-v01@openssh.com,sk-ecdsa-sha2-nistp256-cert-v01@openssh.com,rsa-sha2-512-cert-v01@openssh.com,rsa-sha2-256-cert-v01@openssh.com,ssh-ed25519,ecdsa-sha2-nistp256,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521,sk-ssh-ed25519@openssh.com,sk-ecdsa-sha2-nistp256@openssh.com,rsa-sha2-512,rsa-sha2-256\nkexalgorithms mlkem768x25519-sha256,sntrup761x25519-sha512,sntrup761x25519-sha512@openssh.com,curve25519-sha256,curve25519-sha256@libssh.org,ecdh-sha2-nistp256,ecdh-sha2-nistp384,ecdh-sha2-nistp521,diffie-hellman-group-exchange-sha256,diffie-hellman-group16-sha512,diffie-hellman-group18-sha512,diffie-hellman-group14-sha256\ncasignaturealgorithms ssh-ed25519,ecdsa-sha2-nistp256,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521,sk-ssh-ed25519@openssh.com,sk-ecdsa-sha2-nistp256@openssh.com,rsa-sha2-512,rsa-sha2-256\nloglevel INFO\nmacs umac-64-etm@openssh.com,umac-128-etm@openssh.com,hmac-sha2-256-etm@openssh.com,hmac-sha2-512-etm@openssh.com,hmac-sha1-etm@openssh.com,umac-64@openssh.com,umac-128@openssh.com,hmac-sha2-256,hmac-sha2-512,hmac-sha1\nsecuritykeyprovider internal\npubkeyacceptedalgorithms ssh-ed25519-cert-v01@openssh.com,ecdsa-sha2-nistp256-cert-v01@openssh.com,ecdsa-sha2-nistp384-cert-v01@openssh.com,ecdsa-sha2-nistp521-cert-v01@openssh.com,sk-ssh-ed25519-cert-v01@openssh.com,sk-ecdsa-sha2-nistp256-cert-v01@openssh.com,rsa-sha2-512-cert-v01@openssh.com,rsa-sha2-256-cert-v01@openssh.com,ssh-ed25519,ecdsa-sha2-nistp256,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521,sk-ssh-ed25519@openssh.com,sk-ecdsa-sha2-nistp256@openssh.com,rsa-sha2-512,rsa-sha2-256\nxauthlocation /usr/bin/xauth\nidentityfile ~/.ssh/id_rsa\nidentityfile ~/.ssh/id_ecdsa\nidentityfile ~/.ssh/id_ecdsa_sk\nidentityfile ~/.ssh/id_ed25519\nidentityfile ~/.ssh/id_ed25519_sk\ncanonicaldomains none\nglobalknownhostsfile /etc/ssh/ssh_known_hosts /etc/ssh/ssh_known_hosts2\nuserknownhostsfile /home/lea/.ssh/known_hosts /home/lea/.ssh/known_hosts2\nsendenv LANG\nsendenv LC_*\nsendenv COLORTERM\nsendenv NO_COLOR\nlogverbose none\nchanneltimeout none\npermitremoteopen any\naddkeystoagent false\nforwardagent no\nconnecttimeout none\ntunneldevice any:any\ncanonicalizePermittedcnames none\ncontrolpersist no\nescapechar ~\nipqos ef cs0\nrekeylimit 0 0\nstreamlocalbindmask 0177\nsyslogfacility USER\nLEA_RULE_end\n",
+   "stderr": "Pseudo-terminal will not be allocated because stdin is not a terminal.\n"
+  },
+  {
+   "name": "configuration not readable",
+   "result": "unknown",
+   "stdout": "",
+   "stderr": "Can't open user config file /etc/ssh/ssh_config: Permission denied\n"
+  }
+ ],
+ "9826887e-80df-4567-9fa0-db7c094b1035": [
+  {
+   "name": "luks-none",
+   "result": "pass",
+   "stdout": "## devices\n/dev/nbd0 \n/dev/nbd1 \n/dev/nbd2 \n/dev/nbd3 \n/dev/nbd4 \n/dev/nbd5 \n/dev/nbd6 \n/dev/nbd7 \n/dev/vda \n/dev/vda1 \n/dev/vdb \n/dev/nbd8 \n/dev/nbd9 \n/dev/nbd10 \n/dev/nbd11 \n/dev/nbd12 \n/dev/nbd13 \n/dev/nbd14 \n/dev/nbd15 \nLEA_RULE_end\n",
+   "stderr": ""
+  },
+  {
+   "name": "luks-luks1",
+   "result": "fail",
+   "stdout": "## devices\n/dev/loop0 crypto_LUKS\nLUKS device=/dev/loop0 version=1\nLEA_RULE_end\n",
+   "stderr": ""
+  },
+  {
+   "name": "luks-luks2",
+   "result": "pass",
+   "stdout": "## devices\n/dev/loop0 crypto_LUKS\nLUKS device=/dev/loop0 version=2\nKEYSLOT device=/dev/loop0 slot=0 pbkdf=argon2id token=-\nLEA_RULE_end\n",
+   "stderr": ""
+  },
+  {
+   "name": "luks-pbkdf2",
+   "result": "fail",
+   "stdout": "## devices\n/dev/loop0 crypto_LUKS\nLUKS device=/dev/loop0 version=2\nKEYSLOT device=/dev/loop0 slot=0 pbkdf=pbkdf2 token=-\nLEA_RULE_end\n",
+   "stderr": ""
+  },
+  {
+   "name": "device not readable",
+   "result": "unknown",
+   "stdout": "",
+   "stderr": "Device /dev/vdb1: Permission denied\n"
+  }
+ ],
+ "28bb5436-a561-4dca-9144-8ba131d0b340": [
+  {
+   "name": "repo-closed",
+   "result": "unknown",
+   "stdout": "## keys\nKEY source=/etc/apt/trusted.gpg.d/ubuntu-keyring-2012-cdimage.gpg algorithm=1 bits=4096 id=D94AA3F0EFE21092 validity=- created=1336774248 expires=-\nKEY source=/etc/apt/trusted.gpg.d/ubuntu-keyring-2018-archive.gpg algorithm=1 bits=4096 id=871920D1991BC93C validity=- created=1537196506 expires=-\nKEY source=/usr/share/keyrings/ubuntu-archive-keyring.gpg algorithm=1 bits=4096 id=3B4FE6ACC0B21F32 validity=- created=1336770936 expires=-\nKEY source=/usr/share/keyrings/ubuntu-archive-keyring.gpg algorithm=1 bits=4096 id=D94AA3F0EFE21092 validity=- created=1336774248 expires=-\nKEY source=/usr/share/keyrings/ubuntu-archive-keyring.gpg algorithm=1 bits=4096 id=871920D1991BC93C validity=- created=1537196506 expires=-\nLEA_RULE_end\n",
+   "stderr": "/usr/share/b.asc: Permission denied\n"
+  },
+  {
+   "name": "repo-default",
+   "result": "pass",
+   "stdout": "## keys\nKEY source=/etc/apt/trusted.gpg.d/ubuntu-keyring-2012-cdimage.gpg algorithm=1 bits=4096 id=D94AA3F0EFE21092 validity=- created=1336774248 expires=-\nKEY source=/etc/apt/trusted.gpg.d/ubuntu-keyring-2018-archive.gpg algorithm=1 bits=4096 id=871920D1991BC93C validity=- created=1537196506 expires=-\nKEY source=/usr/share/keyrings/ubuntu-archive-keyring.gpg algorithm=1 bits=4096 id=3B4FE6ACC0B21F32 validity=- created=1336770936 expires=-\nKEY source=/usr/share/keyrings/ubuntu-archive-keyring.gpg algorithm=1 bits=4096 id=D94AA3F0EFE21092 validity=- created=1336774248 expires=-\nKEY source=/usr/share/keyrings/ubuntu-archive-keyring.gpg algorithm=1 bits=4096 id=871920D1991BC93C validity=- created=1537196506 expires=-\nLEA_RULE_end\n",
+   "stderr": ""
+  },
+  {
+   "name": "repo-junk",
+   "result": "unknown",
+   "stdout": "## keys\nUNREADABLE source=/etc/apt/keyrings/j.gpg\nKEY source=/etc/apt/trusted.gpg.d/ubuntu-keyring-2012-cdimage.gpg algorithm=1 bits=4096 id=D94AA3F0EFE21092 validity=- created=1336774248 expires=-\nKEY source=/etc/apt/trusted.gpg.d/ubuntu-keyring-2018-archive.gpg algorithm=1 bits=4096 id=871920D1991BC93C validity=- created=1537196506 expires=-\nKEY source=/usr/share/keyrings/ubuntu-archive-keyring.gpg algorithm=1 bits=4096 id=3B4FE6ACC0B21F32 validity=- created=1336770936 expires=-\nKEY source=/usr/share/keyrings/ubuntu-archive-keyring.gpg algorithm=1 bits=4096 id=D94AA3F0EFE21092 validity=- created=1336774248 expires=-\nKEY source=/usr/share/keyrings/ubuntu-archive-keyring.gpg algorithm=1 bits=4096 id=871920D1991BC93C validity=- created=1537196506 expires=-\nLEA_RULE_end\n",
+   "stderr": ""
+  },
+  {
+   "name": "repo-rsa2048",
+   "result": "fail",
+   "stdout": "## keys\nKEY source=/etc/apt/keyrings/a.gpg algorithm=1 bits=2048 id=015CA158590A290E validity=- created=1798407867 expires=-\nKEY source=/etc/apt/trusted.gpg.d/ubuntu-keyring-2012-cdimage.gpg algorithm=1 bits=4096 id=D94AA3F0EFE21092 validity=- created=1336774248 expires=-\nKEY source=/etc/apt/trusted.gpg.d/ubuntu-keyring-2018-archive.gpg algorithm=1 bits=4096 id=871920D1991BC93C validity=- created=1537196506 expires=-\nKEY source=/usr/share/keyrings/ubuntu-archive-keyring.gpg algorithm=1 bits=4096 id=3B4FE6ACC0B21F32 validity=- created=1336770936 expires=-\nKEY source=/usr/share/keyrings/ubuntu-archive-keyring.gpg algorithm=1 bits=4096 id=D94AA3F0EFE21092 validity=- created=1336774248 expires=-\nKEY source=/usr/share/keyrings/ubuntu-archive-keyring.gpg algorithm=1 bits=4096 id=871920D1991BC93C validity=- created=1537196506 expires=-\nLEA_RULE_end\n",
+   "stderr": ""
+  },
+  {
+   "name": "repo-signedby-rsa1024",
+   "result": "fail",
+   "stdout": "## keys\nKEY source=/etc/apt/trusted.gpg.d/ubuntu-keyring-2012-cdimage.gpg algorithm=1 bits=4096 id=D94AA3F0EFE21092 validity=- created=1336774248 expires=-\nKEY source=/etc/apt/trusted.gpg.d/ubuntu-keyring-2018-archive.gpg algorithm=1 bits=4096 id=871920D1991BC93C validity=- created=1537196506 expires=-\nKEY source=/usr/share/b.asc algorithm=1 bits=1024 id=EDA29527EA73A63B validity=- created=1798407868 expires=-\nKEY source=/usr/share/keyrings/ubuntu-archive-keyring.gpg algorithm=1 bits=4096 id=3B4FE6ACC0B21F32 validity=- created=1336770936 expires=-\nKEY source=/usr/share/keyrings/ubuntu-archive-keyring.gpg algorithm=1 bits=4096 id=D94AA3F0EFE21092 validity=- created=1336774248 expires=-\nKEY source=/usr/share/keyrings/ubuntu-archive-keyring.gpg algorithm=1 bits=4096 id=871920D1991BC93C validity=- created=1537196506 expires=-\nLEA_RULE_end\n",
+   "stderr": ""
+  }
+ ],
+ "47ccba4d-a418-4bd8-9e36-bb1f08f763cf": [
+  {
+   "name": "tls-13only",
+   "result": "pass",
+   "stdout": "## services\nLEA_SERVICE 127.0.0.1 8441 - direct\nRSA_KEY_TRANSPORT port=8441 process=- protocol=direct reply=15030300020246\nLEA_RULE_end\n",
+   "stderr": ""
+  },
+  {
+   "name": "tls-ecdhe",
+   "result": "pass",
+   "stdout": "## services\nLEA_SERVICE 127.0.0.1 8442 - direct\nRSA_KEY_TRANSPORT port=8442 process=- protocol=direct reply=15030300020228\nLEA_RULE_end\n",
+   "stderr": ""
+  },
+  {
+   "name": "tls-none",
+   "result": "pass",
+   "stdout": "## services\nLEA_RULE_end\n",
+   "stderr": ""
+  },
+  {
+   "name": "tls-rsa",
+   "result": "fail",
+   "stdout": "## services\nLEA_SERVICE 127.0.0.1 8443 - direct\nRSA_KEY_TRANSPORT port=8443 process=- protocol=direct reply=1603030055020000510303611a63b072c490bd085231aed6800cb1be86ba7a985d2b37444f574e475244012058bf886da00505f23982668fcc01079aead2bd2ed9bb849508b6\nLEA_RULE_end\n",
+   "stderr": ""
+  },
+  {
+   "name": "tls-silent",
+   "result": "unknown",
+   "stdout": "## services\nLEA_SERVICE 127.0.0.1 8444 - no_answer\nLEA_RULE_end\n",
+   "stderr": ""
+  }
+ ],
+ "a98f9949-f599-44a1-a0d2-51395ddf2555": [
+  {
+   "name": "web-auto",
+   "result": "pass",
+   "stdout": "FOLDER /etc/nginx\n/etc/nginx/curves.conf:ssl_ecdh_curve auto\nLEA_RULE_end\n",
+   "stderr": ""
+  },
+  {
+   "name": "web-classical",
+   "result": "fail",
+   "stdout": "FOLDER /etc/nginx\n/etc/nginx/curves.conf:ssl_ecdh_curve X25519:prime256v1\nLEA_RULE_end\n",
+   "stderr": ""
+  },
+  {
+   "name": "web-closed",
+   "result": "unknown",
+   "stdout": "FOLDER /etc/nginx\n/etc/nginx/curves.conf:ssl_ecdh_curve auto\nFOLDER /etc/haproxy\n",
+   "stderr": "grep: /etc/haproxy/haproxy.cfg: Permission denied\ngrep: /etc/haproxy/haproxy.cfg: Permission denied\n"
+  },
+  {
+   "name": "web-haproxy",
+   "result": "fail",
+   "stdout": "FOLDER /etc/nginx\n/etc/nginx/curves.conf:ssl_ecdh_curve auto\nFOLDER /etc/haproxy\n/etc/haproxy/haproxy.cfg:bind curves X25519:P-256\nLEA_RULE_end\n",
+   "stderr": ""
+  },
+  {
+   "name": "web-hybrid",
+   "result": "pass",
+   "stdout": "FOLDER /etc/nginx\n/etc/nginx/curves.conf:ssl_ecdh_curve X25519MLKEM768:X25519\nLEA_RULE_end\n",
+   "stderr": ""
+  },
+  {
+   "name": "web-none",
+   "result": "pass",
+   "stdout": "FOLDER /etc/nginx\nLEA_RULE_end\n",
+   "stderr": ""
+  }
+ ],
+ "821ea3a7-8dd6-4adf-9630-3775ea76defb": [
+  {
+   "name": "base state on Windows Server 2025",
+   "result": "fail",
+   "stdout": "## offer\nLEA_PORT 22 127.0.0.1\ndebug1: Remote protocol version 2.0, remote software version OpenSSH_for_Windows_9.5\ndebug2: peer server KEXINIT proposal\ndebug2: KEX algorithms: curve25519-sha256,curve25519-sha256@libssh.org,ecdh-sha2-nistp256,ecdh-sha2-nistp384,ecdh-sha2-nistp521,diffie-hellman-group-exchange-sha256,diffie-hellman-group16-sha512,diffie-hellman-group18-sha512,diffie-hellman-group14-sha256,kex-strict-s-v00@openssh.com\ndebug2: host key algorithms: rsa-sha2-512,rsa-sha2-256,ecdsa-sha2-nistp256,ssh-ed25519\ndebug2: ciphers ctos: chacha20-poly1305@openssh.com,aes128-ctr,aes192-ctr,aes256-ctr,aes128-gcm@openssh.com,aes256-gcm@openssh.com\ndebug2: ciphers stoc: chacha20-poly1305@openssh.com,aes128-ctr,aes192-ctr,aes256-ctr,aes128-gcm@openssh.com,aes256-gcm@openssh.com\ndebug2: MACs ctos: umac-64-etm@openssh.com,umac-128-etm@openssh.com,hmac-sha2-256-etm@openssh.com,hmac-sha2-512-etm@openssh.com,umac-64@openssh.com,umac-128@openssh.com,hmac-sha2-256,hmac-sha2-512\ndebug2: MACs stoc: umac-64-etm@openssh.com,umac-128-etm@openssh.com,hmac-sha2-256-etm@openssh.com,hmac-sha2-512-etm@openssh.com,umac-64@openssh.com,umac-128@openssh.com,hmac-sha2-256,hmac-sha2-512\ndebug2: compression ctos: none,zlib@openssh.com\ndebug2: compression stoc: none,zlib@openssh.com\n## keys\n127.0.0.1 ssh-rsa AAAA\n127.0.0.1 ecdsa-sha2-nistp256 AAAA\n127.0.0.1 ssh-ed25519 AAAA\nLEA_RULE_end\nLEA_PARSED ssh_offer complete=yes ports=1 incomplete=0\nlea.ssh_server port=22 address=127.0.0.1 software=OpenSSH_for_Windows_9.5 capable=unknown hybrid_offered=none\nlea.ssh_offer port=22 name=kex value=curve25519-sha256,curve25519-sha256@libssh.org,ecdh-sha2-nistp256,ecdh-sha2-nistp384,ecdh-sha2-nistp521,diffie-hellman-group-exchange-sha256,diffie-hellman-group16-sha512,diffie-hellman-group18-sha512,diffie-hellman-group14-sha256,kex-strict-s-v00@openssh.com\nlea.ssh_offer port=22 name=host_key_algorithms value=rsa-sha2-512,rsa-sha2-256,ecdsa-sha2-nistp256,ssh-ed25519\nlea.ssh_offer port=22 name=ciphers value=chacha20-poly1305@openssh.com,aes128-ctr,aes192-ctr,aes256-ctr,aes128-gcm@openssh.com,aes256-gcm@openssh.com\nlea.ssh_offer port=22 name=macs value=umac-64-etm@openssh.com,umac-128-etm@openssh.com,hmac-sha2-256-etm@openssh.com,hmac-sha2-512-etm@openssh.com,umac-64@openssh.com,umac-128@openssh.com,hmac-sha2-256,hmac-sha2-512\nlea.ssh_host_key port=22 type=ssh-rsa bits=3072 fingerprint=SHA256:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\nlea.ssh_host_key port=22 type=ecdsa-sha2-nistp256 bits=256 fingerprint=SHA256:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\nlea.ssh_host_key port=22 type=ssh-ed25519 bits=256 fingerprint=SHA256:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "bad state on Windows Server 2025",
+   "result": "fail",
+   "stdout": "## offer\nLEA_PORT 22 127.0.0.1\ndebug1: Remote protocol version 2.0, remote software version OpenSSH_for_Windows_9.5\ndebug2: peer server KEXINIT proposal\ndebug2: KEX algorithms: curve25519-sha256,curve25519-sha256@libssh.org,ecdh-sha2-nistp256,ecdh-sha2-nistp384,ecdh-sha2-nistp521,diffie-hellman-group-exchange-sha256,diffie-hellman-group16-sha512,diffie-hellman-group18-sha512,diffie-hellman-group14-sha256,kex-strict-s-v00@openssh.com\ndebug2: host key algorithms: ssh-ed25519\ndebug2: ciphers ctos: aes256-cbc,aes256-gcm@openssh.com\ndebug2: ciphers stoc: aes256-cbc,aes256-gcm@openssh.com\ndebug2: MACs ctos: hmac-sha1,hmac-sha2-256\ndebug2: MACs stoc: hmac-sha1,hmac-sha2-256\ndebug2: compression ctos: none,zlib@openssh.com\ndebug2: compression stoc: none,zlib@openssh.com\n## keys\n127.0.0.1 ssh-ed25519 AAAA\nLEA_RULE_end\nLEA_PARSED ssh_offer complete=yes ports=1 incomplete=0\nlea.ssh_server port=22 address=127.0.0.1 software=OpenSSH_for_Windows_9.5 capable=unknown hybrid_offered=none\nlea.ssh_offer port=22 name=kex value=curve25519-sha256,curve25519-sha256@libssh.org,ecdh-sha2-nistp256,ecdh-sha2-nistp384,ecdh-sha2-nistp521,diffie-hellman-group-exchange-sha256,diffie-hellman-group16-sha512,diffie-hellman-group18-sha512,diffie-hellman-group14-sha256,kex-strict-s-v00@openssh.com\nlea.ssh_offer port=22 name=host_key_algorithms value=ssh-ed25519\nlea.ssh_offer port=22 name=ciphers value=aes256-cbc,aes256-gcm@openssh.com\nlea.ssh_offer port=22 name=macs value=hmac-sha1,hmac-sha2-256\nlea.ssh_host_key port=22 type=ssh-ed25519 bits=256 fingerprint=SHA256:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "good state on Windows Server 2025",
+   "result": "fail",
+   "stdout": "## offer\nLEA_PORT 22 127.0.0.1\ndebug1: Remote protocol version 2.0, remote software version OpenSSH_for_Windows_9.5\ndebug2: peer server KEXINIT proposal\ndebug2: KEX algorithms: curve25519-sha256,curve25519-sha256@libssh.org,ecdh-sha2-nistp256,ecdh-sha2-nistp384,ecdh-sha2-nistp521,diffie-hellman-group-exchange-sha256,diffie-hellman-group16-sha512,diffie-hellman-group18-sha512,diffie-hellman-group14-sha256,kex-strict-s-v00@openssh.com\ndebug2: host key algorithms: rsa-sha2-512,rsa-sha2-256,ecdsa-sha2-nistp256,ssh-ed25519\ndebug2: ciphers ctos: chacha20-poly1305@openssh.com,aes128-ctr,aes192-ctr,aes256-ctr,aes128-gcm@openssh.com,aes256-gcm@openssh.com\ndebug2: ciphers stoc: chacha20-poly1305@openssh.com,aes128-ctr,aes192-ctr,aes256-ctr,aes128-gcm@openssh.com,aes256-gcm@openssh.com\ndebug2: MACs ctos: hmac-sha2-256-etm@openssh.com,hmac-sha2-512-etm@openssh.com,hmac-sha2-256,hmac-sha2-512\ndebug2: MACs stoc: hmac-sha2-256-etm@openssh.com,hmac-sha2-512-etm@openssh.com,hmac-sha2-256,hmac-sha2-512\ndebug2: compression ctos: none,zlib@openssh.com\ndebug2: compression stoc: none,zlib@openssh.com\n## keys\n127.0.0.1 ssh-rsa AAAA\n127.0.0.1 ecdsa-sha2-nistp256 AAAA\n127.0.0.1 ssh-ed25519 AAAA\nLEA_RULE_end\nLEA_PARSED ssh_offer complete=yes ports=1 incomplete=0\nlea.ssh_server port=22 address=127.0.0.1 software=OpenSSH_for_Windows_9.5 capable=unknown hybrid_offered=none\nlea.ssh_offer port=22 name=kex value=curve25519-sha256,curve25519-sha256@libssh.org,ecdh-sha2-nistp256,ecdh-sha2-nistp384,ecdh-sha2-nistp521,diffie-hellman-group-exchange-sha256,diffie-hellman-group16-sha512,diffie-hellman-group18-sha512,diffie-hellman-group14-sha256,kex-strict-s-v00@openssh.com\nlea.ssh_offer port=22 name=host_key_algorithms value=rsa-sha2-512,rsa-sha2-256,ecdsa-sha2-nistp256,ssh-ed25519\nlea.ssh_offer port=22 name=ciphers value=chacha20-poly1305@openssh.com,aes128-ctr,aes192-ctr,aes256-ctr,aes128-gcm@openssh.com,aes256-gcm@openssh.com\nlea.ssh_offer port=22 name=macs value=hmac-sha2-256-etm@openssh.com,hmac-sha2-512-etm@openssh.com,hmac-sha2-256,hmac-sha2-512\nlea.ssh_host_key port=22 type=ssh-rsa bits=3072 fingerprint=SHA256:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\nlea.ssh_host_key port=22 type=ecdsa-sha2-nistp256 bits=256 fingerprint=SHA256:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\nlea.ssh_host_key port=22 type=ssh-ed25519 bits=256 fingerprint=SHA256:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "not readable",
+   "result": "unknown",
+   "stdout": "\nLEA_PARSED ssh_offer complete=no ports=0 incomplete=0 reason=\"output has no end marker\"\n",
+   "stderr": "LEA_RULE_cannot_test: Access to the path 'C:\\x' is denied.\n",
+   "system": "Windows"
+  },
+  {
+   "name": "Windows Server 2025 with ML-DSA CA and OpenSSH 10.4",
+   "result": "pass",
+   "stdout": "## offer\nLEA_PORT 22 127.0.0.1\ndebug1: Remote protocol version 2.0, remote software version OpenSSH_for_Windows_10.4\ndebug2: peer server KEXINIT proposal\ndebug2: KEX algorithms: mlkem768x25519-sha256,sntrup761x25519-sha512,sntrup761x25519-sha512@openssh.com,ext-info-s,kex-strict-s-v00@openssh.com\ndebug2: host key algorithms: rsa-sha2-512,rsa-sha2-256,ecdsa-sha2-nistp384,ssh-ed25519\ndebug2: ciphers ctos: aes256-gcm@openssh.com,chacha20-poly1305@openssh.com,aes256-ctr\ndebug2: ciphers stoc: aes256-gcm@openssh.com,chacha20-poly1305@openssh.com,aes256-ctr\ndebug2: MACs ctos: hmac-sha2-512-etm@openssh.com,hmac-sha2-256-etm@openssh.com\ndebug2: MACs stoc: hmac-sha2-512-etm@openssh.com,hmac-sha2-256-etm@openssh.com\ndebug2: compression ctos: none,zlib@openssh.com\ndebug2: compression stoc: none,zlib@openssh.com\n## keys\nLEA_RULE_end\nLEA_PARSED ssh_offer complete=no ports=1 incomplete=0 reason=\"output has no end marker\"\nlea.ssh_server port=22 address=127.0.0.1 software=OpenSSH_for_Windows_10.4 capable=unknown hybrid_offered=mlkem768x25519-sha256,sntrup761x25519-sha512,sntrup761x25519-sha512@openssh.com\nlea.ssh_offer port=22 name=kex value=mlkem768x25519-sha256,sntrup761x25519-sha512,sntrup761x25519-sha512@openssh.com,ext-info-s,kex-strict-s-v00@openssh.com\nlea.ssh_offer port=22 name=host_key_algorithms value=rsa-sha2-512,rsa-sha2-256,ecdsa-sha2-nistp384,ssh-ed25519\nlea.ssh_offer port=22 name=ciphers value=aes256-gcm@openssh.com,chacha20-poly1305@openssh.com,aes256-ctr\nlea.ssh_offer port=22 name=macs value=hmac-sha2-512-etm@openssh.com,hmac-sha2-256-etm@openssh.com\nlea.ssh_host_key port=22 state=not_read\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "the SSH server gives no offer",
+   "system": "Windows",
+   "stdout": "## offer\nLEA_PORT 22 127.0.0.1\n## keys\nLEA_RULE_end\n",
+   "stderr": "LEA_RULE_cannot_test: no SSH key exchange offer on port 22: closed\n",
+   "result": "unknown"
+  },
+  {
+   "name": "no SSH server",
+   "system": "Windows",
+   "stdout": "LEA_RULE_no_service\nLEA_RULE_end\n",
+   "stderr": "",
+   "result": "pass"
+  }
+ ],
+ "84a18b19-c0fc-482a-b44e-f056b530ae81": [
+  {
+   "name": "base state on Windows Server 2025",
+   "result": "fail",
+   "stdout": "## offer\nLEA_PORT 22 127.0.0.1\ndebug1: Remote protocol version 2.0, remote software version OpenSSH_for_Windows_9.5\ndebug2: peer server KEXINIT proposal\ndebug2: KEX algorithms: curve25519-sha256,curve25519-sha256@libssh.org,ecdh-sha2-nistp256,ecdh-sha2-nistp384,ecdh-sha2-nistp521,diffie-hellman-group-exchange-sha256,diffie-hellman-group16-sha512,diffie-hellman-group18-sha512,diffie-hellman-group14-sha256,kex-strict-s-v00@openssh.com\ndebug2: host key algorithms: rsa-sha2-512,rsa-sha2-256,ecdsa-sha2-nistp256,ssh-ed25519\ndebug2: ciphers ctos: chacha20-poly1305@openssh.com,aes128-ctr,aes192-ctr,aes256-ctr,aes128-gcm@openssh.com,aes256-gcm@openssh.com\ndebug2: ciphers stoc: chacha20-poly1305@openssh.com,aes128-ctr,aes192-ctr,aes256-ctr,aes128-gcm@openssh.com,aes256-gcm@openssh.com\ndebug2: MACs ctos: umac-64-etm@openssh.com,umac-128-etm@openssh.com,hmac-sha2-256-etm@openssh.com,hmac-sha2-512-etm@openssh.com,umac-64@openssh.com,umac-128@openssh.com,hmac-sha2-256,hmac-sha2-512\ndebug2: MACs stoc: umac-64-etm@openssh.com,umac-128-etm@openssh.com,hmac-sha2-256-etm@openssh.com,hmac-sha2-512-etm@openssh.com,umac-64@openssh.com,umac-128@openssh.com,hmac-sha2-256,hmac-sha2-512\ndebug2: compression ctos: none,zlib@openssh.com\ndebug2: compression stoc: none,zlib@openssh.com\nLEA_RULE_end\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "bad state on Windows Server 2025",
+   "result": "fail",
+   "stdout": "## offer\nLEA_PORT 22 127.0.0.1\ndebug1: Remote protocol version 2.0, remote software version OpenSSH_for_Windows_9.5\ndebug2: peer server KEXINIT proposal\ndebug2: KEX algorithms: curve25519-sha256,curve25519-sha256@libssh.org,ecdh-sha2-nistp256,ecdh-sha2-nistp384,ecdh-sha2-nistp521,diffie-hellman-group-exchange-sha256,diffie-hellman-group16-sha512,diffie-hellman-group18-sha512,diffie-hellman-group14-sha256,kex-strict-s-v00@openssh.com\ndebug2: host key algorithms: ssh-ed25519\ndebug2: ciphers ctos: aes256-cbc,aes256-gcm@openssh.com\ndebug2: ciphers stoc: aes256-cbc,aes256-gcm@openssh.com\ndebug2: MACs ctos: hmac-sha1,hmac-sha2-256\ndebug2: MACs stoc: hmac-sha1,hmac-sha2-256\ndebug2: compression ctos: none,zlib@openssh.com\ndebug2: compression stoc: none,zlib@openssh.com\nLEA_RULE_end\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "good state on Windows Server 2025",
+   "result": "pass",
+   "stdout": "## offer\nLEA_PORT 22 127.0.0.1\ndebug1: Remote protocol version 2.0, remote software version OpenSSH_for_Windows_9.5\ndebug2: peer server KEXINIT proposal\ndebug2: KEX algorithms: curve25519-sha256,curve25519-sha256@libssh.org,ecdh-sha2-nistp256,ecdh-sha2-nistp384,ecdh-sha2-nistp521,diffie-hellman-group-exchange-sha256,diffie-hellman-group16-sha512,diffie-hellman-group18-sha512,diffie-hellman-group14-sha256,kex-strict-s-v00@openssh.com\ndebug2: host key algorithms: rsa-sha2-512,rsa-sha2-256,ecdsa-sha2-nistp256,ssh-ed25519\ndebug2: ciphers ctos: chacha20-poly1305@openssh.com,aes128-ctr,aes192-ctr,aes256-ctr,aes128-gcm@openssh.com,aes256-gcm@openssh.com\ndebug2: ciphers stoc: chacha20-poly1305@openssh.com,aes128-ctr,aes192-ctr,aes256-ctr,aes128-gcm@openssh.com,aes256-gcm@openssh.com\ndebug2: MACs ctos: hmac-sha2-256-etm@openssh.com,hmac-sha2-512-etm@openssh.com,hmac-sha2-256,hmac-sha2-512\ndebug2: MACs stoc: hmac-sha2-256-etm@openssh.com,hmac-sha2-512-etm@openssh.com,hmac-sha2-256,hmac-sha2-512\ndebug2: compression ctos: none,zlib@openssh.com\ndebug2: compression stoc: none,zlib@openssh.com\nLEA_RULE_end\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "not readable",
+   "result": "unknown",
+   "stdout": "",
+   "stderr": "LEA_RULE_cannot_test: Access to the path 'C:\\x' is denied.\n",
+   "system": "Windows"
+  },
+  {
+   "name": "the SSH server gives no offer",
+   "system": "Windows",
+   "stdout": "LEA_RULE_end\n",
+   "stderr": "LEA_RULE_cannot_test: no SSH key exchange offer on port 22: closed\n",
+   "result": "unknown"
+  },
+  {
+   "name": "no SSH server",
+   "system": "Windows",
+   "stdout": "LEA_RULE_no_service\nLEA_RULE_end\n",
+   "stderr": "",
+   "result": "pass"
+  }
+ ],
+ "5822f8ef-438f-4bf5-9a99-f2e647bebc4c": [
+  {
+   "name": "base state on Windows Server 2025",
+   "result": "pass",
+   "stdout": "OFFERED port=22 rsa-sha2-512,rsa-sha2-256,ecdsa-sha2-nistp256,ssh-ed25519\nHOSTKEY port=22 type=RSA bits=3072 fingerprint=SHA256:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\nHOSTKEY port=22 type=ECDSA bits=256 fingerprint=SHA256:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\nHOSTKEY port=22 type=ED25519 bits=256 fingerprint=SHA256:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\nLEA_RULE_end\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "bad state on Windows Server 2025",
+   "result": "fail",
+   "stdout": "OFFERED port=22 rsa-sha2-512,rsa-sha2-256,ssh-ed25519\nHOSTKEY port=22 type=RSA bits=2048 fingerprint=SHA256:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\nHOSTKEY port=22 type=ED25519 bits=256 fingerprint=SHA256:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\nLEA_RULE_end\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "good state on Windows Server 2025",
+   "result": "pass",
+   "stdout": "OFFERED port=22 rsa-sha2-512,rsa-sha2-256,ecdsa-sha2-nistp256,ssh-ed25519\nHOSTKEY port=22 type=RSA bits=3072 fingerprint=SHA256:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\nHOSTKEY port=22 type=ECDSA bits=256 fingerprint=SHA256:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\nHOSTKEY port=22 type=ED25519 bits=256 fingerprint=SHA256:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\nLEA_RULE_end\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "not readable",
+   "result": "unknown",
+   "stdout": "",
+   "stderr": "LEA_RULE_cannot_test: Access to the path 'C:\\x' is denied.\n",
+   "system": "Windows"
+  },
+  {
+   "name": "no host key could be read",
+   "system": "Windows",
+   "stdout": "OFFERED port=22 rsa-sha2-512,ssh-ed25519\nLEA_RULE_end\n",
+   "stderr": "LEA_RULE_cannot_test: no SSH host key was read on port 22\n",
+   "result": "unknown"
+  },
+  {
+   "name": "host keys of OpenSSH 10.4 on Windows Server 2025",
+   "system": "Windows",
+   "stdout": "OFFERED port=22 rsa-sha2-512,rsa-sha2-256,ecdsa-sha2-nistp384,ssh-ed25519\nHOSTKEY port=22 type=RSA bits=3072 fingerprint=SHA256:lmlG/G7DE1xE592omG24yyEjjrXWeJB/okczGFNKFIU\nHOSTKEY port=22 type=ECDSA bits=384 fingerprint=SHA256:5Fyq3M6M9j5Itg+17By+xbVwN4Bjs1fhrZfBPt1KE5U\nHOSTKEY port=22 type=ED25519 bits=256 fingerprint=SHA256:YRcNZUmP1/DrCL2BuyxOGdbMJk8zeTs3/pYUbX1UOus\nLEA_RULE_end\n",
+   "stderr": "",
+   "result": "pass"
+  },
+  {
+   "name": "no SSH server",
+   "system": "Windows",
+   "stdout": "LEA_RULE_no_service\nLEA_RULE_end\n",
+   "stderr": "",
+   "result": "pass"
+  }
+ ],
+ "f3b58cf8-8c33-41cb-a7a4-6cdb8ffd53b5": [
+  {
+   "name": "base state on Windows Server 2025",
+   "result": "fail",
+   "stdout": "SUITE TLS_AES_256_GCM_SHA384\nSUITE TLS_AES_128_GCM_SHA256\nSUITE TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384\nSUITE TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256\nSUITE TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384\nSUITE TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256\nSUITE TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA384\nSUITE TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256\nSUITE TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384\nSUITE TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256\nSUITE TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA\nSUITE TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA\nSUITE TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA\nSUITE TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA\nSUITE TLS_RSA_WITH_AES_256_GCM_SHA384\nSUITE TLS_RSA_WITH_AES_128_GCM_SHA256\nSUITE TLS_RSA_WITH_AES_256_CBC_SHA256\nSUITE TLS_RSA_WITH_AES_128_CBC_SHA256\nSUITE TLS_RSA_WITH_AES_256_CBC_SHA\nSUITE TLS_RSA_WITH_AES_128_CBC_SHA\nSUITE TLS_RSA_WITH_NULL_SHA256\nSUITE TLS_RSA_WITH_NULL_SHA\nSUITE TLS_PSK_WITH_AES_256_GCM_SHA384\nSUITE TLS_PSK_WITH_AES_128_GCM_SHA256\nSUITE TLS_PSK_WITH_AES_256_CBC_SHA384\nSUITE TLS_PSK_WITH_AES_128_CBC_SHA256\nSUITE TLS_PSK_WITH_NULL_SHA384\nSUITE TLS_PSK_WITH_NULL_SHA256\nLEA_RULE_end\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "bad state on Windows Server 2025",
+   "result": "fail",
+   "stdout": "SUITE TLS_AES_256_GCM_SHA384\nSUITE TLS_AES_128_GCM_SHA256\nSUITE TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384\nSUITE TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256\nSUITE TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384\nSUITE TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256\nSUITE TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA384\nSUITE TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256\nSUITE TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384\nSUITE TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256\nSUITE TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA\nSUITE TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA\nSUITE TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA\nSUITE TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA\nSUITE TLS_RSA_WITH_AES_256_GCM_SHA384\nSUITE TLS_RSA_WITH_AES_128_GCM_SHA256\nSUITE TLS_RSA_WITH_AES_256_CBC_SHA256\nSUITE TLS_RSA_WITH_AES_128_CBC_SHA256\nSUITE TLS_RSA_WITH_AES_256_CBC_SHA\nSUITE TLS_RSA_WITH_AES_128_CBC_SHA\nSUITE TLS_RSA_WITH_NULL_SHA256\nSUITE TLS_RSA_WITH_NULL_SHA\nSUITE TLS_PSK_WITH_AES_256_GCM_SHA384\nSUITE TLS_PSK_WITH_AES_128_GCM_SHA256\nSUITE TLS_PSK_WITH_AES_256_CBC_SHA384\nSUITE TLS_PSK_WITH_AES_128_CBC_SHA256\nSUITE TLS_PSK_WITH_NULL_SHA384\nSUITE TLS_PSK_WITH_NULL_SHA256\nLEA_RULE_end\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "good state on Windows Server 2025",
+   "result": "pass",
+   "stdout": "SUITE TLS_AES_256_GCM_SHA384\nSUITE TLS_AES_128_GCM_SHA256\nSUITE TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384\nSUITE TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256\nSUITE TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384\nSUITE TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256\nSUITE TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA384\nSUITE TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256\nSUITE TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384\nSUITE TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256\nSUITE TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA\nSUITE TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA\nSUITE TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA\nSUITE TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA\nSUITE TLS_PSK_WITH_AES_256_GCM_SHA384\nSUITE TLS_PSK_WITH_AES_128_GCM_SHA256\nSUITE TLS_PSK_WITH_AES_256_CBC_SHA384\nSUITE TLS_PSK_WITH_AES_128_CBC_SHA256\nSUITE TLS_PSK_WITH_NULL_SHA384\nSUITE TLS_PSK_WITH_NULL_SHA256\nLEA_RULE_end\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "not readable",
+   "result": "unknown",
+   "stdout": "",
+   "stderr": "LEA_RULE_cannot_test: Access to the path 'C:\\x' is denied.\n",
+   "system": "Windows"
+  }
+ ],
+ "d9a4a8c6-54ca-4d5f-b22f-e447d7e7087c": [
+  {
+   "name": "base state on Windows Server 2025",
+   "result": "fail",
+   "stdout": "C:\\Program Files\\Windows Defender Advanced Threat Protection\\SenseCM.exe:OpenSSL 3.3.2 3 Sep 2024\nCOPY kind=openssl openssl=3.3.2 version=- path=C:\\Program Files\\Windows Defender Advanced Threat Protection\\SenseCM.exe\nC:\\Program Files\\Windows Defender Advanced Threat Protection\\SenseNAS.exe:OpenSSL 3.5.2 5 Aug 2025\nCOPY kind=openssl openssl=3.5.2 version=- path=C:\\Program Files\\Windows Defender Advanced Threat Protection\\SenseNAS.exe\nC:\\Program Files\\Windows Defender Advanced Threat Protection\\SenseNdr.exe:OpenSSL 1.1.1i  8 Dec 2020\nCOPY kind=openssl openssl=1.1.1i version=- path=C:\\Program Files\\Windows Defender Advanced Threat Protection\\SenseNdr.exe\nGO version=1.27.3 tls=yes path=C:\\Program Files\\Amazon\\EC2Launch\\EC2Launch.exe\nGO version=1.26.10 tls=yes path=C:\\Program Files\\Amazon\\SSM\\amazon-ssm-agent.exe\nGO version=1.26.10 tls=yes path=C:\\Program Files\\Amazon\\SSM\\ssm-agent-worker.exe\nGO version=1.26.10 tls=yes path=C:\\Program Files\\Amazon\\SSM\\ssm-cli.exe\nGO version=1.26.10 tls=yes path=C:\\Program Files\\Amazon\\SSM\\ssm-document-worker.exe\nGO version=1.26.10 tls=yes path=C:\\Program Files\\Amazon\\SSM\\ssm-session-logger.exe\nGO version=1.26.10 tls=yes path=C:\\Program Files\\Amazon\\SSM\\ssm-session-worker.exe\nGO version=1.26.10 tls=yes path=C:\\ProgramData\\Amazon\\SSM\\Update\\amazon-ssm-agent-updater\\3.3.5828.0\\updater.exe\nLEA_RULE_end\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "bad state on Windows Server 2025",
+   "result": "fail",
+   "stdout": "C:\\Program Files\\PqcDemo\\old-tool.exe:OpenSSL 3.0.13 30 Jan 2024\nCOPY kind=openssl openssl=3.0.13 version=- path=C:\\Program Files\\PqcDemo\\old-tool.exe\nGO version=1.22.1 tls=yes path=C:\\Program Files\\PqcDemo\\old-tool.exe\nC:\\Program Files\\Windows Defender Advanced Threat Protection\\SenseCM.exe:OpenSSL 3.3.2 3 Sep 2024\nCOPY kind=openssl openssl=3.3.2 version=- path=C:\\Program Files\\Windows Defender Advanced Threat Protection\\SenseCM.exe\nC:\\Program Files\\Windows Defender Advanced Threat Protection\\SenseNAS.exe:OpenSSL 3.5.2 5 Aug 2025\nCOPY kind=openssl openssl=3.5.2 version=- path=C:\\Program Files\\Windows Defender Advanced Threat Protection\\SenseNAS.exe\nC:\\Program Files\\Windows Defender Advanced Threat Protection\\SenseNdr.exe:OpenSSL 1.1.1i  8 Dec 2020\nCOPY kind=openssl openssl=1.1.1i version=- path=C:\\Program Files\\Windows Defender Advanced Threat Protection\\SenseNdr.exe\nGO version=1.26.12 tls=yes path=C:\\ProgramData\\LEA\\lea-agent-runner-windows-amd64.exe\nGO version=1.26.12 tls=no path=C:\\ProgramData\\LEA\\lea-agent-windows-amd64.exe\nGO version=1.27.3 tls=yes path=C:\\Program Files\\Amazon\\EC2Launch\\EC2Launch.exe\nGO version=1.26.10 tls=yes path=C:\\Program Files\\Amazon\\SSM\\amazon-ssm-agent.exe\nGO version=1.26.10 tls=yes path=C:\\Program Files\\Amazon\\SSM\\ssm-agent-worker.exe\nGO version=1.26.10 tls=yes path=C:\\Program Files\\Amazon\\SSM\\ssm-cli.exe\nGO version=1.26.10 tls=yes path=C:\\Program Files\\Amazon\\SSM\\ssm-document-worker.exe\nGO version=1.26.10 tls=yes path=C:\\Program Files\\Amazon\\SSM\\ssm-session-logger.exe\nGO version=1.26.10 tls=yes path=C:\\Program Files\\Amazon\\SSM\\ssm-session-worker.exe\nGO version=1.26.10 tls=yes path=C:\\ProgramData\\Amazon\\SSM\\Update\\amazon-ssm-agent-updater\\3.3.5828.0\\updater.exe\nLEA_RULE_end\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "not readable",
+   "result": "unknown",
+   "stdout": "",
+   "stderr": "LEA_RULE_cannot_test: Access to the path 'C:\\x' is denied.\n",
+   "system": "Windows"
+  },
+  {
+   "name": "only programs with ML-KEM, other lines removed",
+   "result": "pass",
+   "stdout": "C:\\Program Files\\Windows Defender Advanced Threat Protection\\SenseNAS.exe:OpenSSL 3.5.2 5 Aug 2025\nCOPY kind=openssl openssl=3.5.2 version=- path=C:\\Program Files\\Windows Defender Advanced Threat Protection\\SenseNAS.exe\nGO version=1.26.12 tls=yes path=C:\\ProgramData\\LEA\\lea-agent-runner-windows-amd64.exe\nGO version=1.26.12 tls=no path=C:\\ProgramData\\LEA\\lea-agent-windows-amd64.exe\nGO version=1.27.3 tls=yes path=C:\\Program Files\\Amazon\\EC2Launch\\EC2Launch.exe\nGO version=1.26.10 tls=yes path=C:\\Program Files\\Amazon\\SSM\\amazon-ssm-agent.exe\nGO version=1.26.10 tls=yes path=C:\\Program Files\\Amazon\\SSM\\ssm-agent-worker.exe\nGO version=1.26.10 tls=yes path=C:\\Program Files\\Amazon\\SSM\\ssm-cli.exe\nGO version=1.26.10 tls=yes path=C:\\Program Files\\Amazon\\SSM\\ssm-document-worker.exe\nGO version=1.26.10 tls=yes path=C:\\Program Files\\Amazon\\SSM\\ssm-session-logger.exe\nGO version=1.26.10 tls=yes path=C:\\Program Files\\Amazon\\SSM\\ssm-session-worker.exe\nGO version=1.26.10 tls=yes path=C:\\ProgramData\\Amazon\\SSM\\Update\\amazon-ssm-agent-updater\\3.3.5828.0\\updater.exe\nLEA_RULE_end\n",
+   "stderr": "",
+   "system": "Windows"
+  }
+ ],
+ "3c2a989f-9658-48a7-a3c2-49fa5769ac7d": [
+  {
+   "name": "base state on Windows Server 2025",
+   "result": "pass",
+   "stdout": "LEA_RULE_end\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "bad state on Windows Server 2025",
+   "result": "fail",
+   "stdout": "JAVA version=21.0.4 path=C:\\Program Files\\PqcDemo\\jdk\\bin\\java.exe\nLEA_RULE_end\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "good state on Windows Server 2025",
+   "result": "pass",
+   "stdout": "JAVA version=27 path=C:\\Program Files\\PqcDemo\\jdk\\bin\\java.exe\nLEA_RULE_end\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "not readable",
+   "result": "unknown",
+   "stdout": "",
+   "stderr": "LEA_RULE_cannot_test: Access to the path 'C:\\x' is denied.\n",
+   "system": "Windows"
+  }
+ ],
+ "fa5bea8f-843e-4300-8efa-8c0d8b41a493": [
+  {
+   "name": "base state on Windows Server 2025",
+   "result": "fail",
+   "stdout": "VOLUME drive=C: state=bitlocker_not_installed method=none\nLEA_RULE_end\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "bad state on Windows Server 2025",
+   "result": "fail",
+   "stdout": "VOLUME drive=C: state=decrypted method=none\nVOLUME drive=E: state=encrypted method=XTS_AES_128\nLEA_RULE_end\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "good state on Windows Server 2025",
+   "result": "pass",
+   "stdout": "VOLUME drive=C: state=encrypting method=XTS_AES_256\nVOLUME drive=E: state=encrypted method=XTS_AES_256\nLEA_RULE_end\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "not readable",
+   "result": "unknown",
+   "stdout": "",
+   "stderr": "LEA_RULE_cannot_test: Access to the path 'C:\\x' is denied.\n",
+   "system": "Windows"
+  },
+  {
+   "name": "platform and protection, not encrypted",
+   "system": "Windows",
+   "stdout": "## platform\nsys_vendor=Amazon EC2\nproduct_name=t3.large\n## drives\nVOLUME drive=C: state=decrypted method=none protection=off\nLEA_RULE_end\n",
+   "stderr": "",
+   "result": "fail"
+  },
+  {
+   "name": "platform and protection, XTS-AES-256",
+   "system": "Windows",
+   "stdout": "## platform\nsys_vendor=Amazon EC2\nproduct_name=t3.large\n## drives\nVOLUME drive=C: state=encrypted method=XTS_AES_256 protection=on\nLEA_RULE_end\n",
+   "stderr": "",
+   "result": "pass"
+  }
+ ],
+ "850f0359-0342-486f-b055-363063e455ee": [
+  {
+   "name": "base state on Windows Server 2025",
+   "result": "fail",
+   "stdout": "SMB encrypt_data=False reject_unencrypted=True ciphers=AES_128_GCM,AES_128_CCM,AES_256_GCM,AES_256_CCM\nLEA_RULE_end\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "bad state on Windows Server 2025",
+   "result": "fail",
+   "stdout": "SMB encrypt_data=False reject_unencrypted=True ciphers=AES_128_GCM,AES_128_CCM,AES_256_GCM,AES_256_CCM\nSHARE encrypt_data=False name=CertConfig\nLEA_RULE_end\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "good state on Windows Server 2025",
+   "result": "pass",
+   "stdout": "SMB encrypt_data=True reject_unencrypted=True ciphers=AES_256_GCM,AES_256_CCM,AES_128_GCM,AES_128_CCM\nSHARE encrypt_data=False name=CertConfig\nLEA_RULE_end\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "not readable",
+   "result": "unknown",
+   "stdout": "",
+   "stderr": "LEA_RULE_cannot_test: Access to the path 'C:\\x' is denied.\n",
+   "system": "Windows"
+  }
+ ],
+ "d58ed13e-b584-4f10-85b0-834d8c3b585a": [
+  {
+   "name": "base state on Windows Server 2025",
+   "result": "pass",
+   "stdout": "LEA_RULE_end\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "bad state on Windows Server 2025",
+   "result": "fail",
+   "stdout": "VPN type=Ikev2 name=pqc-ikev2\nLEA_RULE_end\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "good state on Windows Server 2025",
+   "result": "pass",
+   "stdout": "VPN type=Sstp name=pqc-sstp\nLEA_RULE_end\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "not readable",
+   "result": "unknown",
+   "stdout": "",
+   "stderr": "LEA_RULE_cannot_test: Access to the path 'C:\\x' is denied.\n",
+   "system": "Windows"
+  }
+ ],
+ "580e4d79-da0d-44ae-8328-a47a59402791": [
+  {
+   "name": "base state on Windows Server 2025",
+   "result": "pass",
+   "stdout": "LEA_RULE_no_service\nLEA_RULE_end\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "bad state on Windows Server 2025",
+   "result": "fail",
+   "stdout": "CA hash=SHA1\nCA_KEY key=RSA bits=2048 not_after=2031-12-27 thumbprint=0000000000000000000000000000000000000000\nLEA_RULE_end\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "good state on Windows Server 2025",
+   "result": "fail",
+   "stdout": "CA hash=SHA256\nCA_KEY key=RSA bits=4096 not_after=2031-12-27 thumbprint=0000000000000000000000000000000000000000\nLEA_RULE_end\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "not readable",
+   "result": "unknown",
+   "stdout": "",
+   "stderr": "LEA_RULE_cannot_test: Access to the path 'C:\\x' is denied.\n",
+   "system": "Windows"
+  },
+  {
+   "name": "Windows Server 2025 with ML-DSA CA and OpenSSH 10.4",
+   "result": "pass",
+   "stdout": "CA hash=NoHash\nCA_KEY key=ML-DSA bits=unknown not_after=2031-12-27 thumbprint=0000000000000000000000000000000000000000\nLEA_RULE_end\n",
+   "stderr": "",
+   "system": "Windows"
+  }
+ ],
+ "896dba8d-04ef-4f0d-ba65-10ce2896588b": [
+  {
+   "name": "base state on Windows Server 2025",
+   "result": "pass",
+   "stdout": "CERTIFICATE store=Remote_Desktop key=RSA bits=2048 not_after=2027-06-27 thumbprint=0000000000000000000000000000000000000000 subject=CN=WIN-LAB\nLEA_RULE_end\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "bad state on Windows Server 2025",
+   "result": "fail",
+   "stdout": "CERTIFICATE store=My key=RSA bits=2048 not_after=2031-12-27 thumbprint=0000000000000000000000000000000000000000 subject=CN=pqc-ca\nCERTIFICATE store=My key=RSA bits=2048 not_after=2033-01-01 thumbprint=0000000000000000000000000000000000000000 subject=CN=pqc-2033\nCERTIFICATE store=My key=EC bits=256 not_after=2040-01-01 thumbprint=0000000000000000000000000000000000000000 subject=CN=pqc-2040\nCERTIFICATE store=Remote_Desktop key=RSA bits=2048 not_after=2027-06-27 thumbprint=0000000000000000000000000000000000000000 subject=CN=WIN-LAB\nLEA_RULE_end\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "good state on Windows Server 2025",
+   "result": "fail",
+   "stdout": "CERTIFICATE store=My key=RSA bits=4096 not_after=2031-12-27 thumbprint=0000000000000000000000000000000000000000 subject=CN=pqc-ca2\nCERTIFICATE store=Remote_Desktop key=RSA bits=2048 not_after=2027-06-27 thumbprint=0000000000000000000000000000000000000000 subject=CN=WIN-LAB\nLEA_RULE_end\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "not readable",
+   "result": "unknown",
+   "stdout": "",
+   "stderr": "LEA_RULE_cannot_test: Access to the path 'C:\\x' is denied.\n",
+   "system": "Windows"
+  },
+  {
+   "name": "Windows Server 2025 with ML-DSA CA and OpenSSH 10.4",
+   "result": "pass",
+   "stdout": "CERTIFICATE store=My key=EC bits=384 not_after=2027-10-23 thumbprint=0000000000000000000000000000000000000000 subject=CN=core-banking.example\nCERTIFICATE store=My key=ML-DSA bits=unknown not_after=2031-12-27 thumbprint=0000000000000000000000000000000000000000 subject=CN=Quantum-Ready-Root-CA\nCERTIFICATE store=Remote_Desktop key=RSA bits=2048 not_after=2027-06-27 thumbprint=0000000000000000000000000000000000000000 subject=CN=PQC-WIN-READY\nLEA_RULE_end\n",
+   "stderr": "",
+   "system": "Windows"
+  }
+ ],
+ "08f7876a-fe11-4f14-b015-2a6604597fc2": [
+  {
+   "name": "base state on Windows Server 2025",
+   "result": "fail",
+   "stdout": "## services\nLEA_SERVICE 192.0.2.10 139 System not_tls\nLEA_SERVICE ::1 445 System not_tls\nLEA_SERVICE ::1 22 sshd not_tls\nLEA_SERVICE ::1 135 svchost not_tls\nLEA_SERVICE ::1 3389 svchost direct\nany 160303007a020000760303dcbaad63f4a3394286f9c090e6668a469212f496354186d281ee6413e529046a204c454120696e76656e746f72792070726f62652c206e6f2073657373696f6e2e130200002e002b0002030400330024001d0020f5314b342c9e7d9a41518b7512b63fd6d203aed8f810bfe7f75070c3a5b03358140303000101170303044613c6d83d37274807a6f9387779b922c1f22b62b2752a41f2f18efc94e9cbfc36d1511a61c49e7f356b64a6392161f311b39c13a74d935b9eca3c5577a6a71ac3b5dbe917f59366166a59d66d73ce912c11aa3c2f174b71d741eb6f0d066f8ed3736389f80afcd92fd1cc3c898e9aec4bf87f9c76c2b5a5308c1e08e8694b2ef2249af679c419e78720b01f89adfec78788ea7f39e165b319520da4789da35db26a82581114a50b6737322de4f9f4e4802e31d9616d019d9723f2309624f232afcde497c41bfb297c7b5eba1eef25ef67382ebe29ae7f97896a562f05046c6efe94a4653eea3ff1c377e0742eb675e074bd1182d815d5fa15d94fdfc0b22f9cecfae3a71097bc986004596e7b30a6a44943a520488eb323b0a6f4c66779c109fa5f811c275c3b1da8db6e9f7b04dfe656918de84e9180cf4c24c0149d83ecc871f1374cea3fbad856593bdb8423477f8a7e21dc6d68d07c4ce523d21179d2a2180d16811c416651aca68b2de4c8b01b89e34da15513ca98d45165ea225343a0f82580385d4053f0c98582301dbae082e3e3694682cd678d6c1c02fdec4ce9995b0481d1c2b0c5640e18c41da07c4657b8615557c981d888be88d0ccf132b1a8d5901b9c5486e4ab27b8caf6da318ad330007e7d6403162c52c9502afb204cb65423a5d913b8c744e6d88e4ef1ca5edd5f22ae9c65c231a82e6011ec9176b0ba312dbff6b8d5691e8f81c2b4d88576333cd766fbbf5de46402c905ae4f2d950fad1720360f38096d7020246232769d469ce7709033a8751ac12714978ed8ab2a29f037c5f3dd273d763eb82cb4e77c28ca272b6e112b8e7c14a74cc192afdb67ea3be6fc3a6239c1bedd3eaf67b4e3444e95c13ba3f3f3a7f6415ecb96719747be3217efa87bc026df99b95aab28ca52bdc8b0857a238d293ce8fb11a172dd5758a53a91504286b489e27881377a02f05a423f45b466323172454f01ae0f43bd6eb7044b0f95f44b445c2caa0827e41e241aa0b4654659719a0604d60ee8c76315f70e1accd977a06ef7bd17c48243b257037f3d992f4a5b290cdf0ecb797382b27c5308145f7d4d6ddb2b3d5cd9944145b5bdd8debc33b2fa0c8db28a96fd060a897d5a6edaf0f4482e9997208b2e9076c3303802188ead48a5ba21a6e0c2e93aa70f3fd62dad34fbd389a5e428ce6576ec84505dd02fb43cc9e36e04abf3a9a1c30fa4aa37dfa59b587c1918b929da900a1fa5c85c9677376d07be1bc58950d8b4b903c7ab05ce050ed2b4c3a81e3951a73b7b90ad15d34c5da5b33a7745000fac5195f9e88b9749146e5e3d96bc62390efcf10de602d696a5db8802da6cf874125cde3dc1d88d6468a4166ee7dc01974a4b073f633f5296a138c870fec4f610bb404d07fab0fe3731e16c59c4d5570ab9a3311eaf99959265bafeed24b2438223667d59d029d870d0d405794de036efb93f1685596d0796a557a565c9adc1ca9fea8f9135b54ccc38f8a70dad3a8e0977a71323f0d736491a6017e25d96eb8165059796c3e3\npq eof\ntls12 16030303490200005103036b3182d7f07f6ed14660a9042e6c351301ddfc362f4698a5444f574e47524401204c0b0000a5ba7072f8c745979b746634bc91be43632865fa84448abd7a68962f009d00000900170000ff010001000b0002ec0002e90002e6308202e2308201caa003020102021057f5b23529b119a944782cfcce44152e300d06092a864886f70d01010b0500301a311830160603550403130f454332414d415a2d4f45534336354b301e170d3236313232363138323032325a170d3237303632373138323032325a301a311830160603550403130f454332414d415a2d4f45534336354b30820122300d06092a864886f70d01010105000382010f003082010a0282010100ae911e3ae72da70b02caaac035d110f0ceac969d0b9fa3087dff92370e1369811c022ab8adc8467a28047d22c04407a0838c23ef007ddcc09e27f6b2623f4a4ab043f407bfbbb9a6ca63db80b3c336748f4cf3849bb1f21060b63ee36e0a9565f64ebcbfe9ee79d97d4dba1a7a5784131c10b456e083f258de280fb07e09ee6502d6b0a1412d5472046254fa61e76b284adc2819c1f722cae9c3cf665220e665088d4cff53b8eeb5a26243a88bbbf5cfa078c7286a9a8370e5ef56bde4d564ea058c6965297c22c53bd6d56dcbf2237a3601e82f146df2cba1b3f0e8328246cb1694568bf14163411ca148fb7911471d4e3eb58829c49bfdff421d9c951426cd0203010001a324302230130603551d25040c300a06082b06010505070301300b0603551d0f040403020430300d06092a864886f70d01010b050003820101001190f684a450ad03f69bb76ee94075606c0443965c46b3a7692f3229991f75e142b3deebb42703f0723043a5358f1fdf6d66688d1c6183569e8d520c5826c98fde6dd206836db8ad6408bc340f932c623ada4225c18dd0264b53c1f8b5d40c0353e9d6367392bf61d28606f095b622b330a0485af4adc32cdb4d535d076a4e6a49d795d10df8225508ecc8320d4a012bf256857341b47b20f7b48d8205557d7aaeeeaf8d2c77ba3638e52123b0fcf818be5995fbb1a918306b63e69f76e2c70cee715a54e10778cdd95d21c8c444f61f787b4e0a94823f035b50a0e8e60143c49779b0560a6cba650b7ad491c5469096a6805dabd44c6e37b388e5212d49cded0e000000\nrsa 16030303490200005103036b3182d7821a94c03b30cc5a8098676fbf5debe8af0ee1dc444f574e4752440120f34d00002969b1705810b2595b57e3cedf735642c06dbc89fb386e32d63941da009d00000900170000ff010001000b0002ec0002e90002e6308202e2308201caa003020102021057f5b23529b119a944782cfcce44152e300d06092a864886f70d01010b0500301a311830160603550403130f454332414d415a2d4f45534336354b301e170d3236313232363138323032325a170d3237303632373138323032325a301a311830160603550403130f454332414d415a2d4f45534336354b30820122300d06092a864886f70d01010105000382010f003082010a0282010100ae911e3ae72da70b02caaac035d110f0ceac969d0b9fa3087dff92370e1369811c022ab8adc8467a28047d22c04407a0838c23ef007ddcc09e27f6b2623f4a4ab043f407bfbbb9a6ca63db80b3c336748f4cf3849bb1f21060b63ee36e0a9565f64ebcbfe9ee79d97d4dba1a7a5784131c10b456e083f258de280fb07e09ee6502d6b0a1412d5472046254fa61e76b284adc2819c1f722cae9c3cf665220e665088d4cff53b8eeb5a26243a88bbbf5cfa078c7286a9a8370e5ef56bde4d564ea058c6965297c22c53bd6d56dcbf2237a3601e82f146df2cba1b3f0e8328246cb1694568bf14163411ca148fb7911471d4e3eb58829c49bfdff421d9c951426cd0203010001a324302230130603551d25040c300a06082b06010505070301300b0603551d0f040403020430300d06092a864886f70d01010b050003820101001190f684a450ad03f69bb76ee94075606c0443965c46b3a7692f3229991f75e142b3deebb42703f0723043a5358f1fdf6d66688d1c6183569e8d520c5826c98fde6dd206836db8ad6408bc340f932c623ada4225c18dd0264b53c1f8b5d40c0353e9d6367392bf61d28606f095b622b330a0485af4adc32cdb4d535d076a4e6a49d795d10df8225508ecc8320d4a012bf256857341b47b20f7b48d8205557d7aaeeeaf8d2c77ba3638e52123b0fcf818be5995fbb1a918306b63e69f76e2c70cee715a54e10778cdd95d21c8c444f61f787b4e0a94823f035b50a0e8e60143c49779b0560a6cba650b7ad491c5469096a6805dabd44c6e37b388e5212d49cded0e000000\ndhe eof\nffdhe eof\nLEA_SERVICE ::1 5985 System not_tls\nLEA_SERVICE ::1 47001 System not_tls\nLEA_SERVICE ::1 49664 lsass not_tls\nLEA_SERVICE ::1 49665 wininit not_tls\nLEA_SERVICE ::1 49666 svchost not_tls\nLEA_SERVICE ::1 49667 svchost not_tls\nLEA_SERVICE ::1 49668 svchost not_tls\nLEA_SERVICE ::1 49669 spoolsv not_tls\nLEA_SERVICE ::1 49671 services not_tls\nLEA_RULE_end\nLEA_PARSED tls_services complete=yes services=1 undetermined=0\nlea.tls_port state=not_tls port=139 address=192.0.2.10 process=System\nlea.tls_port state=not_tls port=445 address=::1 process=System\nlea.tls_port state=not_tls port=22 address=::1 process=sshd\nlea.tls_port state=not_tls port=135 address=::1 process=svchost\nlea.tls_service hybrid=no port=3389 version=TLS1.3 group=x25519 cipher=0x1302 tls12=yes static_rsa=yes dhe=no ffdhe_tls13=no protocol=direct address=::1 process=svchost chain_length=1\nlea.tls_certificate port=3389 position=0 weak=none expired=no post_quantum=no ca=no key=RSA bits=2048 signature=sha256WithRSAEncryption not_before=2026-12-26 not_after=2027-06-27 sha256=e7eea5f40d5834971e554360f63041c4ceb4b3a486ed4611c8ae9c7f025ab1cb self_issued=yes issuer=CN=WIN-LAB subject=CN=WIN-LAB\nlea.tls_port state=not_tls port=5985 address=::1 process=System\nlea.tls_port state=not_tls port=47001 address=::1 process=System\nlea.tls_port state=not_tls port=49664 address=::1 process=lsass\nlea.tls_port state=not_tls port=49665 address=::1 process=wininit\nlea.tls_port state=not_tls port=49666 address=::1 process=svchost\nlea.tls_port state=not_tls port=49667 address=::1 process=svchost\nlea.tls_port state=not_tls port=49668 address=::1 process=svchost\nlea.tls_port state=not_tls port=49669 address=::1 process=spoolsv\nlea.tls_port state=not_tls port=49671 address=::1 process=services\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "good state on Windows Server 2025",
+   "result": "fail",
+   "stdout": "## services\nLEA_SERVICE 192.0.2.10 139 System not_tls\nLEA_SERVICE ::1 445 System not_tls\nLEA_SERVICE ::1 22 sshd not_tls\nLEA_SERVICE ::1 135 svchost not_tls\nLEA_SERVICE ::1 3389 svchost direct\nany 160303007a020000760303dcdbe92b1e758c9fe20b2de9e4a7f8fdd2eb0dd03f2c5def1080b43b48f6c332204c454120696e76656e746f72792070726f62652c206e6f2073657373696f6e2e130200002e002b0002030400330024001d002056781fee02460f189fd492ddd040444e550b7ba4705a59d199b5120faa5ab25814030300010117030304466ea3b0e83577fc9fe29b5cc5be7265d57e7685ab3efc06dae562fa869ff4ee3f098db01711ea531345aed82eb800af76cd4fc0bbc09c4c1fd870d5b8f7bebbe7f4716fb52787064d676fc34c8296f22ed0c7a091025773c1c4fa23227a63f733d66ec0b7e934f4d1674696131b117b54beed40613f42dad3d6a23def1b429dea86a131ab23ae1aba62b88be61e37450d94ab55b873bf5929da86fd84c39f4bd750e88dd0d8fdc5849add187174a282920f0146e565e2096aacf452fe6e227a2a2e6a160845e7535bb3c81f64952d04c743b90175739766220b12cbc65d75088059064385a26fd6f31df323297f16807cf5d3d35a7acd8dfcb2f269ec134c58bcd2e399c8baed49e40a20e3620ab61c0b950167eb9fea855b9a1af731e7ad80c94d91d59340f479bfb1ca657846a86571a1f8a1fe8bcd487b2dafc3f065bd8292452d73211cae113fdb710af3f737ef3be6c847ed8e6a6003c789a80354c105ebac7648f8a95d1038e6af7695ded5a244fc7aee36dd76b4133bfa6a060a906b43b4e5d58c5114871eb286bcfbcd56a75f546a4b29a2cf887a991807e752d7112642cc2c431fe04163b4929089188f525b3ddc13daba863ee0af5b5b3ee0c21912d4c140128a7ab032f17fac1ce2c54ebc07c722470be61d3f248431f063fcaac6a1b3b376bafde1019656aa5f3f06d58d34bbca81c1c4f1c6aee9870c26b2b7d4a3a0118c3f1e954fbff7542c9006bd41c7ecae85353653620c82bc9562fda5727081c7f20e3fe904fc6c70facdc043abd4999d2aa425124a25a72c65f2523239e425cf2c0c4e9626476f274011b53ade419ff1b9d936ee987da52693b46f034a60159ee0f398f5a084061e0ab3a379b155c3a0c5111b26cf80b04a5b4bbc7c59f7e7ff8a028a3de63a365e10a2607f14c933e8e38f0b4c34d50e6b06ab8b9ee1890924d725e32d5b325bb11e63dd1efa8bbc964f52d7eccdc5ef1ed719335f530e7c259e5a2eb490ef429af66cb54e3621ab8d996e805243bd65cd6eac468416847727e7a942a08bdcc912961dac33f3909cc6cd3a26d17b001df1451a28cbc2a51cffbe3bf5ba0d1d13641f5557e946c52deaed87204d6ac16ebfd81f4e1433610335e374dd16fb6252e9f1a1bde2bc6969bf908365ae45c127351bb5a834cc995991182d8c8661750ff8f0ef92e29af677eb0e726c3430241b15552f30f63d6d365cc25404d7fb6daf4665185a9bd37d9f9c2e50f072c50655ad7ed3b42ac1cc192159b3fab0fc33721fda329ea92319fa248cce6b8445e6736ba6f8c92f4019f06a333e955c8273c424e5959800b0124543c0054fde5e5d53ff3e41c288afac568b3eaec015cc71853282eb7fb694ac1c59e0d27aec3f011ca2817ec70d622f7539ff28bf329e0b88a0c2c46f6d6e3a9598db65f6ee1bccc3cc9a7d41e768f7e3ce832b6c15a3c76b31de9ffaa0e1077ec3906a63d9f991db69a090288331375b806abb8261e001cb7f6706c413894f15e4d2f4e0c41c106ed5cb580790afb28d874b7072\npq eof\ntls12 16030304b60200005103036b3188d5aa8f9c4025b21094d112c58a0027b7083bef0dab444f574e47524401202e280000d3d7ef0700947d0c8c92c3837df0b89054cdac02374bb4e8709b087ec03000000900170000ff010001000b0002ec0002e90002e6308202e2308201caa003020102021057f5b23529b119a944782cfcce44152e300d06092a864886f70d01010b0500301a311830160603550403130f454332414d415a2d4f45534336354b301e170d3236313232363138323032325a170d3237303632373138323032325a301a311830160603550403130f454332414d415a2d4f45534336354b30820122300d06092a864886f70d01010105000382010f003082010a0282010100ae911e3ae72da70b02caaac035d110f0ceac969d0b9fa3087dff92370e1369811c022ab8adc8467a28047d22c04407a0838c23ef007ddcc09e27f6b2623f4a4ab043f407bfbbb9a6ca63db80b3c336748f4cf3849bb1f21060b63ee36e0a9565f64ebcbfe9ee79d97d4dba1a7a5784131c10b456e083f258de280fb07e09ee6502d6b0a1412d5472046254fa61e76b284adc2819c1f722cae9c3cf665220e665088d4cff53b8eeb5a26243a88bbbf5cfa078c7286a9a8370e5ef56bde4d564ea058c6965297c22c53bd6d56dcbf2237a3601e82f146df2cba1b3f0e8328246cb1694568bf14163411ca148fb7911471d4e3eb58829c49bfdff421d9c951426cd0203010001a324302230130603551d25040c300a06082b06010505070301300b0603551d0f040403020430300d06092a864886f70d01010b050003820101001190f684a450ad03f69bb76ee94075606c0443965c46b3a7692f3229991f75e142b3deebb42703f0723043a5358f1fdf6d66688d1c6183569e8d520c5826c98fde6dd206836db8ad6408bc340f932c623ada4225c18dd0264b53c1f8b5d40c0353e9d6367392bf61d28606f095b622b330a0485af4adc32cdb4d535d076a4e6a49d795d10df8225508ecc8320d4a012bf256857341b47b20f7b48d8205557d7aaeeeaf8d2c77ba3638e52123b0fcf818be5995fbb1a918306b63e69f76e2c70cee715a54e10778cdd95d21c8c444f61f787b4e0a94823f035b50a0e8e60143c49779b0560a6cba650b7ad491c5469096a6805dabd44c6e37b388e5212d49cded0c00016903001861048fc5a43d38ef47c5e55a5446895bd197277f53b2f88808d69a30efcb7bf03754988191ed779f7af0874a873459ea5b0350cfa3faff09af02117cf2e6ed006f2b004d2775bdc5af17095807ff7c3a02eb45be1b88a2329044fe193d68f097c23e080401006925e425c8a8c40b57e7cddd8e9a5607d4615165e2b546f208945d5c996f6edfd50a57cacf19fafe74726f4039738b95470edf660b97e142cc4bccd6354f9da8f0ea70713c7c8f08535bf97ecfd01121d005ca62015febb315512092987968062fb98375cb8bc6c03282ffaf948af89a350b8c9e889cee3a8b5623f1d4804f3ad8336188f07e4431f7342d9f8f854ea5150c733ce737d4474ac7b7e7d06970fdf9eef062283df6dc071499534556db150eb9d9edb37fad9475b7ff2fbe7f0e4f381aa2bae5c4021b91ec61ccefe49aa4ba7ae90b0ec711797df83a737167863d6c9030ced4441ab90eb36d6f90cc74d87d716f2abacc975d69d0ee9023367ead0e000000\nrsa eof\ndhe eof\nffdhe eof\nLEA_SERVICE ::1 5985 System not_tls\nLEA_SERVICE ::1 8443 sshd direct\nany 1603030058020000540303cf21ad74e59a6111be1d8c021e65b891c2a211167abb8c5e079e09e2c8a8339c204c454120696e76656e746f72792070726f62652c206e6f2073657373696f6e2e130200000c002b000203040033000211ec140303000101\npq 1603030058020000540303cf21ad74e59a6111be1d8c021e65b891c2a211167abb8c5e079e09e2c8a8339c204c454120696e76656e746f72792070726f62652c206e6f2073657373696f6e2e130200000c002b000203040033000211ec140303000101\ntls12 160303005d020000590303c362214d95cee9aa53570f8d7f8b13a7247c4909cb160a45444f574e47524401203bef84b7c10339d8929c22b77eb65fe10514adad0bd14258999edecba0993b6cc030000011ff01000100000b0004030001020017000016030303170b00031300031000030d30820309308201f1a00302010202145877425d392cd0ceb2f0ce9d611c72733e8cb2ce300d06092a864886f70d01010b050030143112301006035504030c096c6f63616c686f7374301e170d3236313232373231313634325a170d3237313232373231313634325a30143112301006035504030c096c6f63616c686f737430820122300d06092a864886f70d01010105000382010f003082010a0282010100955787237aeb4252c765e376268a2c99d7ef57726f7cff7a3a80d1b9cf42f9ec69f1b1cc40b748ac0760e91d88d1b1d72edebc57f94cd7495ca64a85f3532c7365dc80670d1b8c75bc4e48f333a05b628a5c9ee15c1f128497367dc990b4bf840e21b900937fbff6a71ec1cb7bcb526f9c8845d14563618dd9a2018a7be1cde59a65718e2de524cb69cd12d9cf2f0b966779e9bb9bd467b7f2d6507d63aa59ddb1aabbc607fe16c6f6154c3fdfe788f20622cf39bd5009fdd5ddbbb52859abc2cf4699ecaec4b3cddb2ffc9d813fdaf040fa4b73e6f43408d158c993c7759634b5231ac287f39e373e8eda1371e9a6d780fc00966a388ba746e6fab72f9d003f0203010001a3533051301d0603551d0e04160414e913ee5d8ba0560d98182b627a481345855afcce301f0603551d23041830168014e913ee5d8ba0560d98182b627a481345855afcce300f0603551d130101ff040530030101ff300d06092a864886f70d01010b0500038201010057151a5e85156d0b5973e2077a2b44e7e262c7069a939c5f72f132b9061dcbe652bedf19bdf4b0daf78d5c860864e63d62d7b0fd96bb280bebc6e902ae6a47f696b81f589191ee0bcee9f7d5bc7a660c799881a409b84026f7fa34135f4d4b707794b3be2f91ab9c90e154eaf35f54d5cca7e7f30f4b76261cf81fb0f7dd65b679235b9063b9386202c9695cf20788bd0ec9828d66eb5da9e0ff0d3393b3fe8d206e969addd46df7de9e6317c429c33b3be4522849de4cf34224861e0a0539faaeaedf2cfbfa13e2ce4db3b8ee8639b439bb36ad051f0a06476bc33c77c5bc8bf5b05124a91f374b2b45d843253d748be47aeb5ce598b3c37a0d50a8f8733194160303012c0c00012803001d20fdd0fa6b22ab3cbc705932acbc51fa01f9215afb3f795fb06d38707100011977080401005ca6d1318087e4ea220f80183fb710051dc67ce3ff1371e31dc2567a7ed38d92037e5f62f05158162555812350475ca29fbd898146f73bc600cfaef107c9e6b11d38ccf7509005ffc543c8588e98fa5fff3561c05c371776b4cd7ccae6a135d6d412ab0c4dc9eb8e09e52a278fdc9dea573f99f06d2d4a791b24ac4214f4bf8123d5cf6a1d0d97f88e53b9115611a25bf5f912308f1d5dc3d1bd17e9ee11fd1dcfab123be6b67ed7a4596cd4bb245f3f912eee59564e7c9fe659e22bb4f365b8691d14c3441de9ef1dba0f22a8fae48419776ff1e0eafec7f93e9bf591be5c60fcf1ba6570e67d684698d1dc20e77223da374674c65be87513f7f50a0c044763160303006f0d00006b030102400028040305030603080708080809080a080b080408050806040105010601030303010302040205020602003b0039303731153013060355040a0c0c4c454120506c6174666f726d311e301c06035504030c154c454120506c6174666f726d204167656e7420434116030300040e000000\nrsa 15030300020228\ndhe 15030300020228\nffdhe 1603030058020000540303cf21ad74e59a6111be1d8c021e65b891c2a211167abb8c5e079e09e2c8a8339c204c454120696e76656e746f72792070726f62652c206e6f2073657373696f6e2e130200000c002b00020304003300020100140303000101\nLEA_SERVICE ::1 47001 System not_tls\nLEA_SERVICE ::1 49664 lsass not_tls\nLEA_SERVICE ::1 49665 wininit not_tls\nLEA_SERVICE ::1 49666 svchost not_tls\nLEA_SERVICE ::1 49667 svchost not_tls\nLEA_SERVICE ::1 49669 spoolsv not_tls\nLEA_SERVICE ::1 49677 services not_tls\nLEA_SERVICE ::1 50356 certsrv not_tls\nLEA_SERVICE ::1 50360 svchost not_tls\nLEA_RULE_end\nLEA_PARSED tls_services complete=yes services=2 undetermined=0\nlea.tls_port state=not_tls port=139 address=192.0.2.10 process=System\nlea.tls_port state=not_tls port=445 address=::1 process=System\nlea.tls_port state=not_tls port=22 address=::1 process=sshd\nlea.tls_port state=not_tls port=135 address=::1 process=svchost\nlea.tls_service hybrid=no port=3389 version=TLS1.3 group=x25519 cipher=0x1302 tls12=yes static_rsa=no dhe=no ffdhe_tls13=no protocol=direct address=::1 process=svchost chain_length=1\nlea.tls_certificate port=3389 position=0 weak=none expired=no post_quantum=no ca=no key=RSA bits=2048 signature=sha256WithRSAEncryption not_before=2026-12-26 not_after=2027-06-27 sha256=e7eea5f40d5834971e554360f63041c4ceb4b3a486ed4611c8ae9c7f025ab1cb self_issued=yes issuer=CN=WIN-LAB subject=CN=WIN-LAB\nlea.tls_port state=not_tls port=5985 address=::1 process=System\nlea.tls_service hybrid=yes port=8443 version=TLS1.3 group=X25519MLKEM768 cipher=0x1302 tls12=yes static_rsa=no dhe=no ffdhe_tls13=yes protocol=direct address=::1 process=sshd chain_length=1\nlea.tls_certificate port=8443 position=0 weak=none expired=no post_quantum=no ca=yes key=RSA bits=2048 signature=sha256WithRSAEncryption not_before=2026-12-27 not_after=2027-12-27 sha256=dbb13ced8c73b89ef46f6def7b25d2302a6833c1d45e84f48154d2714a9c0f61 self_issued=yes issuer=CN=localhost subject=CN=localhost\nlea.tls_port state=not_tls port=47001 address=::1 process=System\nlea.tls_port state=not_tls port=49664 address=::1 process=lsass\nlea.tls_port state=not_tls port=49665 address=::1 process=wininit\nlea.tls_port state=not_tls port=49666 address=::1 process=svchost\nlea.tls_port state=not_tls port=49667 address=::1 process=svchost\nlea.tls_port state=not_tls port=49669 address=::1 process=spoolsv\nlea.tls_port state=not_tls port=49677 address=::1 process=services\nlea.tls_port state=not_tls port=50356 address=::1 process=certsrv\nlea.tls_port state=not_tls port=50360 address=::1 process=svchost\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "port list not readable",
+   "result": "unknown",
+   "stdout": "## services\nLEA_PARSED tls_services complete=no services=0 undetermined=0 reason=\"output has no end marker\"\n",
+   "stderr": "LEA_RULE_cannot_test: the list of listening ports could not be read\n",
+   "system": "Windows"
+  },
+  {
+   "name": "ready host on Windows Server 2025",
+   "result": "pass",
+   "stdout": "## services\nLEA_SERVICE 192.0.2.10 139 System not_tls\nLEA_SERVICE ::1 445 System not_tls\nLEA_SERVICE ::1 22 sshd not_tls\nLEA_SERVICE ::1 80 System not_tls\nLEA_SERVICE ::1 135 svchost not_tls\nLEA_SERVICE ::1 443 System direct\nany 1603030058020000540303cf21ad74e59a6111be1d8c021e65b891c2a211167abb8c5e079e09e2c8a8339c204c454120696e76656e746f72792070726f62652c206e6f2073657373696f6e2e130200000c002b000203040033000211ec140303000101\npq 1603030058020000540303cf21ad74e59a6111be1d8c021e65b891c2a211167abb8c5e079e09e2c8a8339c204c454120696e76656e746f72792070726f62652c206e6f2073657373696f6e2e130200000c002b000203040033000211ec140303000101\ntls12 16030303250200005103036b31975d9703f22a9715d20899e0cc9edbe3ce2a772bf59f444f574e4752440120e52b00000b5920d3b05e22eea879c9613e4390aeccfd5adf308a385f53b0871cc02c00000900170000ff010001000b0001f50001f20001ef308201eb30820170a0030201020210317d02059e78b7a140701eee4ca3da43300a06082a8648ce3d040302301f311d301b06035504030c14636f72652d62616e6b696e672e6578616d706c65301e170d3236313232373232313431395a170d3237313032333232323431395a301f311d301b06035504030c14636f72652d62616e6b696e672e6578616d706c653076301006072a8648ce3d020106052b81040022036200047f5af8e3c4e20da712cc173e34aacf708ec86d2f202d9a9a22c14a8ba4659c410e0e8476067f500d77b142a6cb10efa08ae29f1378ebba68139ce4e81a56b6e1291a8946c6ba67360b5fabb2c361d13af29b4010f1d99d157604c9e75ae21a6ca371306f300e0603551d0f0101ff0404030205a0301d0603551d250416301406082b0601050507030206082b06010505070301301f0603551d11041830168214636f72652d62616e6b696e672e6578616d706c65301d0603551d0e04160414cf17ea139d33aec71b156920cf2193b37c778650300a06082a8648ce3d04030203690030660231009f3175c7304fa8d7612cccd1dadb2280160f480e7d2f1d960ac028ffde18503d31f8cf01f2b83938a59e1e418959e37c0231009d57fdb3175685119ebcb170354ab75f101da3022f19687dcde4bcdde08d2dd2f71fd63e5be3fafd7706b1307b3ca8d50c0000cf03001861043b980e20705e93d969b5bdf6a6263004ca08f217234fdd6eab01ff59acb6f7c434da132f90cba1051c9b39b861f03e87edb222c531f3250c919d7bc842954329c28b93d625a4aeb58cfb10e9df9740a5d52fb2ae2911d314e400d14dfb03e03404030066306402303c64ee78d9f91916ea05e6901a83bee10595d771a480ab2357dee7f049953015cc2a3b15a1c0de774548c0b0a96cebfc0230132e6c68d4160061da4fd6a0c406f6922ada6179ec407e670b9fd5d86ad92bb08ab14be7a55298c6457ea5d447e0a8950e000000\nrsa eof\ndhe eof\nffdhe eof\nLEA_SERVICE ::1 3389 svchost direct\nany 1603030058020000540303cf21ad74e59a6111be1d8c021e65b891c2a211167abb8c5e079e09e2c8a8339c204c454120696e76656e746f72792070726f62652c206e6f2073657373696f6e2e130200000c002b000203040033000211ec140303000101\npq 1603030058020000540303cf21ad74e59a6111be1d8c021e65b891c2a211167abb8c5e079e09e2c8a8339c204c454120696e76656e746f72792070726f62652c206e6f2073657373696f6e2e130200000c002b000203040033000211ec140303000101\ntls12 16030304b20200005103036b31975d4e5aa0b1249ba13327c09644236b6176db009dbb444f574e47524401200d14000025dd6613a72c040aeac2d517c165e91b7d27eb56fd3368075c49ba1bc03000000900170000ff010001000b0002e80002e50002e2308202de308201c6a0030201020210776bcbe9e563b79246443f37718032e1300d06092a864886f70d01010b05003018311630140603550403130d5051432d57494e2d5245414459301e170d3236313232363232303834345a170d3237303632373232303834345a3018311630140603550403130d5051432d57494e2d524541445930820122300d06092a864886f70d01010105000382010f003082010a0282010100ae527224b16b92af8caf1760014fae380e9c8cefc0927cf100662b946f603aacd6444af1a90165f20bb599398702c6de2b193b01b164fe72eac0938c1aa48c889566b2f130fe88df6f5910250804e763c40f2556aeff3077a0539f5f346d49bd275ab25560075c68038e63f119fe4f18ba886f05c07985fb721349600cceacb060524d4fd563052302a3526e854b786ae244ed315396744cf68e778437f63ccf2e2f9805b232a6559f589a9fd47aeb198e94a7d68a02244fdc9446a33c3a95da5edb52565d48d59b9e234c3e6c72db54142b15a2f89b3fc2a5e5280be0d05b9b487f4ad32d425480c840ac86764ef4ffbe2a3a2b0758db9a25db59bf1782e3d90203010001a324302230130603551d25040c300a06082b06010505070301300b0603551d0f040403020430300d06092a864886f70d01010b0500038201010002b730fa2743c09f7b8e7a5052a9adb76c1378bbdf646db245bb312b0ebb8bc2a7da970f30051dcf11d108c583d8a51ac385e7d68d1e76a29deeb6f3cc437d1ca4590ea135bfe5dbd5e72f8d69c74533ccce44ca8c1f33e143be9408b38fc0c432dcfd3d03fc78735212fae8c8ada8e8443c5735f705896604a9ff02388dce1f726ee546938f0d2aeb7400832ca1ae8d42bdaad66cf07fb21f31ecda168e38ee959d4695cc91fc4c6e89fdad28ffe43403a65e7317c006c7df3de9fc6be7d0502db5ed942ce3bd240ce649a722779bf6dc1ad3b84923a3d9d48354659bd82c19d1c43d8423653a5aabe6d6079cd7e6cb8e112ce376d48ec757eff1ac5e879e1e0c00016903001861044b24a45669cd3b601d6a7a9dbf5cc932f2356960a8c7793bff0ae427c4bb840e541acd9d9e9c27bcf70275e14daf0d5376e5a0488666de357073be3bb2a81fcf3d1f2b0b0b0da9291662f033ba6ff00f72ed8a81f85984e8cb689e2fe7f8ad320804010090cb73577d59ddaec136f84346182964c25df927f376d06fd1a5954d0ea086220fff630a22ae4a98d16515417e00afbf064ed6008eb874cf96d038e655eecc40ad5f1aa84fe5d3845462e22f7fee46d1725dc1dbb977aaf2e7fc71893d644a5f1caa3a16cf6a246c2cede03a29cb453789bb918e23fe5107f2da79ea9a6207cee5a4a015282e83bc9d974661e177aaa577b3600890511046401cb7e73f3dda88d1d339ccf077b9aaf6fecfd1a2303bcc9ceb5ab2f1ad7110fbaad89f916806c7bde14819f300c3dcd939352d0fc8867230765b219ddc64d32c26211d1029a116222c62d3b5e3af83ac5603581120176e239dd6f7be24a3cb9e92340c6810cb140e000000\nrsa eof\ndhe eof\nffdhe eof\nLEA_SERVICE ::1 5985 System not_tls\nLEA_SERVICE ::1 8443 sshd-session direct\nany 1603030058020000540303cf21ad74e59a6111be1d8c021e65b891c2a211167abb8c5e079e09e2c8a8339c204c454120696e76656e746f72792070726f62652c206e6f2073657373696f6e2e130200000c002b000203040033000211ec140303000101\npq 1603030058020000540303cf21ad74e59a6111be1d8c021e65b891c2a211167abb8c5e079e09e2c8a8339c204c454120696e76656e746f72792070726f62652c206e6f2073657373696f6e2e130200000c002b000203040033000211ec140303000101\ntls12 160303005d0200005903038355e721c189b80aa3782fe9d0ef5ea438883b11aa40c79f444f574e47524401203d8bec8b6f502f3bd0532982afcc233282d5f7ecd5028ba4f5761ddf5508f3ccc030000011ff01000100000b0004030001020017000016030303170b00031300031000030d30820309308201f1a00302010202145877425d392cd0ceb2f0ce9d611c72733e8cb2ce300d06092a864886f70d01010b050030143112301006035504030c096c6f63616c686f7374301e170d3236313232373231313634325a170d3237313232373231313634325a30143112301006035504030c096c6f63616c686f737430820122300d06092a864886f70d01010105000382010f003082010a0282010100955787237aeb4252c765e376268a2c99d7ef57726f7cff7a3a80d1b9cf42f9ec69f1b1cc40b748ac0760e91d88d1b1d72edebc57f94cd7495ca64a85f3532c7365dc80670d1b8c75bc4e48f333a05b628a5c9ee15c1f128497367dc990b4bf840e21b900937fbff6a71ec1cb7bcb526f9c8845d14563618dd9a2018a7be1cde59a65718e2de524cb69cd12d9cf2f0b966779e9bb9bd467b7f2d6507d63aa59ddb1aabbc607fe16c6f6154c3fdfe788f20622cf39bd5009fdd5ddbbb52859abc2cf4699ecaec4b3cddb2ffc9d813fdaf040fa4b73e6f43408d158c993c7759634b5231ac287f39e373e8eda1371e9a6d780fc00966a388ba746e6fab72f9d003f0203010001a3533051301d0603551d0e04160414e913ee5d8ba0560d98182b627a481345855afcce301f0603551d23041830168014e913ee5d8ba0560d98182b627a481345855afcce300f0603551d130101ff040530030101ff300d06092a864886f70d01010b0500038201010057151a5e85156d0b5973e2077a2b44e7e262c7069a939c5f72f132b9061dcbe652bedf19bdf4b0daf78d5c860864e63d62d7b0fd96bb280bebc6e902ae6a47f696b81f589191ee0bcee9f7d5bc7a660c799881a409b84026f7fa34135f4d4b707794b3be2f91ab9c90e154eaf35f54d5cca7e7f30f4b76261cf81fb0f7dd65b679235b9063b9386202c9695cf20788bd0ec9828d66eb5da9e0ff0d3393b3fe8d206e969addd46df7de9e6317c429c33b3be4522849de4cf34224861e0a0539faaeaedf2cfbfa13e2ce4db3b8ee8639b439bb36ad051f0a06476bc33c77c5bc8bf5b05124a91f374b2b45d843253d748be47aeb5ce598b3c37a0d50a8f8733194160303012c0c00012803001d20bae47ea88159009f086d63892fa7935331f6ad1dd97bea4ef81f5e267d4eb3370804010070cb1f4a9bc573367a58d36da827418a1134b3b1e972220db8cf1dcf1ec914cd872774519d401f8f90234d162d4183371241c3f3f88985362daac127c8a52afccd51711685c53d0459330965cea9d7ad286b0885903fc509a64196d0b76f200e610e587b0a02c2d45f73132f6f5511ce2a6f8796f4f3dcb8a7da4c1fc7fc4dcba3f1ae04dc3977ab11612dba48e75bc9b8e14a66d7a246d9aea52cd71cac3d2108c930a2d5561f277309a98ec2e6c0b1a5ca041837b636fff3e56c23c87a56fd14372e20ad23cf15a46cf91fc9c35571ea38100c205a3a2c31af204a0c770322e2da5da6cd2b1954c937fbb7669b30580010d50e0ed4fd1b604029ca2d3ec29c160303006f0d00006b030102400028040305030603080708080809080a080b080408050806040105010601030303010302040205020602003b0039303731153013060355040a0c0c4c454120506c6174666f726d311e301c06035504030c154c454120506c6174666f726d204167656e7420434116030300040e000000\nrsa 15030300020228\ndhe 15030300020228\nffdhe 1603030058020000540303cf21ad74e59a6111be1d8c021e65b891c2a211167abb8c5e079e09e2c8a8339c204c454120696e76656e746f72792070726f62652c206e6f2073657373696f6e2e130200000c002b00020304003300020100140303000101\nLEA_SERVICE ::1 47001 System not_tls\nLEA_SERVICE ::1 49664 lsass not_tls\nLEA_SERVICE ::1 49665 wininit not_tls\nLEA_SERVICE ::1 49666 svchost not_tls\nLEA_SERVICE ::1 49667 svchost not_tls\nLEA_SERVICE ::1 49668 svchost not_tls\nLEA_SERVICE ::1 49669 spoolsv not_tls\nLEA_SERVICE ::1 49671 certsrv not_tls\nLEA_SERVICE ::1 49680 services not_tls\nLEA_RULE_end\nLEA_PARSED tls_services complete=yes services=3 undetermined=0\nlea.tls_port state=not_tls port=139 address=192.0.2.10 process=System\nlea.tls_port state=not_tls port=445 address=::1 process=System\nlea.tls_port state=not_tls port=22 address=::1 process=sshd\nlea.tls_port state=not_tls port=80 address=::1 process=System\nlea.tls_port state=not_tls port=135 address=::1 process=svchost\nlea.tls_service hybrid=yes port=443 version=TLS1.3 group=X25519MLKEM768 cipher=0x1302 tls12=yes static_rsa=no dhe=no ffdhe_tls13=no protocol=direct address=::1 process=System chain_length=1\nlea.tls_certificate port=443 position=0 weak=none expired=no post_quantum=no ca=no key=EC-secp384r1 bits=384 signature=ecdsa-with-SHA256 not_before=2026-12-27 not_after=2027-10-23 sha256=e5ca00dc5db437f2e03dbaab23333a6cf9a315ae3db525c9559026808237a72c self_issued=yes issuer=CN=core-banking.example subject=CN=core-banking.example\nlea.tls_service hybrid=yes port=3389 version=TLS1.3 group=X25519MLKEM768 cipher=0x1302 tls12=yes static_rsa=no dhe=no ffdhe_tls13=no protocol=direct address=::1 process=svchost chain_length=1\nlea.tls_certificate port=3389 position=0 weak=none expired=no post_quantum=no ca=no key=RSA bits=2048 signature=sha256WithRSAEncryption not_before=2026-12-26 not_after=2027-06-27 sha256=8f75e30bd546bd82217e65a596229bf639cf927f6523072880762d93a9f2fcc2 self_issued=yes issuer=CN=WIN-LAB subject=CN=WIN-LAB\nlea.tls_port state=not_tls port=5985 address=::1 process=System\nlea.tls_service hybrid=yes port=8443 version=TLS1.3 group=X25519MLKEM768 cipher=0x1302 tls12=yes static_rsa=no dhe=no ffdhe_tls13=yes protocol=direct address=::1 process=sshd-session chain_length=1\nlea.tls_certificate port=8443 position=0 weak=none expired=no post_quantum=no ca=yes key=RSA bits=2048 signature=sha256WithRSAEncryption not_before=2026-12-27 not_after=2027-12-27 sha256=dbb13ced8c73b89ef46f6def7b25d2302a6833c1d45e84f48154d2714a9c0f61 self_issued=yes issuer=CN=localhost subject=CN=localhost\nlea.tls_port state=not_tls port=47001 address=::1 process=System\nlea.tls_port state=not_tls port=49664 address=::1 process=lsass\nlea.tls_port state=not_tls port=49665 address=::1 process=wininit\nlea.tls_port state=not_tls port=49666 address=::1 process=svchost\nlea.tls_port state=not_tls port=49667 address=::1 process=svchost\nlea.tls_port state=not_tls port=49668 address=::1 process=svchost\nlea.tls_port state=not_tls port=49669 address=::1 process=spoolsv\nlea.tls_port state=not_tls port=49671 address=::1 process=certsrv\nlea.tls_port state=not_tls port=49680 address=::1 process=services\n",
+   "stderr": "",
+   "system": "Windows"
+  }
+ ],
+ "a2eb3138-7dff-4b62-b7d1-9c1b920c920d": [
+  {
+   "name": "hybrid group first",
+   "result": "pass",
+   "stdout": "Curve=X25519_MLKEM768\nCurve=curve25519\nCurve=NistP256\nCurve=NistP384\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "default list",
+   "result": "fail",
+   "stdout": "Curve=curve25519\nCurve=NistP256\nCurve=NistP384\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "misspelled name that Windows ignores",
+   "result": "fail",
+   "stdout": "Curve=X25519MLKEM768\nCurve=curve25519\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "policy without a hybrid group wins",
+   "result": "fail",
+   "stdout": "Curve=X25519_MLKEM768\nPolicyEccCurves=curve25519,NistP256\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "curve list not readable",
+   "result": "unknown",
+   "stdout": "",
+   "stderr": "Get-TlsEccCurve : Access is denied.\n",
+   "system": "Windows"
+  },
+  {
+   "name": "name without underscore is ignored by Windows",
+   "result": "fail",
+   "stdout": "Curve=X25519MLKEM768 curve25519 NistP256\n",
+   "stderr": "",
+   "system": "Windows"
+  }
+ ],
+ "39c81d8b-7006-4546-9d0a-24fd4c8b8806": [
+  {
+   "name": "OpenSSH 9.5 of Windows Server 2025, built without post-quantum key exchange",
+   "result": "fail",
+   "stdout": "SshdVersion=9.5.6.5\nKexSupported=diffie-hellman-group1-sha1,diffie-hellman-group14-sha1,diffie-hellman-group14-sha256,diffie-hellman-group16-sha512,diffie-hellman-group18-sha512,diffie-hellman-group-exchange-sha1,diffie-hellman-group-exchange-sha256,ecdh-sha2-nistp256,ecdh-sha2-nistp384,ecdh-sha2-nistp521,curve25519-sha256,curve25519-sha256@libssh.org\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "OpenSSH 10.4 on Windows Server 2025, hybrid list in sshd_config",
+   "result": "pass",
+   "stdout": "SshdVersion=10.4.0.0\nKexSupported=diffie-hellman-group1-sha1,diffie-hellman-group14-sha1,diffie-hellman-group14-sha256,diffie-hellman-group16-sha512,diffie-hellman-group18-sha512,diffie-hellman-group-exchange-sha1,diffie-hellman-group-exchange-sha256,ecdh-sha2-nistp256,ecdh-sha2-nistp384,ecdh-sha2-nistp521,curve25519-sha256,curve25519-sha256@libssh.org,sntrup761x25519-sha512,sntrup761x25519-sha512@openssh.com,mlkem768x25519-sha256\nKexAlgorithms mlkem768x25519-sha256,sntrup761x25519-sha512,sntrup761x25519-sha512@openssh.com\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "OpenSSH 10.4 without a KexAlgorithms line",
+   "result": "pass",
+   "stdout": "SshdVersion=10.4.0.0\nKexSupported=diffie-hellman-group1-sha1,diffie-hellman-group14-sha1,diffie-hellman-group14-sha256,diffie-hellman-group16-sha512,diffie-hellman-group18-sha512,diffie-hellman-group-exchange-sha1,diffie-hellman-group-exchange-sha256,ecdh-sha2-nistp256,ecdh-sha2-nistp384,ecdh-sha2-nistp521,curve25519-sha256,curve25519-sha256@libssh.org,sntrup761x25519-sha512,sntrup761x25519-sha512@openssh.com,mlkem768x25519-sha256\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "OpenSSH 10.4 with a classical list in sshd_config",
+   "result": "fail",
+   "stdout": "SshdVersion=10.4.0.0\nKexSupported=diffie-hellman-group1-sha1,diffie-hellman-group14-sha1,diffie-hellman-group14-sha256,diffie-hellman-group16-sha512,diffie-hellman-group18-sha512,diffie-hellman-group-exchange-sha1,diffie-hellman-group-exchange-sha256,ecdh-sha2-nistp256,ecdh-sha2-nistp384,ecdh-sha2-nistp521,curve25519-sha256,curve25519-sha256@libssh.org,sntrup761x25519-sha512,sntrup761x25519-sha512@openssh.com,mlkem768x25519-sha256\nKexAlgorithms curve25519-sha256,ecdh-sha2-nistp256\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "OpenSSH 10.4 with the hybrid algorithm removed",
+   "result": "fail",
+   "stdout": "SshdVersion=10.4.0.0\nKexSupported=diffie-hellman-group1-sha1,diffie-hellman-group14-sha1,diffie-hellman-group14-sha256,diffie-hellman-group16-sha512,diffie-hellman-group18-sha512,diffie-hellman-group-exchange-sha1,diffie-hellman-group-exchange-sha256,ecdh-sha2-nistp256,ecdh-sha2-nistp384,ecdh-sha2-nistp521,curve25519-sha256,curve25519-sha256@libssh.org,sntrup761x25519-sha512,sntrup761x25519-sha512@openssh.com,mlkem768x25519-sha256\nKexAlgorithms -sntrup761x25519-sha512,mlkem768x25519-sha256\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "OpenSSH 8.1",
+   "result": "fail",
+   "stdout": "SshdVersion=8.1.0.1\nKexSupported=diffie-hellman-group1-sha1,diffie-hellman-group14-sha1,diffie-hellman-group14-sha256,diffie-hellman-group16-sha512,diffie-hellman-group18-sha512,diffie-hellman-group-exchange-sha1,diffie-hellman-group-exchange-sha256,ecdh-sha2-nistp256,ecdh-sha2-nistp384,ecdh-sha2-nistp521,curve25519-sha256,curve25519-sha256@libssh.org\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "OpenSSH 8.1 without ssh.exe",
+   "result": "fail",
+   "stdout": "SshdVersion=8.1.0.1\n",
+   "stderr": "LEA_RULE_cannot_test: ssh.exe next to sshd.exe did not list its key exchange algorithms\n",
+   "system": "Windows"
+  },
+  {
+   "name": "no OpenSSH server",
+   "result": "pass",
+   "stdout": "LEA_RULE_no_service\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "ssh.exe missing",
+   "result": "unknown",
+   "stdout": "SshdVersion=10.4.0.0\n",
+   "stderr": "LEA_RULE_cannot_test: ssh.exe next to sshd.exe did not list its key exchange algorithms\n",
+   "system": "Windows"
+  },
+  {
+   "name": "not readable",
+   "result": "unknown",
+   "stdout": "",
+   "stderr": "Get-CimInstance : Access is denied.\n",
+   "system": "Windows"
+  }
+ ],
+ "cfc75327-28bd-4685-8f73-ba5c32b5e1c4": [
+  {
+   "name": "XTS-AES 256",
+   "result": "pass",
+   "stdout": "BitLocker Drive Encryption: Configuration Tool version 10.0.26100\nCopyright (C) 2013 Microsoft Corporation. All rights reserved.\n\nVolume C: [Windows]\n[OS Volume]\n\n    Size:                 29.50 GB\n    BitLocker Version:    2.0\n    Conversion Status:    Used Space Only Encrypted\n    Percentage Encrypted: 100.0%\n    Encryption Method:    XTS-AES 256\n    Protection Status:    Protection On\n    Lock Status:          Unlocked\n    Identification Field: Unknown\n    Key Protectors:\n        TPM\n        Numerical Password\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "not encrypted",
+   "result": "pass",
+   "stdout": "BitLocker Drive Encryption: Configuration Tool version 10.0.26100\nCopyright (C) 2013 Microsoft Corporation. All rights reserved.\n\nVolume C: [Windows]\n[OS Volume]\n\n    Size:                 29.50 GB\n    BitLocker Version:    None\n    Conversion Status:    Fully Decrypted\n    Percentage Encrypted: 0.0%\n    Encryption Method:    None\n    Protection Status:    Protection Off\n    Lock Status:          Unlocked\n    Identification Field: None\n    Key Protectors:       None Found\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "XTS-AES 128",
+   "result": "fail",
+   "stdout": "BitLocker Drive Encryption: Configuration Tool version 10.0.26100\nCopyright (C) 2013 Microsoft Corporation. All rights reserved.\n\nVolume C: [Windows]\n[OS Volume]\n\n    Size:                 29.50 GB\n    BitLocker Version:    2.0\n    Conversion Status:    Used Space Only Encrypted\n    Percentage Encrypted: 100.0%\n    Encryption Method:    XTS-AES 128\n    Protection Status:    Protection On\n    Lock Status:          Unlocked\n    Identification Field: Unknown\n    Key Protectors:\n        TPM\n        Numerical Password\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "AES 256 with Diffuser",
+   "result": "fail",
+   "stdout": "BitLocker Drive Encryption: Configuration Tool version 10.0.26100\nCopyright (C) 2013 Microsoft Corporation. All rights reserved.\n\nVolume C: [Windows]\n[OS Volume]\n\n    Size:                 29.50 GB\n    BitLocker Version:    2.0\n    Conversion Status:    Used Space Only Encrypted\n    Percentage Encrypted: 100.0%\n    Encryption Method:    AES 256 with Diffuser\n    Protection Status:    Protection On\n    Lock Status:          Unlocked\n    Identification Field: Unknown\n    Key Protectors:\n        TPM\n        Numerical Password\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "without administrator rights",
+   "result": "unknown",
+   "stdout": "BitLocker Drive Encryption: Configuration Tool version 10.0.26100\nCopyright (C) 2013 Microsoft Corporation. All rights reserved.\n\nERROR: An attempt to access a required resource was denied.\n\nCheck that you have administrative rights on the computer.\n",
+   "stderr": "",
+   "system": "Windows"
+  }
+ ],
+ "973acc2b-2e07-4ec1-b217-fb6e49542f2d": [
+  {
+   "name": "policy as required",
+   "result": "pass",
+   "stdout": "[Unicode]\nUnicode=yes\n[System Access]\nLSAAnonymousNameLookup = 0\n[Privilege Rights]\n[Version]\nsignature=\"$CHICAGO$\"\nRevision=1\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "policy not as required",
+   "result": "fail",
+   "stdout": "[Unicode]\nUnicode=yes\n[System Access]\nLSAAnonymousNameLookup = 1\n[Privilege Rights]\n[Version]\nsignature=\"$CHICAGO$\"\nRevision=1\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "export refused by Windows",
+   "result": "unknown",
+   "stdout": "",
+   "stderr": "LEA_RULE_cannot_test: secedit could not export the security policy: Access is denied. The task has completed with an error. See log %windir%\\security\\logs\\scesrv.log for detail info.\n",
+   "system": "Windows"
+  },
+  {
+   "name": "export refused by a Windows in another language",
+   "result": "unknown",
+   "stdout": "",
+   "stderr": "LEA_RULE_cannot_test: secedit could not export the security policy: Zugriff verweigert\n",
+   "system": "Windows"
+  }
+ ],
+ "f68dbb96-f100-4e3c-b98f-d0ce878a1c9a": [
+  {
+   "name": "policy as required",
+   "result": "pass",
+   "stdout": "[Unicode]\nUnicode=yes\n[System Access]\nMinimumPasswordAge = 0\n[Privilege Rights]\n[Version]\nsignature=\"$CHICAGO$\"\nRevision=1\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "policy not as required",
+   "result": "fail",
+   "stdout": "[Unicode]\nUnicode=yes\n[System Access]\nMinimumPasswordAge = 0\n[Privilege Rights]\nSeTrustedCredManAccessPrivilege = *S-1-1-0,*S-1-5-32-546\n[Version]\nsignature=\"$CHICAGO$\"\nRevision=1\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "export refused by Windows",
+   "result": "unknown",
+   "stdout": "",
+   "stderr": "LEA_RULE_cannot_test: secedit could not export the security policy: Access is denied. The task has completed with an error. See log %windir%\\security\\logs\\scesrv.log for detail info.\n",
+   "system": "Windows"
+  },
+  {
+   "name": "export refused by a Windows in another language",
+   "result": "unknown",
+   "stdout": "",
+   "stderr": "LEA_RULE_cannot_test: secedit could not export the security policy: Zugriff verweigert\n",
+   "system": "Windows"
+  }
+ ],
+ "9236aba6-e17b-4e38-842f-4dfb9be80f95": [
+  {
+   "name": "policy as required",
+   "result": "pass",
+   "stdout": "[Unicode]\nUnicode=yes\n[System Access]\nMinimumPasswordAge = 0\n[Privilege Rights]\n[Version]\nsignature=\"$CHICAGO$\"\nRevision=1\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "policy not as required",
+   "result": "fail",
+   "stdout": "[Unicode]\nUnicode=yes\n[System Access]\nMinimumPasswordAge = 0\n[Privilege Rights]\nSeNetworkLogonRight = *S-1-1-0,*S-1-5-32-546\n[Version]\nsignature=\"$CHICAGO$\"\nRevision=1\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "export refused by Windows",
+   "result": "unknown",
+   "stdout": "",
+   "stderr": "LEA_RULE_cannot_test: secedit could not export the security policy: Access is denied. The task has completed with an error. See log %windir%\\security\\logs\\scesrv.log for detail info.\n",
+   "system": "Windows"
+  },
+  {
+   "name": "export refused by a Windows in another language",
+   "result": "unknown",
+   "stdout": "",
+   "stderr": "LEA_RULE_cannot_test: secedit could not export the security policy: Zugriff verweigert\n",
+   "system": "Windows"
+  }
+ ],
+ "a260a8cc-1ccc-4674-8cdc-bfe5bfff5213": [
+  {
+   "name": "policy as required",
+   "result": "pass",
+   "stdout": "[Unicode]\nUnicode=yes\n[System Access]\nMinimumPasswordAge = 0\n[Privilege Rights]\n[Version]\nsignature=\"$CHICAGO$\"\nRevision=1\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "policy not as required",
+   "result": "fail",
+   "stdout": "[Unicode]\nUnicode=yes\n[System Access]\nMinimumPasswordAge = 0\n[Privilege Rights]\nSeTcbPrivilege = *S-1-1-0,*S-1-5-32-546\n[Version]\nsignature=\"$CHICAGO$\"\nRevision=1\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "export refused by Windows",
+   "result": "unknown",
+   "stdout": "",
+   "stderr": "LEA_RULE_cannot_test: secedit could not export the security policy: Access is denied. The task has completed with an error. See log %windir%\\security\\logs\\scesrv.log for detail info.\n",
+   "system": "Windows"
+  },
+  {
+   "name": "export refused by a Windows in another language",
+   "result": "unknown",
+   "stdout": "",
+   "stderr": "LEA_RULE_cannot_test: secedit could not export the security policy: Zugriff verweigert\n",
+   "system": "Windows"
+  }
+ ],
+ "a6dd4c92-01ce-4515-897d-aa2227ed127e": [
+  {
+   "name": "policy as required",
+   "result": "pass",
+   "stdout": "[Unicode]\nUnicode=yes\n[System Access]\nMinimumPasswordAge = 0\n[Privilege Rights]\n[Version]\nsignature=\"$CHICAGO$\"\nRevision=1\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "policy not as required",
+   "result": "fail",
+   "stdout": "[Unicode]\nUnicode=yes\n[System Access]\nMinimumPasswordAge = 0\n[Privilege Rights]\nSeIncreaseQuotaPrivilege = *S-1-1-0,*S-1-5-32-546\n[Version]\nsignature=\"$CHICAGO$\"\nRevision=1\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "export refused by Windows",
+   "result": "unknown",
+   "stdout": "",
+   "stderr": "LEA_RULE_cannot_test: secedit could not export the security policy: Access is denied. The task has completed with an error. See log %windir%\\security\\logs\\scesrv.log for detail info.\n",
+   "system": "Windows"
+  },
+  {
+   "name": "export refused by a Windows in another language",
+   "result": "unknown",
+   "stdout": "",
+   "stderr": "LEA_RULE_cannot_test: secedit could not export the security policy: Zugriff verweigert\n",
+   "system": "Windows"
+  }
+ ],
+ "db0cbeb7-b266-4193-b895-c61fd3be0451": [
+  {
+   "name": "policy as required",
+   "result": "pass",
+   "stdout": "[Unicode]\nUnicode=yes\n[System Access]\nMinimumPasswordAge = 0\n[Privilege Rights]\n[Version]\nsignature=\"$CHICAGO$\"\nRevision=1\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "policy not as required",
+   "result": "fail",
+   "stdout": "[Unicode]\nUnicode=yes\n[System Access]\nMinimumPasswordAge = 0\n[Privilege Rights]\nSeRemoteInteractiveLogonRight = *S-1-1-0,*S-1-5-32-546\n[Version]\nsignature=\"$CHICAGO$\"\nRevision=1\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "export refused by Windows",
+   "result": "unknown",
+   "stdout": "",
+   "stderr": "LEA_RULE_cannot_test: secedit could not export the security policy: Access is denied. The task has completed with an error. See log %windir%\\security\\logs\\scesrv.log for detail info.\n",
+   "system": "Windows"
+  },
+  {
+   "name": "export refused by a Windows in another language",
+   "result": "unknown",
+   "stdout": "",
+   "stderr": "LEA_RULE_cannot_test: secedit could not export the security policy: Zugriff verweigert\n",
+   "system": "Windows"
+  }
+ ],
+ "eb1536d0-7fe8-416a-a118-cac2a6327ca0": [
+  {
+   "name": "policy as required",
+   "result": "pass",
+   "stdout": "[Unicode]\nUnicode=yes\n[System Access]\nMinimumPasswordAge = 0\n[Privilege Rights]\n[Version]\nsignature=\"$CHICAGO$\"\nRevision=1\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "policy not as required",
+   "result": "fail",
+   "stdout": "[Unicode]\nUnicode=yes\n[System Access]\nMinimumPasswordAge = 0\n[Privilege Rights]\nSeBackupPrivilege = *S-1-1-0,*S-1-5-32-546\n[Version]\nsignature=\"$CHICAGO$\"\nRevision=1\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "export refused by Windows",
+   "result": "unknown",
+   "stdout": "",
+   "stderr": "LEA_RULE_cannot_test: secedit could not export the security policy: Access is denied. The task has completed with an error. See log %windir%\\security\\logs\\scesrv.log for detail info.\n",
+   "system": "Windows"
+  },
+  {
+   "name": "export refused by a Windows in another language",
+   "result": "unknown",
+   "stdout": "",
+   "stderr": "LEA_RULE_cannot_test: secedit could not export the security policy: Zugriff verweigert\n",
+   "system": "Windows"
+  }
+ ],
+ "88793839-8319-40db-8c11-9ae692591629": [
+  {
+   "name": "policy as required",
+   "result": "pass",
+   "stdout": "[Unicode]\nUnicode=yes\n[System Access]\nMinimumPasswordAge = 0\n[Privilege Rights]\n[Version]\nsignature=\"$CHICAGO$\"\nRevision=1\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "policy not as required",
+   "result": "fail",
+   "stdout": "[Unicode]\nUnicode=yes\n[System Access]\nMinimumPasswordAge = 0\n[Privilege Rights]\nSeCreatePagefilePrivilege = *S-1-1-0,*S-1-5-32-546\n[Version]\nsignature=\"$CHICAGO$\"\nRevision=1\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "export refused by Windows",
+   "result": "unknown",
+   "stdout": "",
+   "stderr": "LEA_RULE_cannot_test: secedit could not export the security policy: Access is denied. The task has completed with an error. See log %windir%\\security\\logs\\scesrv.log for detail info.\n",
+   "system": "Windows"
+  },
+  {
+   "name": "export refused by a Windows in another language",
+   "result": "unknown",
+   "stdout": "",
+   "stderr": "LEA_RULE_cannot_test: secedit could not export the security policy: Zugriff verweigert\n",
+   "system": "Windows"
+  }
+ ],
+ "ea7cfefb-693b-43f3-af67-d206bf60fe7f": [
+  {
+   "name": "policy as required",
+   "result": "pass",
+   "stdout": "[Unicode]\nUnicode=yes\n[System Access]\nMinimumPasswordAge = 0\n[Privilege Rights]\n[Version]\nsignature=\"$CHICAGO$\"\nRevision=1\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "policy not as required",
+   "result": "fail",
+   "stdout": "[Unicode]\nUnicode=yes\n[System Access]\nMinimumPasswordAge = 0\n[Privilege Rights]\nSeCreateTokenPrivilege = *S-1-1-0,*S-1-5-32-546\n[Version]\nsignature=\"$CHICAGO$\"\nRevision=1\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "export refused by Windows",
+   "result": "unknown",
+   "stdout": "",
+   "stderr": "LEA_RULE_cannot_test: secedit could not export the security policy: Access is denied. The task has completed with an error. See log %windir%\\security\\logs\\scesrv.log for detail info.\n",
+   "system": "Windows"
+  },
+  {
+   "name": "export refused by a Windows in another language",
+   "result": "unknown",
+   "stdout": "",
+   "stderr": "LEA_RULE_cannot_test: secedit could not export the security policy: Zugriff verweigert\n",
+   "system": "Windows"
+  }
+ ],
+ "8ef76694-306c-43c4-84e3-53f67d02f908": [
+  {
+   "name": "policy as required",
+   "result": "pass",
+   "stdout": "[Unicode]\nUnicode=yes\n[System Access]\nMinimumPasswordAge = 0\n[Privilege Rights]\n[Version]\nsignature=\"$CHICAGO$\"\nRevision=1\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "policy not as required",
+   "result": "fail",
+   "stdout": "[Unicode]\nUnicode=yes\n[System Access]\nMinimumPasswordAge = 0\n[Privilege Rights]\nSeCreateGlobalPrivilege = *S-1-1-0,*S-1-5-32-546\n[Version]\nsignature=\"$CHICAGO$\"\nRevision=1\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "export refused by Windows",
+   "result": "unknown",
+   "stdout": "",
+   "stderr": "LEA_RULE_cannot_test: secedit could not export the security policy: Access is denied. The task has completed with an error. See log %windir%\\security\\logs\\scesrv.log for detail info.\n",
+   "system": "Windows"
+  },
+  {
+   "name": "export refused by a Windows in another language",
+   "result": "unknown",
+   "stdout": "",
+   "stderr": "LEA_RULE_cannot_test: secedit could not export the security policy: Zugriff verweigert\n",
+   "system": "Windows"
+  }
+ ],
+ "744d1881-b484-42d5-b496-6fd3561c6da3": [
+  {
+   "name": "policy as required",
+   "result": "pass",
+   "stdout": "[Unicode]\nUnicode=yes\n[System Access]\nMinimumPasswordAge = 0\n[Privilege Rights]\n[Version]\nsignature=\"$CHICAGO$\"\nRevision=1\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "policy not as required",
+   "result": "fail",
+   "stdout": "[Unicode]\nUnicode=yes\n[System Access]\nMinimumPasswordAge = 0\n[Privilege Rights]\nSeCreatePermanentPrivilege = *S-1-1-0,*S-1-5-32-546\n[Version]\nsignature=\"$CHICAGO$\"\nRevision=1\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "export refused by Windows",
+   "result": "unknown",
+   "stdout": "",
+   "stderr": "LEA_RULE_cannot_test: secedit could not export the security policy: Access is denied. The task has completed with an error. See log %windir%\\security\\logs\\scesrv.log for detail info.\n",
+   "system": "Windows"
+  },
+  {
+   "name": "export refused by a Windows in another language",
+   "result": "unknown",
+   "stdout": "",
+   "stderr": "LEA_RULE_cannot_test: secedit could not export the security policy: Zugriff verweigert\n",
+   "system": "Windows"
+  }
+ ],
+ "5879d5cf-a248-4592-a4d1-bfcd991abd8e": [
+  {
+   "name": "policy as required",
+   "result": "pass",
+   "stdout": "[Unicode]\nUnicode=yes\n[System Access]\nMinimumPasswordAge = 0\n[Privilege Rights]\n[Version]\nsignature=\"$CHICAGO$\"\nRevision=1\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "policy not as required",
+   "result": "fail",
+   "stdout": "[Unicode]\nUnicode=yes\n[System Access]\nMinimumPasswordAge = 0\n[Privilege Rights]\nSeCreateSymbolicLinkPrivilege = *S-1-1-0,*S-1-5-32-546\n[Version]\nsignature=\"$CHICAGO$\"\nRevision=1\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "export refused by Windows",
+   "result": "unknown",
+   "stdout": "",
+   "stderr": "LEA_RULE_cannot_test: secedit could not export the security policy: Access is denied. The task has completed with an error. See log %windir%\\security\\logs\\scesrv.log for detail info.\n",
+   "system": "Windows"
+  },
+  {
+   "name": "export refused by a Windows in another language",
+   "result": "unknown",
+   "stdout": "",
+   "stderr": "LEA_RULE_cannot_test: secedit could not export the security policy: Zugriff verweigert\n",
+   "system": "Windows"
+  }
+ ],
+ "02918b00-539f-412f-9edb-48f113ba4ee5": [
+  {
+   "name": "policy as required",
+   "result": "pass",
+   "stdout": "[Unicode]\nUnicode=yes\n[System Access]\nMinimumPasswordAge = 0\n[Privilege Rights]\n[Version]\nsignature=\"$CHICAGO$\"\nRevision=1\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "policy not as required",
+   "result": "fail",
+   "stdout": "[Unicode]\nUnicode=yes\n[System Access]\nMinimumPasswordAge = 0\n[Privilege Rights]\nSeDebugPrivilege = *S-1-1-0,*S-1-5-32-546\n[Version]\nsignature=\"$CHICAGO$\"\nRevision=1\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "export refused by Windows",
+   "result": "unknown",
+   "stdout": "",
+   "stderr": "LEA_RULE_cannot_test: secedit could not export the security policy: Access is denied. The task has completed with an error. See log %windir%\\security\\logs\\scesrv.log for detail info.\n",
+   "system": "Windows"
+  },
+  {
+   "name": "export refused by a Windows in another language",
+   "result": "unknown",
+   "stdout": "",
+   "stderr": "LEA_RULE_cannot_test: secedit could not export the security policy: Zugriff verweigert\n",
+   "system": "Windows"
+  }
+ ],
+ "60c7db84-d7cb-448a-bae7-199c68b6151f": [
+  {
+   "name": "policy as required",
+   "result": "pass",
+   "stdout": "[Unicode]\nUnicode=yes\n[System Access]\nMinimumPasswordAge = 0\n[Privilege Rights]\nSeDenyNetworkLogonRight = *S-1-5-32-546\n[Version]\nsignature=\"$CHICAGO$\"\nRevision=1\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "policy not as required",
+   "result": "fail",
+   "stdout": "[Unicode]\nUnicode=yes\n[System Access]\nMinimumPasswordAge = 0\n[Privilege Rights]\nSeDenyNetworkLogonRight = *S-1-5-32-5460\n[Version]\nsignature=\"$CHICAGO$\"\nRevision=1\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "export refused by Windows",
+   "result": "unknown",
+   "stdout": "",
+   "stderr": "LEA_RULE_cannot_test: secedit could not export the security policy: Access is denied. The task has completed with an error. See log %windir%\\security\\logs\\scesrv.log for detail info.\n",
+   "system": "Windows"
+  },
+  {
+   "name": "export refused by a Windows in another language",
+   "result": "unknown",
+   "stdout": "",
+   "stderr": "LEA_RULE_cannot_test: secedit could not export the security policy: Zugriff verweigert\n",
+   "system": "Windows"
+  }
+ ],
+ "2ad87676-2a8b-4147-b5c4-4a882804c99a": [
+  {
+   "name": "policy as required",
+   "result": "pass",
+   "stdout": "[Unicode]\nUnicode=yes\n[System Access]\nMinimumPasswordAge = 0\n[Privilege Rights]\nSeDenyBatchLogonRight = *S-1-5-32-546\n[Version]\nsignature=\"$CHICAGO$\"\nRevision=1\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "policy not as required",
+   "result": "fail",
+   "stdout": "[Unicode]\nUnicode=yes\n[System Access]\nMinimumPasswordAge = 0\n[Privilege Rights]\nSeDenyBatchLogonRight = *S-1-5-32-5460\n[Version]\nsignature=\"$CHICAGO$\"\nRevision=1\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "export refused by Windows",
+   "result": "unknown",
+   "stdout": "",
+   "stderr": "LEA_RULE_cannot_test: secedit could not export the security policy: Access is denied. The task has completed with an error. See log %windir%\\security\\logs\\scesrv.log for detail info.\n",
+   "system": "Windows"
+  },
+  {
+   "name": "export refused by a Windows in another language",
+   "result": "unknown",
+   "stdout": "",
+   "stderr": "LEA_RULE_cannot_test: secedit could not export the security policy: Zugriff verweigert\n",
+   "system": "Windows"
+  }
+ ],
+ "676cb95a-4c3d-42a1-ad7f-a4e2ecccd481": [
+  {
+   "name": "policy as required",
+   "result": "pass",
+   "stdout": "[Unicode]\nUnicode=yes\n[System Access]\nMinimumPasswordAge = 0\n[Privilege Rights]\nSeDenyServiceLogonRight = *S-1-5-32-546\n[Version]\nsignature=\"$CHICAGO$\"\nRevision=1\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "policy not as required",
+   "result": "fail",
+   "stdout": "[Unicode]\nUnicode=yes\n[System Access]\nMinimumPasswordAge = 0\n[Privilege Rights]\nSeDenyServiceLogonRight = *S-1-5-32-5460\n[Version]\nsignature=\"$CHICAGO$\"\nRevision=1\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "export refused by Windows",
+   "result": "unknown",
+   "stdout": "",
+   "stderr": "LEA_RULE_cannot_test: secedit could not export the security policy: Access is denied. The task has completed with an error. See log %windir%\\security\\logs\\scesrv.log for detail info.\n",
+   "system": "Windows"
+  },
+  {
+   "name": "export refused by a Windows in another language",
+   "result": "unknown",
+   "stdout": "",
+   "stderr": "LEA_RULE_cannot_test: secedit could not export the security policy: Zugriff verweigert\n",
+   "system": "Windows"
+  }
+ ],
+ "68388e18-81ba-4d58-9e50-04ea686bb898": [
+  {
+   "name": "policy as required",
+   "result": "pass",
+   "stdout": "[Unicode]\nUnicode=yes\n[System Access]\nMinimumPasswordAge = 0\n[Privilege Rights]\nSeDenyInteractiveLogonRight = *S-1-5-32-546\n[Version]\nsignature=\"$CHICAGO$\"\nRevision=1\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "policy not as required",
+   "result": "fail",
+   "stdout": "[Unicode]\nUnicode=yes\n[System Access]\nMinimumPasswordAge = 0\n[Privilege Rights]\nSeDenyInteractiveLogonRight = *S-1-5-32-5460\n[Version]\nsignature=\"$CHICAGO$\"\nRevision=1\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "export refused by Windows",
+   "result": "unknown",
+   "stdout": "",
+   "stderr": "LEA_RULE_cannot_test: secedit could not export the security policy: Access is denied. The task has completed with an error. See log %windir%\\security\\logs\\scesrv.log for detail info.\n",
+   "system": "Windows"
+  },
+  {
+   "name": "export refused by a Windows in another language",
+   "result": "unknown",
+   "stdout": "",
+   "stderr": "LEA_RULE_cannot_test: secedit could not export the security policy: Zugriff verweigert\n",
+   "system": "Windows"
+  }
+ ],
+ "0b51cc68-3c7d-4ef0-a967-b7b8813537c9": [
+  {
+   "name": "policy as required",
+   "result": "pass",
+   "stdout": "[Unicode]\nUnicode=yes\n[System Access]\nMinimumPasswordAge = 0\n[Privilege Rights]\nSeDenyRemoteInteractiveLogonRight = *S-1-5-32-546\n[Version]\nsignature=\"$CHICAGO$\"\nRevision=1\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "policy not as required",
+   "result": "fail",
+   "stdout": "[Unicode]\nUnicode=yes\n[System Access]\nMinimumPasswordAge = 0\n[Privilege Rights]\nSeDenyRemoteInteractiveLogonRight = *S-1-5-32-5460\n[Version]\nsignature=\"$CHICAGO$\"\nRevision=1\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "export refused by Windows",
+   "result": "unknown",
+   "stdout": "",
+   "stderr": "LEA_RULE_cannot_test: secedit could not export the security policy: Access is denied. The task has completed with an error. See log %windir%\\security\\logs\\scesrv.log for detail info.\n",
+   "system": "Windows"
+  },
+  {
+   "name": "export refused by a Windows in another language",
+   "result": "unknown",
+   "stdout": "",
+   "stderr": "LEA_RULE_cannot_test: secedit could not export the security policy: Zugriff verweigert\n",
+   "system": "Windows"
+  }
+ ],
+ "aefb2895-6819-4a53-9e2d-e25d8a45ebca": [
+  {
+   "name": "policy as required",
+   "result": "pass",
+   "stdout": "[Unicode]\nUnicode=yes\n[System Access]\nMinimumPasswordAge = 0\n[Privilege Rights]\n[Version]\nsignature=\"$CHICAGO$\"\nRevision=1\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "policy not as required",
+   "result": "fail",
+   "stdout": "[Unicode]\nUnicode=yes\n[System Access]\nMinimumPasswordAge = 0\n[Privilege Rights]\nSeRemoteShutdownPrivilege = *S-1-1-0,*S-1-5-32-546\n[Version]\nsignature=\"$CHICAGO$\"\nRevision=1\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "export refused by Windows",
+   "result": "unknown",
+   "stdout": "",
+   "stderr": "LEA_RULE_cannot_test: secedit could not export the security policy: Access is denied. The task has completed with an error. See log %windir%\\security\\logs\\scesrv.log for detail info.\n",
+   "system": "Windows"
+  },
+  {
+   "name": "export refused by a Windows in another language",
+   "result": "unknown",
+   "stdout": "",
+   "stderr": "LEA_RULE_cannot_test: secedit could not export the security policy: Zugriff verweigert\n",
+   "system": "Windows"
+  }
+ ],
+ "ef259cba-55e1-4955-915e-1bf22649b15b": [
+  {
+   "name": "policy as required",
+   "result": "pass",
+   "stdout": "[Unicode]\nUnicode=yes\n[System Access]\nMinimumPasswordAge = 0\n[Privilege Rights]\n[Version]\nsignature=\"$CHICAGO$\"\nRevision=1\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "policy not as required",
+   "result": "fail",
+   "stdout": "[Unicode]\nUnicode=yes\n[System Access]\nMinimumPasswordAge = 0\n[Privilege Rights]\nSeImpersonatePrivilege = *S-1-1-0,*S-1-5-32-546\n[Version]\nsignature=\"$CHICAGO$\"\nRevision=1\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "export refused by Windows",
+   "result": "unknown",
+   "stdout": "",
+   "stderr": "LEA_RULE_cannot_test: secedit could not export the security policy: Access is denied. The task has completed with an error. See log %windir%\\security\\logs\\scesrv.log for detail info.\n",
+   "system": "Windows"
+  },
+  {
+   "name": "export refused by a Windows in another language",
+   "result": "unknown",
+   "stdout": "",
+   "stderr": "LEA_RULE_cannot_test: secedit could not export the security policy: Zugriff verweigert\n",
+   "system": "Windows"
+  }
+ ],
+ "aea945bf-6ecb-45d1-9019-c10982b38df1": [
+  {
+   "name": "policy as required",
+   "result": "pass",
+   "stdout": "[Unicode]\nUnicode=yes\n[System Access]\nMinimumPasswordAge = 0\n[Privilege Rights]\n[Version]\nsignature=\"$CHICAGO$\"\nRevision=1\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "policy not as required",
+   "result": "fail",
+   "stdout": "[Unicode]\nUnicode=yes\n[System Access]\nMinimumPasswordAge = 0\n[Privilege Rights]\nSeIncreaseBasePriorityPrivilege = *S-1-1-0,*S-1-5-32-546\n[Version]\nsignature=\"$CHICAGO$\"\nRevision=1\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "export refused by Windows",
+   "result": "unknown",
+   "stdout": "",
+   "stderr": "LEA_RULE_cannot_test: secedit could not export the security policy: Access is denied. The task has completed with an error. See log %windir%\\security\\logs\\scesrv.log for detail info.\n",
+   "system": "Windows"
+  },
+  {
+   "name": "export refused by a Windows in another language",
+   "result": "unknown",
+   "stdout": "",
+   "stderr": "LEA_RULE_cannot_test: secedit could not export the security policy: Zugriff verweigert\n",
+   "system": "Windows"
+  }
+ ],
+ "997178de-2956-45e7-837d-6aafbe246b70": [
+  {
+   "name": "policy as required",
+   "result": "pass",
+   "stdout": "[Unicode]\nUnicode=yes\n[System Access]\nMinimumPasswordAge = 0\n[Privilege Rights]\n[Version]\nsignature=\"$CHICAGO$\"\nRevision=1\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "policy not as required",
+   "result": "fail",
+   "stdout": "[Unicode]\nUnicode=yes\n[System Access]\nMinimumPasswordAge = 0\n[Privilege Rights]\nSeLoadDriverPrivilege = *S-1-1-0,*S-1-5-32-546\n[Version]\nsignature=\"$CHICAGO$\"\nRevision=1\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "export refused by Windows",
+   "result": "unknown",
+   "stdout": "",
+   "stderr": "LEA_RULE_cannot_test: secedit could not export the security policy: Access is denied. The task has completed with an error. See log %windir%\\security\\logs\\scesrv.log for detail info.\n",
+   "system": "Windows"
+  },
+  {
+   "name": "export refused by a Windows in another language",
+   "result": "unknown",
+   "stdout": "",
+   "stderr": "LEA_RULE_cannot_test: secedit could not export the security policy: Zugriff verweigert\n",
+   "system": "Windows"
+  }
+ ],
+ "ff7f84f6-abf2-44f6-b4b3-e4c519a097a0": [
+  {
+   "name": "policy as required",
+   "result": "pass",
+   "stdout": "[Unicode]\nUnicode=yes\n[System Access]\nMinimumPasswordAge = 0\n[Privilege Rights]\n[Version]\nsignature=\"$CHICAGO$\"\nRevision=1\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "policy not as required",
+   "result": "fail",
+   "stdout": "[Unicode]\nUnicode=yes\n[System Access]\nMinimumPasswordAge = 0\n[Privilege Rights]\nSeLockMemoryPrivilege = *S-1-1-0,*S-1-5-32-546\n[Version]\nsignature=\"$CHICAGO$\"\nRevision=1\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "export refused by Windows",
+   "result": "unknown",
+   "stdout": "",
+   "stderr": "LEA_RULE_cannot_test: secedit could not export the security policy: Access is denied. The task has completed with an error. See log %windir%\\security\\logs\\scesrv.log for detail info.\n",
+   "system": "Windows"
+  },
+  {
+   "name": "export refused by a Windows in another language",
+   "result": "unknown",
+   "stdout": "",
+   "stderr": "LEA_RULE_cannot_test: secedit could not export the security policy: Zugriff verweigert\n",
+   "system": "Windows"
+  }
+ ],
+ "477deb48-a2bd-4c98-9f17-3e2c6f2c766d": [
+  {
+   "name": "policy as required",
+   "result": "pass",
+   "stdout": "[Unicode]\nUnicode=yes\n[System Access]\nMinimumPasswordAge = 0\n[Privilege Rights]\n[Version]\nsignature=\"$CHICAGO$\"\nRevision=1\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "policy not as required",
+   "result": "fail",
+   "stdout": "[Unicode]\nUnicode=yes\n[System Access]\nMinimumPasswordAge = 0\n[Privilege Rights]\nSeSecurityPrivilege = *S-1-1-0,*S-1-5-32-546\n[Version]\nsignature=\"$CHICAGO$\"\nRevision=1\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "export refused by Windows",
+   "result": "unknown",
+   "stdout": "",
+   "stderr": "LEA_RULE_cannot_test: secedit could not export the security policy: Access is denied. The task has completed with an error. See log %windir%\\security\\logs\\scesrv.log for detail info.\n",
+   "system": "Windows"
+  },
+  {
+   "name": "export refused by a Windows in another language",
+   "result": "unknown",
+   "stdout": "",
+   "stderr": "LEA_RULE_cannot_test: secedit could not export the security policy: Zugriff verweigert\n",
+   "system": "Windows"
+  }
+ ],
+ "e8dfe098-2a2a-4966-8513-325fdf3951ae": [
+  {
+   "name": "policy as required",
+   "result": "pass",
+   "stdout": "[Unicode]\nUnicode=yes\n[System Access]\nMinimumPasswordAge = 0\n[Privilege Rights]\n[Version]\nsignature=\"$CHICAGO$\"\nRevision=1\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "policy not as required",
+   "result": "fail",
+   "stdout": "[Unicode]\nUnicode=yes\n[System Access]\nMinimumPasswordAge = 0\n[Privilege Rights]\nSeSystemEnvironmentPrivilege = *S-1-1-0,*S-1-5-32-546\n[Version]\nsignature=\"$CHICAGO$\"\nRevision=1\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "export refused by Windows",
+   "result": "unknown",
+   "stdout": "",
+   "stderr": "LEA_RULE_cannot_test: secedit could not export the security policy: Access is denied. The task has completed with an error. See log %windir%\\security\\logs\\scesrv.log for detail info.\n",
+   "system": "Windows"
+  },
+  {
+   "name": "export refused by a Windows in another language",
+   "result": "unknown",
+   "stdout": "",
+   "stderr": "LEA_RULE_cannot_test: secedit could not export the security policy: Zugriff verweigert\n",
+   "system": "Windows"
+  }
+ ],
+ "d6a5106d-4550-4a6d-90d5-57dcec0157fd": [
+  {
+   "name": "policy as required",
+   "result": "pass",
+   "stdout": "[Unicode]\nUnicode=yes\n[System Access]\nMinimumPasswordAge = 0\n[Privilege Rights]\n[Version]\nsignature=\"$CHICAGO$\"\nRevision=1\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "policy not as required",
+   "result": "fail",
+   "stdout": "[Unicode]\nUnicode=yes\n[System Access]\nMinimumPasswordAge = 0\n[Privilege Rights]\nSeManageVolumePrivilege = *S-1-1-0,*S-1-5-32-546\n[Version]\nsignature=\"$CHICAGO$\"\nRevision=1\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "export refused by Windows",
+   "result": "unknown",
+   "stdout": "",
+   "stderr": "LEA_RULE_cannot_test: secedit could not export the security policy: Access is denied. The task has completed with an error. See log %windir%\\security\\logs\\scesrv.log for detail info.\n",
+   "system": "Windows"
+  },
+  {
+   "name": "export refused by a Windows in another language",
+   "result": "unknown",
+   "stdout": "",
+   "stderr": "LEA_RULE_cannot_test: secedit could not export the security policy: Zugriff verweigert\n",
+   "system": "Windows"
+  }
+ ],
+ "9d989910-8d68-4dc8-8740-c1dbfd37cc33": [
+  {
+   "name": "policy as required",
+   "result": "pass",
+   "stdout": "[Unicode]\nUnicode=yes\n[System Access]\nMinimumPasswordAge = 0\n[Privilege Rights]\n[Version]\nsignature=\"$CHICAGO$\"\nRevision=1\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "policy not as required",
+   "result": "fail",
+   "stdout": "[Unicode]\nUnicode=yes\n[System Access]\nMinimumPasswordAge = 0\n[Privilege Rights]\nSeProfileSingleProcessPrivilege = *S-1-1-0,*S-1-5-32-546\n[Version]\nsignature=\"$CHICAGO$\"\nRevision=1\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "export refused by Windows",
+   "result": "unknown",
+   "stdout": "",
+   "stderr": "LEA_RULE_cannot_test: secedit could not export the security policy: Access is denied. The task has completed with an error. See log %windir%\\security\\logs\\scesrv.log for detail info.\n",
+   "system": "Windows"
+  },
+  {
+   "name": "export refused by a Windows in another language",
+   "result": "unknown",
+   "stdout": "",
+   "stderr": "LEA_RULE_cannot_test: secedit could not export the security policy: Zugriff verweigert\n",
+   "system": "Windows"
+  }
+ ],
+ "42d37099-487f-401f-89d2-8130bfddc027": [
+  {
+   "name": "policy as required",
+   "result": "pass",
+   "stdout": "[Unicode]\nUnicode=yes\n[System Access]\nMinimumPasswordAge = 0\n[Privilege Rights]\n[Version]\nsignature=\"$CHICAGO$\"\nRevision=1\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "policy not as required",
+   "result": "fail",
+   "stdout": "[Unicode]\nUnicode=yes\n[System Access]\nMinimumPasswordAge = 0\n[Privilege Rights]\nSeAssignPrimaryTokenPrivilege = *S-1-1-0,*S-1-5-32-546\n[Version]\nsignature=\"$CHICAGO$\"\nRevision=1\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "export refused by Windows",
+   "result": "unknown",
+   "stdout": "",
+   "stderr": "LEA_RULE_cannot_test: secedit could not export the security policy: Access is denied. The task has completed with an error. See log %windir%\\security\\logs\\scesrv.log for detail info.\n",
+   "system": "Windows"
+  },
+  {
+   "name": "export refused by a Windows in another language",
+   "result": "unknown",
+   "stdout": "",
+   "stderr": "LEA_RULE_cannot_test: secedit could not export the security policy: Zugriff verweigert\n",
+   "system": "Windows"
+  }
+ ],
+ "c5eaa3bb-d8ce-41d7-928e-2a39aa998afa": [
+  {
+   "name": "policy as required",
+   "result": "pass",
+   "stdout": "[Unicode]\nUnicode=yes\n[System Access]\nMinimumPasswordAge = 0\n[Privilege Rights]\n[Version]\nsignature=\"$CHICAGO$\"\nRevision=1\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "policy not as required",
+   "result": "fail",
+   "stdout": "[Unicode]\nUnicode=yes\n[System Access]\nMinimumPasswordAge = 0\n[Privilege Rights]\nSeRestorePrivilege = *S-1-1-0,*S-1-5-32-546\n[Version]\nsignature=\"$CHICAGO$\"\nRevision=1\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "export refused by Windows",
+   "result": "unknown",
+   "stdout": "",
+   "stderr": "LEA_RULE_cannot_test: secedit could not export the security policy: Access is denied. The task has completed with an error. See log %windir%\\security\\logs\\scesrv.log for detail info.\n",
+   "system": "Windows"
+  },
+  {
+   "name": "export refused by a Windows in another language",
+   "result": "unknown",
+   "stdout": "",
+   "stderr": "LEA_RULE_cannot_test: secedit could not export the security policy: Zugriff verweigert\n",
+   "system": "Windows"
+  }
+ ],
+ "8ea08abc-86c5-446c-acf2-6588de7019b2": [
+  {
+   "name": "policy as required",
+   "result": "pass",
+   "stdout": "[Unicode]\nUnicode=yes\n[System Access]\nMinimumPasswordAge = 0\n[Privilege Rights]\n[Version]\nsignature=\"$CHICAGO$\"\nRevision=1\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "policy not as required",
+   "result": "fail",
+   "stdout": "[Unicode]\nUnicode=yes\n[System Access]\nMinimumPasswordAge = 0\n[Privilege Rights]\nSeTakeOwnershipPrivilege = *S-1-1-0,*S-1-5-32-546\n[Version]\nsignature=\"$CHICAGO$\"\nRevision=1\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "export refused by Windows",
+   "result": "unknown",
+   "stdout": "",
+   "stderr": "LEA_RULE_cannot_test: secedit could not export the security policy: Access is denied. The task has completed with an error. See log %windir%\\security\\logs\\scesrv.log for detail info.\n",
+   "system": "Windows"
+  },
+  {
+   "name": "export refused by a Windows in another language",
+   "result": "unknown",
+   "stdout": "",
+   "stderr": "LEA_RULE_cannot_test: secedit could not export the security policy: Zugriff verweigert\n",
+   "system": "Windows"
+  }
+ ],
+ "23700269-ce97-47f9-a743-3d3724eab873": [
+  {
+   "name": "policy as required",
+   "result": "pass",
+   "stdout": "[Unicode]\nUnicode=yes\n[System Access]\nEnableAdminAccount = 0\n[Privilege Rights]\n[Version]\nsignature=\"$CHICAGO$\"\nRevision=1\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "policy not as required",
+   "result": "fail",
+   "stdout": "[Unicode]\nUnicode=yes\n[System Access]\nEnableAdminAccount = 1\n[Privilege Rights]\n[Version]\nsignature=\"$CHICAGO$\"\nRevision=1\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "export refused by Windows",
+   "result": "unknown",
+   "stdout": "",
+   "stderr": "LEA_RULE_cannot_test: secedit could not export the security policy: Access is denied. The task has completed with an error. See log %windir%\\security\\logs\\scesrv.log for detail info.\n",
+   "system": "Windows"
+  },
+  {
+   "name": "export refused by a Windows in another language",
+   "result": "unknown",
+   "stdout": "",
+   "stderr": "LEA_RULE_cannot_test: secedit could not export the security policy: Zugriff verweigert\n",
+   "system": "Windows"
+  }
+ ],
+ "ac805702-9bb6-4d56-9ac0-fff0bb730c7b": [
+  {
+   "name": "policy as required",
+   "result": "pass",
+   "stdout": "[Unicode]\nUnicode=yes\n[System Access]\nPasswordComplexity = 1\n[Privilege Rights]\n[Version]\nsignature=\"$CHICAGO$\"\nRevision=1\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "policy not as required",
+   "result": "fail",
+   "stdout": "[Unicode]\nUnicode=yes\n[System Access]\nPasswordComplexity = 0\n[Privilege Rights]\n[Version]\nsignature=\"$CHICAGO$\"\nRevision=1\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "export refused by Windows",
+   "result": "unknown",
+   "stdout": "",
+   "stderr": "LEA_RULE_cannot_test: secedit could not export the security policy: Access is denied. The task has completed with an error. See log %windir%\\security\\logs\\scesrv.log for detail info.\n",
+   "system": "Windows"
+  },
+  {
+   "name": "export refused by a Windows in another language",
+   "result": "unknown",
+   "stdout": "",
+   "stderr": "LEA_RULE_cannot_test: secedit could not export the security policy: Zugriff verweigert\n",
+   "system": "Windows"
+  }
+ ],
+ "d3a346b0-99e1-4a3c-9974-c4cf9fdd1d1b": [
+  {
+   "name": "policy as required",
+   "result": "pass",
+   "stdout": "[Unicode]\nUnicode=yes\n[System Access]\nClearTextPassword = 0\n[Privilege Rights]\n[Version]\nsignature=\"$CHICAGO$\"\nRevision=1\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "policy not as required",
+   "result": "fail",
+   "stdout": "[Unicode]\nUnicode=yes\n[System Access]\nClearTextPassword = 1\n[Privilege Rights]\n[Version]\nsignature=\"$CHICAGO$\"\nRevision=1\n",
+   "stderr": "",
+   "system": "Windows"
+  },
+  {
+   "name": "export refused by Windows",
+   "result": "unknown",
+   "stdout": "",
+   "stderr": "LEA_RULE_cannot_test: secedit could not export the security policy: Access is denied. The task has completed with an error. See log %windir%\\security\\logs\\scesrv.log for detail info.\n",
+   "system": "Windows"
+  },
+  {
+   "name": "export refused by a Windows in another language",
+   "result": "unknown",
+   "stdout": "",
+   "stderr": "LEA_RULE_cannot_test: secedit could not export the security policy: Zugriff verweigert\n",
+   "system": "Windows"
+  }
  ]
 }

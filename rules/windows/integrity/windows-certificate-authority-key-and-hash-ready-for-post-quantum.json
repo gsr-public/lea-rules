@@ -1,0 +1,104 @@
+{
+  "uid": "580e4d79-da0d-44ae-8328-a47a59402791",
+  "name": "Windows Certificate Authority Key and Hash Ready for Post-Quantum",
+  "description": "Checks the certificate authority of Active Directory Certificate Services on this host. Every certificate it issues is only as strong as its own key. Three findings: it signs with MD5 or SHA-1; its key is RSA under 3072 bits or an elliptic curve under 256 bits; its key is classical at all (RSA or elliptic curve), so it needs a migration to a post-quantum key such as ML-DSA. NIST IR 8547 deprecates classical signatures after 2030 and disallows them after 2035, and a CA has to move before the certificates it signs. Reads the settings of the CA and its public certificate; the private key is not touched. Passes with LEA_RULE_no_service when the host is no certificate authority. A readiness indicator with severity informative: a failure shows a post-quantum migration gap, not a vulnerability. Runs once a day.\nThe remedy sets the signature hash of the CA to SHA-256 for new certificates and restarts Certificate Services. It cannot replace the CA key, so the findings about the key stay until the CA is renewed: with at least RSA 3072 for the short key, and with a post-quantum key such as ML-DSA (Windows Server 2025) for the check to pass.",
+  "active": true,
+  "category": "integrity",
+  "severity": "informative",
+  "cycle": 86400,
+  "cmd_info_key": null,
+  "cmd": {
+    "validation": [
+      {
+        "command": "function Stop-Check($m) { [Console]::Error.WriteLine('LEA_RULE_cannot_test: ' + $m); exit 0 }; function Get-Key($c) { $o = $c.PublicKey.Oid.Value; $b = 'unknown'; $k = switch -regex ($o) { '^1\\.2\\.840\\.113549\\.1\\.1\\.(1|7|10)$' { 'RSA' } '^1\\.2\\.840\\.10045\\.2\\.1$' { 'EC' } '^1\\.2\\.840\\.10040\\.4\\.1$' { 'DSA' } '^1\\.3\\.101\\.11[0-3]$' { 'ED' } '^2\\.16\\.840\\.1\\.101\\.3\\.4\\.3\\.(1[7-9])$' { 'ML-DSA' } '^2\\.16\\.840\\.1\\.101\\.3\\.4\\.3\\.(2\\d|3[0-5])$' { 'SLH-DSA' } default { \"oid:$o\" } }; try { if ($k -eq 'RSA') { $b = [Security.Cryptography.X509Certificates.RSACertificateExtensions]::GetRSAPublicKey($c).KeySize } elseif ($k -eq 'EC') { $b = [Security.Cryptography.X509Certificates.ECDsaCertificateExtensions]::GetECDsaPublicKey($c).KeySize } elseif ($k -eq 'DSA') { $b = $c.PublicKey.Key.KeySize } } catch { }; \"key=$k bits=$b\" }; $r = 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\CertSvc\\Configuration'; if (-not (Test-Path -LiteralPath $r)) { 'LEA_RULE_no_service'; 'LEA_RULE_end'; exit 0 }; try { $n = (Get-ItemProperty -LiteralPath $r -ErrorAction Stop).Active; if (-not $n) { 'LEA_RULE_no_service'; 'LEA_RULE_end'; exit 0 }; $i = Get-ItemProperty -LiteralPath \"$r\\$n\" -ErrorAction Stop; $p = Get-ItemProperty -LiteralPath \"$r\\$n\\CSP\" -ErrorAction Stop } catch { Stop-Check ('the settings of the CA could not be read: ' + $_.Exception.Message) }; $h = if ($p.CNGHashAlgorithm) { $p.CNGHashAlgorithm } else { switch ([int]$p.HashAlgorithm) { 0x8003 { 'MD5' } 0x8004 { 'SHA1' } 0x800c { 'SHA256' } 0x800d { 'SHA384' } 0x800e { 'SHA512' } default { \"id_$_\" } } }; \"CA hash=$h\"; $t = @($i.CACertHash | Where-Object { $_ -and $_ -ne '-' } | ForEach-Object { $_ -replace '\\s', '' }) | Select-Object -Last 1; $c = if ($t) { Get-ChildItem -Path Cert:\\LocalMachine\\My, Cert:\\LocalMachine\\CA, Cert:\\LocalMachine\\Root | Where-Object { $_.Thumbprint -eq $t } | Select-Object -First 1 }; if (-not $c) { Stop-Check 'the certificate of the CA was not found' }; \"CA_KEY $(Get-Key $c) not_after=$($c.NotAfter.ToUniversalTime().ToString('yyyy-MM-dd')) thumbprint=$t\"; 'LEA_RULE_end'",
+        "system": [
+          "Windows"
+        ],
+        "distribution": []
+      }
+    ],
+    "expect": [
+      {
+        "system": [
+          "Windows"
+        ],
+        "distribution": [],
+        "re": {
+          "stdout": "(?m)^LEA_RULE_end"
+        },
+        "not_re": {
+          "stdout": "(?mi)^CA hash=(?:MD[245]|SHA-?1)\\b[^\\r\\n]*"
+        },
+        "unknown_re": {
+          "stderr": "(?i)Access is denied|Access to the path .* is denied|Requested registry access is not allowed|UnauthorizedAccess|PermissionDenied|LEA_RULE_cannot_test|LEA_RULE_partial"
+        },
+        "label": "CA signs with SHA-1 or MD5"
+      },
+      {
+        "system": [
+          "Windows"
+        ],
+        "distribution": [],
+        "re": {
+          "stdout": "(?m)^LEA_RULE_end"
+        },
+        "not_re": {
+          "stdout": "(?m)^CA_KEY key=(?:RSA bits=(?:\\d{1,3}|[12]\\d{3}|30[0-6]\\d|307[01])|EC bits=(?:\\d{1,2}|1\\d\\d|2[0-4]\\d|25[0-5])|DSA bits=\\S+) [^\\r\\n]*"
+        },
+        "unknown_re": {
+          "stderr": "(?i)Access is denied|Access to the path .* is denied|Requested registry access is not allowed|UnauthorizedAccess|PermissionDenied|LEA_RULE_cannot_test|LEA_RULE_partial"
+        },
+        "label": "CA key too short"
+      },
+      {
+        "system": [
+          "Windows"
+        ],
+        "distribution": [],
+        "re": {
+          "stdout": "(?m)^LEA_RULE_end"
+        },
+        "not_re": {
+          "stdout": "(?m)^CA_KEY key=(?:RSA|EC|ED|DSA) [^\\r\\n]*"
+        },
+        "unknown_re": {
+          "stderr": "(?i)Access is denied|Access to the path .* is denied|Requested registry access is not allowed|UnauthorizedAccess|PermissionDenied|LEA_RULE_cannot_test|LEA_RULE_partial"
+        },
+        "label": "CA key not post-quantum"
+      }
+    ],
+    "_remedy": [
+      {
+        "command": "if (Get-Service -Name CertSvc -ErrorAction SilentlyContinue) { certutil -setreg ca\\csp\\CNGHashAlgorithm SHA256 | Out-Null; Restart-Service -Name CertSvc -Force }",
+        "system": [
+          "Windows"
+        ],
+        "distribution": []
+      }
+    ],
+    "system": []
+  },
+  "parameters": [],
+  "tags": [
+    "std:NIST_800-53:SC-12",
+    "std:NIST_800-53:SC-13",
+    "std:ISO27001:A.8.24",
+    "std:SOC2:CC6.7",
+    "std:CMMC:SC.L2-3.13.11",
+    "std:PCI_DSS_4:12.3.3",
+    "std:NIS2:Art21.2(h)",
+    "std:DORA:Art9",
+    "std:HIPAA:164.312(a)(2)(iv)",
+    "std:HIPAA:164.312(e)(2)(ii)",
+    "std:NIST_CSF_2:PR.DS-01",
+    "std:NIST_CSF_2:PR.DS-02",
+    "std:NIST_PQC:transition",
+    "std:NCSC:PQC_readiness",
+    "std:BOI_202501:7",
+    "std:BIS:QuantumRoadmap",
+    "cat:integrity",
+    "env:windows",
+    "env:host_level",
+    "risk:low"
+  ]
+}

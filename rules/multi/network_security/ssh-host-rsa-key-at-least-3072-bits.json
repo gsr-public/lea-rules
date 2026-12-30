@@ -1,7 +1,7 @@
 {
   "uid": "7093de40-6330-4d39-8778-f1897f37fd32",
   "name": "SSH Host RSA Key At Least 3072 Bits",
-  "description": "Checks that the SSH server's RSA host key is at least 3072 bits, the minimum for 128-bit classical security (NIST SP 800-57) and part of a crypto-agility baseline ahead of post-quantum migration. Reads the public key fingerprint with ssh-keygen -l (no private key access). Passes with LEA_RULE_no_service when no RSA host key exists.",
+  "description": "Checks that the SSH server's RSA host key is at least 3072 bits, the minimum for 128-bit classical security (NIST SP 800-57) and part of a crypto-agility baseline ahead of post-quantum migration. Reads the public key fingerprint with ssh-keygen -l (no private key access). Passes with LEA_RULE_no_service when no RSA host key exists.\nOn Linux the remedy replaces an RSA host key shorter than 3072 bits with a new 3072-bit key (ssh-keygen -A, OpenSSH 8.0 or later) and reloads sshd. Clients that remember the old RSA key show a changed host key warning until known_hosts is updated. Parameter REMEDY_SUDO chooses how the Linux remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY these exact commands without a password: lea ALL=(root) NOPASSWD: /bin/rm -f /etc/ssh/ssh_host_rsa_key /etc/ssh/ssh_host_rsa_key.pub, /usr/bin/ssh-keygen -A, /usr/sbin/sshd -t, /bin/systemctl reload sshd, /bin/systemctl reload ssh, /usr/bin/pkill -HUP -o -x sshd (it replaces the host key)",
   "active": true,
   "category": "network_security",
   "cycle": 3600,
@@ -51,10 +51,24 @@
         "label": "SSH RSA host key under 3072 bits"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; f=/etc/ssh/ssh_host_rsa_key; b=$(ssh-keygen -l -f $f.pub 2>/dev/null); if [ -n \"$b\" ] && [ \"${b%% *}\" -lt 3072 ]; then case \"$(ssh -V 2>&1)\" in OpenSSH_[1-7].*) ;; *) $s rm -f $f $f.pub; $s ssh-keygen -A >/dev/null; if $s /usr/sbin/sshd -t; then $s systemctl reload sshd >/dev/null 2>&1 || $s systemctl reload ssh >/dev/null 2>&1 || $s pkill -HUP -o -x sshd; sleep 1; fi;; esac; fi",
+        "system": [
+          "Linux"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:NIST_800-53:SC-12",
     "std:NIST_800-53:SC-13",

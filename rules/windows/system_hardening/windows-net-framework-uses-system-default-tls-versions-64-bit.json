@@ -1,7 +1,7 @@
 {
   "uid": "4f77347d-b042-4a9c-bd00-c861c181a67c",
   "name": "Windows .NET Framework Uses System Default TLS Versions (64-bit)",
-  "description": "Ensures the 64-bit .NET Framework 4.x lets the operating system choose TLS versions (SystemDefaultTlsVersions = 1), so applications pick up TLS 1.2/1.3 and post-quantum-ready protocol changes without code changes.",
+  "description": "Ensures the 64-bit .NET Framework 4.x lets the operating system choose TLS versions (SystemDefaultTlsVersions = 1), so applications pick up TLS 1.2/1.3 and post-quantum-ready protocol changes without code changes.\nThe remedy sets SystemDefaultTlsVersions to 1. Running .NET programs use it after a restart.",
   "active": true,
   "category": "system_hardening",
   "cycle": 3600,
@@ -31,7 +31,15 @@
         "label": ".NET not using system default TLS (64-bit)"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "reg add \"HKLM\\SOFTWARE\\Microsoft\\.NETFramework\\v4.0.30319\" /v SystemDefaultTlsVersions /t REG_DWORD /d 1 /f | Out-Null",
+        "system": [
+          "Windows"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
   "parameters": [],

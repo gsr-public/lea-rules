@@ -1,0 +1,72 @@
+{
+  "uid": "f3b58cf8-8c33-41cb-a7a4-6cdb8ffd53b5",
+  "name": "Windows TLS Cipher Suites Without RSA Key Transport",
+  "description": "Checks the ordered list of TLS cipher suites that Schannel may use for services and clients on this host, such as IIS, Remote Desktop, WinRM and .NET programs. Fails when the list has a suite with RSA key transport (names that start with TLS_RSA_WITH_). These have no forward secrecy: whoever obtains the server key, by theft today or with a quantum computer later, decrypts all recorded traffic. Windows Server 2025 and earlier have them enabled by default. TLS_RSA_WITH_NULL suites are listed but not judged, because Windows uses them only when a program asks for them. Programs with their own TLS library are not covered. Remove the suites with Disable-TlsCipherSuite or the group policy SSL Cipher Suite Order.\nThe remedy disables every TLS_RSA_WITH_* suite in SChannel. Clients without forward secrecy, all more than ten years old, can no longer connect. A group policy that sets the suite order wins over it. Services and programs use the change after a restart of the host.",
+  "active": true,
+  "category": "network_security",
+  "severity": "medium",
+  "cycle": 3600,
+  "cmd_info_key": null,
+  "cmd": {
+    "validation": [
+      {
+        "command": "function Stop-Check($m) { [Console]::Error.WriteLine('LEA_RULE_cannot_test: ' + $m); exit 0 }; try { $s = @(Get-TlsCipherSuite -ErrorAction Stop) } catch { Stop-Check $_.Exception.Message }; $l = @($s | ForEach-Object { $_ } | ForEach-Object { $_.Name }); if (-not $l) { Stop-Check 'the list of cipher suites is empty' }; foreach ($c in $l) { 'SUITE ' + $c }; 'LEA_RULE_end'",
+        "system": [
+          "Windows"
+        ],
+        "distribution": []
+      }
+    ],
+    "expect": [
+      {
+        "system": [
+          "Windows"
+        ],
+        "distribution": [],
+        "re": {
+          "stdout": "(?m)^LEA_RULE_end"
+        },
+        "not_re": {
+          "stdout": "(?m)^SUITE TLS_RSA_WITH_(?!NULL)[^\\r\\n]*"
+        },
+        "unknown_re": {
+          "stderr": "(?i)Access is denied|Access to the path .* is denied|Requested registry access is not allowed|UnauthorizedAccess|PermissionDenied|LEA_RULE_cannot_test|LEA_RULE_partial"
+        },
+        "label": "TLS allows RSA key transport"
+      }
+    ],
+    "_remedy": [
+      {
+        "command": "(Get-TlsCipherSuite) | ForEach-Object { $_ } | Where-Object { $_.Name -like 'TLS_RSA_WITH_*' } | ForEach-Object { Disable-TlsCipherSuite -Name $_.Name }",
+        "system": [
+          "Windows"
+        ],
+        "distribution": []
+      }
+    ],
+    "system": []
+  },
+  "parameters": [],
+  "tags": [
+    "std:NIST_800-53:SC-12",
+    "std:NIST_800-53:SC-13",
+    "std:ISO27001:A.8.24",
+    "std:SOC2:CC6.7",
+    "std:CMMC:SC.L2-3.13.11",
+    "std:PCI_DSS_4:12.3.3",
+    "std:NIS2:Art21.2(h)",
+    "std:DORA:Art9",
+    "std:HIPAA:164.312(a)(2)(iv)",
+    "std:HIPAA:164.312(e)(2)(ii)",
+    "std:NIST_CSF_2:PR.DS-01",
+    "std:NIST_CSF_2:PR.DS-02",
+    "std:NIST_PQC:transition",
+    "std:NCSC:PQC_readiness",
+    "std:BOI_202501:7",
+    "std:BIS:QuantumRoadmap",
+    "cat:network_security",
+    "env:windows",
+    "env:host_level",
+    "risk:low"
+  ]
+}

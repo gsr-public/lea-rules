@@ -1,7 +1,7 @@
 {
   "uid": "b22d4bc0-fc0d-4505-9e2d-b33930d505d5",
   "name": "Windows RDP Requires Secure RPC Communication",
-  "description": "Ensures the Remote Desktop server requires secure RPC communication (fEncryptRPCTraffic = 1).",
+  "description": "Ensures the Remote Desktop server requires secure RPC communication (fEncryptRPCTraffic = 1).\nThe remedy sets the policy value fEncryptRPCTraffic to 1.",
   "active": true,
   "category": "access_control",
   "cycle": 3600,
@@ -31,7 +31,15 @@
         "label": "RDP secure RPC not required"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "reg add \"HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows NT\\Terminal Services\" /v fEncryptRPCTraffic /t REG_DWORD /d 1 /f | Out-Null",
+        "system": [
+          "Windows"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
   "parameters": [],

@@ -1,0 +1,67 @@
+{
+  "uid": "3c2a989f-9658-48a7-a3c2-49fa5769ac7d",
+  "name": "Windows Java Runtimes Support Hybrid Post-Quantum TLS",
+  "description": "Finds the Java runtimes on this host and checks that each is version 27 or later, the first where TLS of the Java runtime itself offers a hybrid ML-KEM key exchange. Java programs do not use the TLS of Windows, so a Windows update does not change them. Reads the version from the release file of each runtime and never starts Java. Searches Program Files, Program Files (x86) and ProgramData, at most 8 levels deep; the folders WindowsApps, ProgramData\\Microsoft and ProgramData\\Package Cache are left out. A runtime without a release file gives Could not check. Hosts without Java pass. A readiness indicator with severity informative: a failure shows a post-quantum migration gap, not a vulnerability. Runs once a day.\nPrivilege: folders the agent account may not open give Could not check.",
+  "active": true,
+  "category": "system_hardening",
+  "severity": "informative",
+  "cycle": 86400,
+  "cmd_info_key": null,
+  "cmd": {
+    "validation": [
+      {
+        "command": "$x = @(\"$env:ProgramFiles\\WindowsApps\", \"$env:ProgramData\\Microsoft\", \"$env:ProgramData\\Package Cache\"); $f = New-Object Collections.Generic.List[object]; $q = New-Object Collections.Queue; $bad = 0; function Note($m) { [Console]::Error.WriteLine('LEA_RULE_partial: ' + $m); $script:bad = 1 }; foreach ($d in @($env:ProgramFiles, ${env:ProgramFiles(x86)}, $env:ProgramData) | Where-Object { $_ } | Select-Object -Unique) { if (Test-Path -LiteralPath $d) { $q.Enqueue(@($d, 0)) } }; while ($q.Count) { $d, $l = $q.Dequeue(); try { foreach ($i in ([IO.DirectoryInfo]$d).EnumerateFileSystemInfos()) { if ($i.Attributes -band 1024) { continue }; if ($i -is [IO.DirectoryInfo]) { if ($l -lt 8 -and $x -notcontains $i.FullName) { $q.Enqueue(@($i.FullName, ($l + 1))) } } elseif ($i.Name -eq 'java.exe' -and $i.Directory.Name -eq 'bin') { $f.Add($i) } } } catch { Note $_.Exception.GetBaseException().Message } }; foreach ($i in $f) { $h = $i.Directory.Parent; $r = Join-Path $h.FullName 'release'; if (-not (Test-Path -LiteralPath $r) -and $h.Name -eq 'jre') { $r = Join-Path $h.Parent.FullName 'release' }; $v = 'not_found'; if (Test-Path -LiteralPath $r) { try { $m = [regex]::Match([IO.File]::ReadAllText($r), '(?m)^JAVA_VERSION=\"?([0-9A-Za-z._+-]+)'); if ($m.Success) { $v = $m.Groups[1].Value } } catch { Note $_.Exception.GetBaseException().Message } }; \"JAVA version=$v path=$($i.FullName)\" }; if (-not $bad) { 'LEA_RULE_end' }",
+        "timeout": 120,
+        "system": [
+          "Windows"
+        ],
+        "distribution": []
+      }
+    ],
+    "expect": [
+      {
+        "system": [
+          "Windows"
+        ],
+        "distribution": [],
+        "re": {
+          "stdout": "(?m)\\A(?![\\s\\S]*^(?:JAVA version=not_found ))[\\s\\S]*^LEA_RULE_end"
+        },
+        "not_re": {
+          "stdout": "(?m)^JAVA version=(?:\\d|1\\d|2[0-6])(?![0-9])[^\\r\\n]*"
+        },
+        "unknown_re": {
+          "stdout": "(?m)^(?:JAVA version=not_found )[^\\r\\n]*",
+          "stderr": "(?i)Access is denied|Access to the path .* is denied|Requested registry access is not allowed|UnauthorizedAccess|PermissionDenied|LEA_RULE_cannot_test|LEA_RULE_partial"
+        },
+        "label": "Java without hybrid TLS"
+      }
+    ],
+    "_remedy": [],
+    "system": []
+  },
+  "parameters": [],
+  "tags": [
+    "std:NIST_800-53:SC-12",
+    "std:NIST_800-53:SC-13",
+    "std:ISO27001:A.8.24",
+    "std:SOC2:CC6.7",
+    "std:CMMC:SC.L2-3.13.11",
+    "std:PCI_DSS_4:12.3.3",
+    "std:NIS2:Art21.2(h)",
+    "std:DORA:Art9",
+    "std:HIPAA:164.312(a)(2)(iv)",
+    "std:HIPAA:164.312(e)(2)(ii)",
+    "std:NIST_CSF_2:PR.DS-01",
+    "std:NIST_CSF_2:PR.DS-02",
+    "std:NIST_PQC:transition",
+    "std:NCSC:PQC_readiness",
+    "std:NIST_PQC:FIPS-203",
+    "std:BOI_202501:7",
+    "std:BIS:QuantumRoadmap",
+    "cat:system_hardening",
+    "env:windows",
+    "env:host_level",
+    "risk:low"
+  ]
+}

@@ -1,7 +1,7 @@
 {
   "uid": "a2eb3138-7dff-4b62-b7d1-9c1b920c920d",
   "name": "Windows Hybrid Post-Quantum TLS Group Enabled",
-  "description": "Checks that Schannel offers a hybrid ML-KEM group (x25519_mlkem768, secp256r1_mlkem768 or secp384r1_mlkem1024) for TLS 1.3. Windows ships these groups disabled; an administrator enables one with Enable-TlsEccCurve or the Group Policy setting ECC Curve Order, which overrides the local list. Reads Get-TlsEccCurve and, when set, the policy list. In legacy FIPS mode the X25519 hybrid is not available. The rule shows what Windows offers, not what a connection negotiated, and does not cover programs with their own TLS library. A readiness indicator with severity informative: a failure shows a post-quantum migration gap, not a vulnerability.",
+  "description": "Checks that Schannel offers a hybrid ML-KEM group (x25519_mlkem768, secp256r1_mlkem768 or secp384r1_mlkem1024) for TLS 1.3. Windows ships these groups disabled; an administrator enables one with Enable-TlsEccCurve or the Group Policy setting ECC Curve Order, which overrides the local list. Windows also stores names it does not know, such as X25519MLKEM768 without the underscore, and then ignores them: only the exact names count. Reads Get-TlsEccCurve and, when set, the policy list. In legacy FIPS mode the X25519 hybrid is not available. The rule shows what Windows offers, not what a connection negotiated, and does not cover programs with their own TLS library. A readiness indicator with severity informative: a failure shows a post-quantum migration gap, not a vulnerability.\nThe remedy puts X25519_MLKEM768 first in the list of TLS groups and keeps the others, so clients without it still connect. It needs a Windows version with ML-KEM in SChannel, and a group policy that sets the curve order wins over it. Services and programs use the change after a restart of the host.",
   "active": true,
   "category": "network_security",
   "severity": "informative",
@@ -24,10 +24,10 @@
         ],
         "distribution": [],
         "re": {
-          "stdout": "(?mi)^(?:Curve|PolicyEccCurves)=[^\\n]*mlkem"
+          "stdout": "(?mi)^(?:Curve|PolicyEccCurves)=[^\\n]*\\b(?:x25519_mlkem768|secp256r1_mlkem768|secp384r1_mlkem1024)\\b"
         },
         "not_re": {
-          "stdout": "(?mi)^PolicyEccCurves=(?![^\\n]*mlkem)"
+          "stdout": "(?mi)^PolicyEccCurves=(?![^\\n]*\\b(?:x25519_mlkem768|secp256r1_mlkem768|secp384r1_mlkem1024)\\b)"
         },
         "unknown_re": {
           "stderr": "(?i)Access is denied|Access to the path .* is denied|Requested registry access is not allowed|UnauthorizedAccess|PermissionDenied"
@@ -35,7 +35,15 @@
         "label": "Hybrid TLS group not enabled"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "Enable-TlsEccCurve -Name X25519_MLKEM768 -Position 0",
+        "system": [
+          "Windows"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
   "parameters": [],
@@ -55,6 +63,7 @@
     "std:NIST_PQC:FIPS-203",
     "std:NIST_PQC:transition",
     "std:NCSC:PQC_readiness",
+    "std:BOI_202501:7",
     "std:BIS:QuantumRoadmap",
     "cat:network_security",
     "env:windows",

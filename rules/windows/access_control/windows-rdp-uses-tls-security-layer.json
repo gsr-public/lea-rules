@@ -1,7 +1,7 @@
 {
   "uid": "7424f2df-727b-4e2b-821e-cbac4c1966ac",
   "name": "Windows RDP Uses TLS Security Layer",
-  "description": "Ensures Remote Desktop connections negotiate the TLS security layer (SecurityLayer = 2), which authenticates the server and protects the session.",
+  "description": "Ensures Remote Desktop connections negotiate the TLS security layer (SecurityLayer = 2), which authenticates the server and protects the session.\nThe remedy sets SecurityLayer to 2 (TLS) for new RDP sessions. Clients without TLS support can no longer connect.",
   "active": true,
   "category": "access_control",
   "cycle": 3600,
@@ -31,7 +31,15 @@
         "label": "RDP not using TLS security layer"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "reg add \"HKLM\\SYSTEM\\CurrentControlSet\\Control\\Terminal Server\\WinStations\\RDP-Tcp\" /v SecurityLayer /t REG_DWORD /d 2 /f | Out-Null",
+        "system": [
+          "Windows"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
   "parameters": [],

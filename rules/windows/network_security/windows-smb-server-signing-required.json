@@ -1,7 +1,7 @@
 {
   "uid": "e809eb44-b580-461d-a517-2adf597149a7",
   "name": "Windows SMB Server Signing Required",
-  "description": "Ensures the SMB server always requires packet signing (RequireSecuritySignature = 1), preventing SMB relay and man-in-the-middle tampering.",
+  "description": "Ensures the SMB server always requires packet signing (RequireSecuritySignature = 1), preventing SMB relay and man-in-the-middle tampering.\nThe remedy requires signing for incoming SMB connections. Clients without SMB signing can no longer connect.",
   "active": true,
   "category": "network_security",
   "cycle": 3600,
@@ -31,7 +31,15 @@
         "label": "SMB server signing not required"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "Set-SmbServerConfiguration -RequireSecuritySignature $true -Force -Confirm:$false",
+        "system": [
+          "Windows"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
   "parameters": [],

@@ -4,7 +4,7 @@
   "former_names": [
     "Linux System Crypto Policy Future Or FIPS"
   ],
-  "description": "Ensures the Linux system-wide crypto policy is set to FUTURE or FIPS on distributions that support crypto-policies.",
+  "description": "Ensures the Linux system-wide crypto policy is set to FUTURE or FIPS on distributions that support crypto-policies.\nThe remedy sets the FUTURE policy, with the PQ module where the distribution ships it, and reloads sshd. FUTURE refuses 2048-bit RSA certificates and SHA-1: services that use such a certificate no longer start, and connections to servers that still use them fail, public package mirrors and web sites included. Try it on a test host first and undo it with update-crypto-policies --set DEFAULT. Parameter REMEDY_SUDO chooses how the Linux remedy runs: no (default) runs it as the agent user, which works only when the agent runs as root; yes runs its privileged commands through sudo -n. Any other value counts as no. With yes and no matching sudo rule, sudo refuses without asking for a password and the check keeps failing.\nRequired sudo rule (remedy only, with REMEDY_SUDO set to yes): allow user lea to run ONLY these exact commands without a password: lea ALL=(root) NOPASSWD: /usr/bin/update-crypto-policies --set FUTURE, /usr/bin/update-crypto-policies --set FUTURE\\:PQ, /bin/systemctl reload sshd, /bin/systemctl reload ssh, /usr/bin/pkill -HUP -o -x sshd",
   "active": true,
   "category": "system_hardening",
   "cycle": 3600,
@@ -53,10 +53,32 @@
         "label": "Crypto policy not FUTURE or FIPS"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "case '%REMEDY_SUDO%' in yes) s='sudo -n';; *) s='';; esac; n=FUTURE; if [ -e /usr/share/crypto-policies/policies/modules/PQ.pmod ]; then n=FUTURE:PQ; fi; $s update-crypto-policies --set \"$n\" >/dev/null 2>&1; $s systemctl reload sshd >/dev/null 2>&1 || $s systemctl reload ssh >/dev/null 2>&1 || $s pkill -HUP -o -x sshd; sleep 1",
+        "system": [
+          "Linux"
+        ],
+        "distribution": [
+          "Red Hat Enterprise Linux",
+          "CentOS Linux",
+          "CentOS Stream",
+          "Fedora Linux",
+          "Oracle Linux Server",
+          "Rocky Linux",
+          "AlmaLinux"
+        ]
+      }
+    ],
     "system": []
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "REMEDY_SUDO",
+      "value": "no",
+      "type": "internal"
+    }
+  ],
   "tags": [
     "std:NIST_800-53:SC-12",
     "std:NIST_800-53:SC-13",

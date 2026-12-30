@@ -1,7 +1,7 @@
 {
   "uid": "fd64e91f-70ad-44e3-840c-7d695dcbec02",
   "name": "Windows NTLM SSP Client Requires NTLMv2 and 128-bit Encryption",
-  "description": "Ensures NTLM SSP clients require NTLMv2 session security and 128-bit encryption (NTLMMinClientSec = 0x20080000).",
+  "description": "Ensures NTLM SSP clients require NTLMv2 session security and 128-bit encryption (NTLMMinClientSec = 0x20080000).\nThe remedy sets NTLMMinClientSec to 0x20080000. Connections to servers without NTLMv2 or 128-bit encryption fail.",
   "active": true,
   "category": "authentication",
   "cycle": 3600,
@@ -31,7 +31,15 @@
         "label": "NTLM SSP client without NTLMv2 and 128-bit"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "reg add \"HKLM\\SYSTEM\\CurrentControlSet\\Control\\Lsa\\MSV1_0\" /v NTLMMinClientSec /t REG_DWORD /d 537395200 /f | Out-Null",
+        "system": [
+          "Windows"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
   "parameters": [],

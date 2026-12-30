@@ -1,7 +1,7 @@
 {
   "uid": "f1e0af23-a739-4684-a370-05e0f6bd01be",
   "name": "Windows BitLocker Protection On for System Drive",
-  "description": "Ensures BitLocker protection is active for the system drive (manage-bde reports 'Protection On'). A fully encrypted drive with suspended protection fails.\nRequired Windows permission: LEA agent account must be allowed to run only: manage-bde -status C: (administrator rights) via a delegated run-as permission, Scheduled Task, or service configuration.",
+  "description": "Ensures BitLocker protection is active for the system drive (manage-bde reports 'Protection On'). A fully encrypted drive with suspended protection fails.\nRequired Windows permission: LEA agent account must be allowed to run only: manage-bde -status C: (administrator rights) via a delegated run-as permission, Scheduled Task, or service configuration.\nThe remedy needs a ready TPM: it encrypts the used space of drive C: with XTS-AES 256 in the background, with the TPM and a recovery password as protectors, and resumes a suspended protection. The check passes when the encryption has finished. Store the recovery password at once (manage-bde -protectors -get C: shows it): without it a changed firmware or main board makes the drive unreadable. Where Windows Server lacks the BitLocker feature, it installs the feature first: restart the host and run it again. The drive of a host without a TPM is not changed.",
   "active": true,
   "category": "system_hardening",
   "cycle": 3600,
@@ -32,7 +32,15 @@
         "label": "BitLocker protection off on system drive"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "if (-not (Get-Command -Name Enable-BitLocker -ErrorAction SilentlyContinue)) { if (Get-Command -Name Install-WindowsFeature -ErrorAction SilentlyContinue) { Install-WindowsFeature -Name BitLocker -IncludeManagementTools -WarningAction SilentlyContinue | Out-Null }; return }; $t = Get-Tpm; $v = Get-BitLockerVolume -MountPoint C:; if ($t.TpmReady -and $v.VolumeStatus -eq 'FullyDecrypted') { Enable-BitLocker -MountPoint C: -EncryptionMethod XtsAes256 -UsedSpaceOnly -SkipHardwareTest -TpmProtector -WarningAction SilentlyContinue | Out-Null; Add-BitLockerKeyProtector -MountPoint C: -RecoveryPasswordProtector -WarningAction SilentlyContinue | Out-Null } elseif ($v.VolumeStatus -eq 'FullyEncrypted' -and $v.KeyProtector) { Resume-BitLocker -MountPoint C: | Out-Null }",
+        "system": [
+          "Windows"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
   "parameters": [],

@@ -4,7 +4,7 @@
   "former_names": [
     "Windows FIPS Algorithm Policy Enabled"
   ],
-  "description": "Ensures the Windows FIPS algorithm policy is enabled (FipsAlgorithmPolicy Enabled=1), restricting the host to approved cryptographic algorithms.",
+  "description": "Ensures the Windows FIPS algorithm policy is enabled (FipsAlgorithmPolicy Enabled=1), restricting the host to approved cryptographic algorithms.\nThe remedy turns the FIPS policy on. Programs that use algorithms outside FIPS 140 can stop working; use it only where a FIPS obligation applies and test it first. Services and programs use the change after a restart of the host.",
   "active": true,
   "category": "system_hardening",
   "cycle": 3600,
@@ -34,7 +34,15 @@
         "label": "FIPS-compliant algorithms not enforced"
       }
     ],
-    "_remedy": [],
+    "_remedy": [
+      {
+        "command": "reg add \"HKLM\\SYSTEM\\CurrentControlSet\\Control\\Lsa\\FipsAlgorithmPolicy\" /v Enabled /t REG_DWORD /d 1 /f | Out-Null",
+        "system": [
+          "Windows"
+        ],
+        "distribution": []
+      }
+    ],
     "system": []
   },
   "parameters": [],
